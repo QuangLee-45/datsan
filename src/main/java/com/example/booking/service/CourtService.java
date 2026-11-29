@@ -8,6 +8,7 @@ import com.example.booking.repository.CourtRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -26,6 +27,36 @@ public class CourtService {
 
     public Court create(Court c) {
         return courtRepo.save(c);
+    }
+
+    @Transactional
+    public Court update(Long id, Court input) {
+        Court existing = courtRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Court not found"));
+        if (input.getName() != null && !input.getName().isBlank()) {
+            existing.setName(input.getName().trim());
+        }
+        if (input.getLocation() != null) {
+            existing.setLocation(input.getLocation().trim());
+        }
+        if (input.getPricePerHour() != null) {
+            existing.setPricePerHour(input.getPricePerHour());
+        }
+        existing.setLatitude(input.getLatitude());
+        existing.setLongitude(input.getLongitude());
+        existing.setGoogleMapsUrl(input.getGoogleMapsUrl());
+        return courtRepo.save(existing);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        if (!courtRepo.existsById(id)) {
+            throw new NoSuchElementException("Court not found");
+        }
+        if (bookingRepo.existsByCourtId(id)) {
+            throw new IllegalStateException("Không thể xoá sân đang có lịch đặt");
+        }
+        courtRepo.deleteById(id);
     }
 
     public List<Court> findAll() {

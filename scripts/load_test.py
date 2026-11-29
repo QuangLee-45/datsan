@@ -11,23 +11,37 @@ if hasattr(sys.stdout, "reconfigure"):
 
 BASE = os.environ.get("BASE_URL", sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080").rstrip("/")
 N = int(os.environ.get("N", sys.argv[2] if len(sys.argv) > 2 else "100"))
+LOGIN_EMAIL = os.environ.get("LOGIN_EMAIL", "admin@datsan.vn")
+LOGIN_PASSWORD = os.environ.get("LOGIN_PASSWORD", "Admin@123")
 DATE = "2026-12-25"
 HOUR = 19  # giờ vàng 19h–20h
 
+# 0. Đăng nhập để lấy session cookie (yêu cầu RBAC: ADMIN tạo sân, authenticated đặt sân)
+session = requests.Session()
+login_resp = session.post(
+    f"{BASE}/api/auth/login",
+    json={"email": LOGIN_EMAIL, "password": LOGIN_PASSWORD},
+    timeout=30,
+)
+login_resp.raise_for_status()
+cookies = session.cookies.get_dict()
+
 # 1. Tạo sân mới cho mỗi lần test (tránh dính dữ liệu cũ)
-court_resp = requests.post(
+court_resp = session.post(
     f"{BASE}/api/courts",
     json={
         "name": f"Sân test {int(time.time())}",
-        "location": "Nhà thi đấu cầu lông ABC",
+        "location": "Nhà thi đấu Phú Thọ, Quận 11, TP.HCM",
         "pricePerHour": 80000,
+        "latitude": 10.7688,
+        "longitude": 106.6573,
     },
     timeout=30,
 )
 court_resp.raise_for_status()
 court = court_resp.json()
 court_id = court["id"]
-print(f"Target = {BASE} | Court id = {court_id} | Requests = {N}")
+print(f"Target = {BASE} | User = {LOGIN_EMAIL} | Court id = {court_id} | Requests = {N}")
 
 barrier = threading.Barrier(N)
 results, latencies = [], []
@@ -44,7 +58,7 @@ def worker(i):
     barrier.wait()  # tất cả đợi ở đây rồi bắn cùng lúc
     t0 = time.perf_counter()
     try:
-        r = requests.post(f"{BASE}/api/bookings", json=body, timeout=30)
+        r = requests.post(f"{BASE}/api/bookings", json=body, cookies=cookies, timeout=30)
         code = r.status_code
     except Exception:
         code = "ERR"
@@ -68,7 +82,7 @@ print("\n===== KẾT QUẢ =====")
 print(f"Tổng request      : {N}")
 print(f"201 Created       : {c.get(201, 0)}")
 print(f"409 Conflict      : {c.get(409, 0)}")
-print(f"Lỗi khác (5xx...) : {N - c.get(201, 0) - c.get(409, 0)}")
+print(f"Lỗi khác (4xx/5xx): {N - c.get(201, 0) - c.get(409, 0)}")
 print(f"Tổng thời gian    : {total:.2f}s")
 print(f"Latency TB / max  : {sum(latencies) / len(latencies):.0f}ms / {max(latencies):.0f}ms")
 

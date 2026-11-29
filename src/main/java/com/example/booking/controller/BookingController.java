@@ -3,6 +3,7 @@ package com.example.booking.controller;
 import com.example.booking.dto.BookingRequest;
 import com.example.booking.entity.Booking;
 import com.example.booking.repository.BookingRepository;
+import com.example.booking.security.AppUserPrincipal;
 import com.example.booking.service.BookingService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -10,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,8 +36,10 @@ public class BookingController {
     private final BookingRepository bookingRepo;
 
     @PostMapping
-    public ResponseEntity<Booking> book(@Valid @RequestBody BookingRequest req) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.book(req));
+    public ResponseEntity<Booking> book(
+            @Valid @RequestBody BookingRequest req,
+            @AuthenticationPrincipal AppUserPrincipal principal) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.book(req, principal));
     }
 
     @GetMapping("/{id}")
@@ -51,9 +56,18 @@ public class BookingController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> cancel(@PathVariable Long id) {
+    public ResponseEntity<Void> cancel(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AppUserPrincipal principal) {
         Booking b = bookingRepo.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Booking not found"));
+
+        boolean isOwner = principal != null && b.getUserId() != null && b.getUserId().equals(principal.getUserId());
+        boolean isAdmin = principal != null && principal.isAdmin();
+        if (!isAdmin && !isOwner) {
+            throw new AccessDeniedException("Bạn chỉ có thể huỷ lịch đặt của chính mình");
+        }
+
         b.setStatus("CANCELLED");
         bookingRepo.save(b);
         return ResponseEntity.noContent().build();

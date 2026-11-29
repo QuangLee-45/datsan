@@ -32,8 +32,14 @@ public class Booking {
     @Column(name = "court_id")
     private Long courtId;
 
+    @Column(name = "user_id")
+    private Long userId;
+
     @Column(name = "user_name")
     private String userName;
+
+    @Column(name = "user_email")
+    private String userEmail;
 
     @Column(name = "booking_date")
     private LocalDate bookingDate;

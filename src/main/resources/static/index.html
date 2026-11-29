@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Đặt sân cầu lông online · Trực quan & Chống đặt trùng</title>
+<title>Đặt sân cầu lông online · Trực quan &amp; Chống đặt trùng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -55,14 +55,14 @@
 
   /* ================= TOAST ================= */
   #toast {
-    position: fixed; right: 16px; top: 16px; z-index: 200;
+    position: fixed; right: 16px; top: 16px; z-index: 250;
     padding: 12px 16px; border-radius: 10px; color: #fff; font-weight: 600; font-size: 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.2); display: none; max-width: 360px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.22); display: none; max-width: 380px;
   }
   #toast.ok { background: #16A34A; }
   #toast.err { background: #DC2626; }
 
-  /* ================= HERO HEADER (VIEW HOME & BOOKINGS) ================= */
+  /* ================= HERO HEADER ================= */
   .hero {
     position: relative;
     background: linear-gradient(125deg, var(--green-hero-start) 0%, var(--green-hero-end) 100%);
@@ -70,9 +70,7 @@
     padding: 16px 20px 44px;
     overflow: hidden;
   }
-  .hero-bg-art {
-    position: absolute; inset: 0; opacity: .12; pointer-events: none;
-  }
+  .hero-bg-art { position: absolute; inset: 0; opacity: .12; pointer-events: none; }
   .hero-inner {
     position: relative; z-index: 2; max-width: 1220px; margin: 0 auto;
     display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
@@ -86,7 +84,7 @@
     font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,.18);
   }
   .hero-meta-date { font-size: 14px; font-weight: 600; opacity: .95; margin-bottom: 8px; }
-  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .btn-hero-solid {
     background: #FFFFFF; color: var(--green-dark); font-weight: 700; font-size: 13px;
     padding: 8px 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.12);
@@ -95,11 +93,30 @@
   .btn-hero-solid:hover { transform: translateY(-1px); }
   .btn-hero-outline {
     background: rgba(255,255,255,.08); color: #FFFFFF; font-weight: 600; font-size: 13px;
-    padding: 8px 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,.85);
+    padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,.85);
   }
   .btn-hero-outline:hover { background: rgba(255,255,255,.18); }
 
-  .hero-right { display: flex; align-items: center; gap: 10px; }
+  .user-chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.32);
+    padding: 5px 12px 5px 6px; border-radius: 9999px;
+  }
+  .user-avatar {
+    width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+    background: #DCFCE7; color: var(--green-dark); font-weight: 800; font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .user-meta { line-height: 1.2; }
+  .user-name { font-size: 13px; font-weight: 700; color: #fff; }
+  .user-email { font-size: 11px; color: rgba(255,255,255,.85); }
+  .role-pill {
+    padding: 2px 8px; border-radius: 9999px; font-size: 10.5px; font-weight: 800; letter-spacing: .3px;
+  }
+  .role-admin { background: #FACC15; color: #1F2937; }
+  .role-user { background: #DCFCE7; color: #065F46; }
+
+  .hero-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .hero-pill-link {
     display: inline-flex; align-items: center; gap: 6px;
     background: rgba(255,255,255,.16); color: #fff; text-decoration: none;
@@ -126,7 +143,7 @@
     display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   }
   .search-input-wrap {
-    flex: 1 1 240px; display: flex; align-items: center; gap: 10px; min-width: 200px;
+    flex: 1 1 220px; display: flex; align-items: center; gap: 10px; min-width: 180px;
   }
   .search-mini-logo {
     width: 30px; height: 30px; border-radius: 8px; background: #DCFCE7; color: var(--green-dark);
@@ -169,6 +186,7 @@
     flex-wrap: wrap; margin-bottom: 14px;
   }
   .home-toolbar-title { font-size: 16px; font-weight: 700; color: var(--green-dark); }
+  .home-toolbar-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .home-date-picker {
     display: flex; align-items: center; gap: 8px; background: #fff; padding: 6px 12px;
     border-radius: 10px; border: 1px solid var(--border-light); font-size: 13px; font-weight: 600;
@@ -223,6 +241,7 @@
     box-shadow: 0 2px 6px rgba(0,0,0,.18);
   }
   .circle-action.fav-active { color: #DC2626; }
+  .circle-action.danger-ico { color: #DC2626; }
 
   .card-body {
     padding: 12px 14px;
@@ -244,6 +263,10 @@
   .card-sub {
     font-size: 12px; color: var(--text-muted); margin-bottom: 4px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .map-inline-btn {
+    background: transparent; padding: 0; color: #0284C7; font-size: 12px; font-weight: 600;
+    text-decoration: underline; text-align: left;
   }
   .price-hot { color: #E65100; font-weight: 700; }
   .card-hours {
@@ -267,22 +290,16 @@
   }
   .btn-book-gold:hover { background: var(--gold-cta-hover); }
 
-  /* ================= VIEW 2: SCHEDULE MATRIX (ALOBO SIGNATURE) ================= */
+  /* ================= VIEW 2: SCHEDULE MATRIX ================= */
   .matrix-screen {
     min-height: 100vh;
     background: var(--bg-mint);
     display: flex; flex-direction: column;
     padding-bottom: 150px;
   }
-  .matrix-header {
-    background: var(--green-dark);
-    color: #fff;
-    padding: 10px 16px 12px;
-  }
+  .matrix-header { background: var(--green-dark); color: #fff; padding: 10px 16px 12px; }
   .matrix-header-inner { max-width: 1320px; margin: 0 auto; }
-  .matrix-topbar {
-    display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
-  }
+  .matrix-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .back-btn {
     width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.12);
     color: #fff; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center;
@@ -292,14 +309,8 @@
     font-size: 16px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; text-align: center; flex: 1;
   }
 
-  .date-panel {
-    background: var(--green-sub);
-    border-radius: 10px;
-    padding: 10px 12px;
-  }
-  .month-row {
-    display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 10px;
-  }
+  .date-panel { background: var(--green-sub); border-radius: 10px; padding: 10px 12px; }
+  .month-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 10px; }
   .month-btn {
     background: transparent; color: #fff; font-weight: 700; font-size: 14px;
     display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px;
@@ -309,10 +320,7 @@
     border-radius: 6px; padding: 3px 8px; font-size: 12px; color-scheme: dark;
   }
 
-  .day-strip {
-    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
-    scrollbar-width: thin;
-  }
+  .day-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
   .day-pill {
     min-width: 72px; padding: 6px 8px; border-radius: 8px;
     border: 1px solid #3B7D54; background: transparent; color: #fff;
@@ -324,10 +332,7 @@
   .day-pill.active { background: #FFFFFF; color: var(--green-dark); border-color: #FFFFFF; }
   .day-pill.active.weekend .dow { color: var(--green-dark); }
 
-  .legend-bar {
-    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-    padding-top: 10px; font-size: 12px; font-weight: 600;
-  }
+  .legend-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 10px; font-size: 12px; font-weight: 600; }
   .legend-item { display: inline-flex; align-items: center; gap: 6px; }
   .swatch {
     width: 18px; height: 18px; border-radius: 4px; display: inline-flex;
@@ -343,61 +348,38 @@
   }
 
   .notice-strip {
-    background: var(--bg-notice);
-    border-bottom: 1px solid #DCFCE7;
-    padding: 8px 16px;
-    text-align: center;
-    font-size: 12.5px;
-    color: var(--green-dark);
-    font-weight: 500;
+    background: var(--bg-notice); border-bottom: 1px solid #DCFCE7;
+    padding: 8px 16px; text-align: center; font-size: 12.5px; color: var(--green-dark); font-weight: 500;
   }
   .notice-strip strong { color: #EA580C; font-weight: 700; }
 
-  /* ================= MATRIX GRID ================= */
   .matrix-wrap {
     max-width: 1320px; width: 100%; margin: 0 auto;
-    overflow-x: auto; position: relative;
-    background: #FFFFFF;
-    border-bottom: 1px solid #CBD5E1;
+    overflow-x: auto; position: relative; background: #FFFFFF; border-bottom: 1px solid #CBD5E1;
   }
-  .matrix-table {
-    border-collapse: separate; border-spacing: 0;
-    width: max-content; min-width: 100%;
-  }
-  .matrix-table th, .matrix-table td {
-    border-right: 1px solid #CBD5E1;
-    border-bottom: 1px solid #CBD5E1;
-    padding: 0;
-  }
+  .matrix-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
+  .matrix-table th, .matrix-table td { border-right: 1px solid #CBD5E1; border-bottom: 1px solid #CBD5E1; padding: 0; }
   .sticky-col {
-    position: sticky; left: 0; z-index: 4;
-    background: var(--bg-court-col);
-    min-width: 110px; max-width: 140px;
-    padding: 8px 10px !important;
-    border-right: 2px solid #94A3B8 !important;
+    position: sticky; left: 0; z-index: 4; background: var(--bg-court-col);
+    min-width: 125px; max-width: 155px; padding: 8px 10px !important; border-right: 2px solid #94A3B8 !important;
   }
   .ruler-corner {
-    position: sticky; left: 0; z-index: 5;
-    background: var(--ruler-sky);
-    min-width: 110px; height: 34px;
-    padding: 0 10px !important;
-    font-size: 12px; font-weight: 700; color: #0F172A; text-align: left;
-    border-right: 2px solid #94A3B8 !important;
+    position: sticky; left: 0; z-index: 5; background: var(--ruler-sky);
+    min-width: 125px; height: 34px; padding: 0 10px !important;
+    font-size: 12px; font-weight: 700; color: #0F172A; text-align: left; border-right: 2px solid #94A3B8 !important;
   }
   .time-th {
-    background: var(--ruler-sky);
-    width: 68px; min-width: 68px; height: 34px;
+    background: var(--ruler-sky); width: 68px; min-width: 68px; height: 34px;
     position: relative; vertical-align: middle; text-align: left;
-    font-size: 11.5px; font-weight: 700; color: #0F172A;
-    padding-left: 5px !important;
+    font-size: 11.5px; font-weight: 700; color: #0F172A; padding-left: 5px !important;
   }
   .time-th::after {
-    content: ""; position: absolute; left: 0; bottom: 0;
-    width: 2px; height: 6px; background: #EAB308;
+    content: ""; position: absolute; left: 0; bottom: 0; width: 2px; height: 6px; background: #EAB308;
   }
 
-  .court-row-name { font-size: 13px; font-weight: 800; color: #005A32; }
+  .court-row-name { font-size: 13px; font-weight: 800; color: #005A32; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
   .court-row-price { font-size: 11px; color: #475569; font-weight: 600; }
+  .mini-map-btn { background: transparent; font-size: 13px; padding: 0 2px; }
 
   .slot-cell {
     width: 68px; min-width: 68px; height: 48px;
@@ -406,39 +388,24 @@
   }
   .slot-cell.free { background: var(--slot-free); }
   .slot-cell.free:hover { background: #ECFDF5; }
-  .slot-cell.selected {
-    background: var(--slot-selected);
-    box-shadow: inset 0 0 0 2px #111827;
-    color: #064E3B;
-  }
+  .slot-cell.selected { background: var(--slot-selected); box-shadow: inset 0 0 0 2px #111827; color: #064E3B; }
   .slot-cell.booked { background: var(--slot-booked); color: #FFFFFF; }
   .slot-cell.past-booked { background: var(--slot-past-booked); color: #FEE2E2; }
   .slot-cell.locked { background: var(--slot-locked); color: #F1F5F9; cursor: not-allowed; }
-  .cell-label {
-    display: block; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  .cell-label { display: block; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Floating horizontal scroll slider (Alobo pill) */
-  .slider-dock {
-    max-width: 1320px; width: 100%; margin: 14px auto 0; padding: 0 16px;
-    display: flex; justify-content: flex-end;
-  }
+  .slider-dock { max-width: 1320px; width: 100%; margin: 14px auto 0; padding: 0 16px; display: flex; justify-content: flex-end; }
   .slider-pill {
     background: #FFFFFF; border-radius: 9999px; padding: 8px 16px;
     box-shadow: 0 4px 16px rgba(0,0,0,.14); border: 1px solid #E2E8F0;
     display: flex; align-items: center; gap: 10px; width: 250px; max-width: 100%;
   }
-  .slider-pill input[type=range] {
-    width: 100%; accent-color: #38A138; cursor: pointer;
-  }
+  .slider-pill input[type=range] { width: 100%; accent-color: #38A138; cursor: pointer; }
 
-  /* ================= STICKY MATRIX FOOTER BAR ================= */
   .matrix-footer {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    background: var(--green-dark); color: #FFFFFF;
-    border-radius: 14px 14px 0 0;
-    box-shadow: 0 -4px 20px rgba(0,0,0,.18);
-    padding: 6px 16px 14px;
+    background: var(--green-dark); color: #FFFFFF; border-radius: 14px 14px 0 0;
+    box-shadow: 0 -4px 20px rgba(0,0,0,.18); padding: 6px 16px 14px;
   }
   .matrix-footer-inner { max-width: 1320px; margin: 0 auto; }
   .footer-toggle {
@@ -450,20 +417,15 @@
     border-bottom: 1px solid rgba(255,255,255,.22); margin-bottom: 8px;
     max-height: 90px; overflow-y: auto; line-height: 1.5;
   }
-  .footer-summary {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 15px; font-weight: 800; margin-bottom: 10px;
-  }
+  .footer-summary { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; margin-bottom: 10px; }
   .footer-actions { display: flex; gap: 10px; }
   .btn-next-gold {
-    flex: 1; background: var(--gold-cta); color: #FFFFFF;
-    font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
-    padding: 12px 16px; border-radius: 8px;
+    flex: 1; background: var(--gold-cta); color: #FFFFFF; font-size: 14px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .5px; padding: 12px 16px; border-radius: 8px;
   }
   .btn-next-gold:hover:not(:disabled) { background: var(--gold-cta-hover); }
   .btn-sim-compact {
-    background: #DC2626; color: #fff; font-weight: 700; font-size: 13px;
-    padding: 12px 14px; border-radius: 8px; white-space: nowrap;
+    background: #DC2626; color: #fff; font-weight: 700; font-size: 13px; padding: 12px 14px; border-radius: 8px; white-space: nowrap;
   }
 
   /* ================= VIEW 3: BOOKINGS LIST ================= */
@@ -472,99 +434,104 @@
     border: 1px solid var(--border-light); box-shadow: 0 2px 10px rgba(0,0,0,.04);
   }
   .bookings-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-  .bookings-table th, .bookings-table td {
-    padding: 10px 8px; border-bottom: 1px solid #F1F5F9; text-align: left; font-size: 13.5px;
-  }
+  .bookings-table th, .bookings-table td { padding: 10px 8px; border-bottom: 1px solid #F1F5F9; text-align: left; font-size: 13.5px; }
   .bookings-table th { color: var(--green-dark); font-weight: 700; background: #F8FAFC; }
-  .badge-status {
-    display: inline-block; padding: 2px 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;
-  }
+  .badge-status { display: inline-block; padding: 2px 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; }
   .badge-confirmed { background: #DCFCE7; color: #166534; }
   .badge-cancelled { background: #F1F5F9; color: #64748B; }
-  .btn-cancel {
-    background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 12px; padding: 6px 10px; border-radius: 6px;
-  }
+  .btn-cancel { background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 12px; padding: 6px 10px; border-radius: 6px; }
   .btn-cancel:hover { background: #FECACA; }
 
   /* ================= FIXED 5-TAB BOTTOM NAVIGATION ================= */
   .bottom-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
-    background: #FFFFFF; border-top: 1px solid #E2E8F0;
-    box-shadow: 0 -2px 14px rgba(0,0,0,.06);
-    height: 64px;
-    display: flex; justify-content: space-around; align-items: center;
-    padding: 0 8px;
+    background: #FFFFFF; border-top: 1px solid #E2E8F0; box-shadow: 0 -2px 14px rgba(0,0,0,.06);
+    height: 64px; display: flex; justify-content: space-around; align-items: center; padding: 0 8px;
   }
   .nav-tab {
     background: transparent; color: #64748B; font-size: 11px; font-weight: 600;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    position: relative; padding: 6px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; padding: 6px 10px;
   }
   .nav-tab .nav-ico { font-size: 19px; line-height: 1; }
   .nav-tab.active { color: #00873E; font-weight: 700; }
   .nav-new-badge {
-    position: absolute; top: 0; right: -2px;
-    background: #FBBF24; color: #1F2937; font-size: 9px; font-weight: 800;
-    padding: 1px 5px; border-radius: 9999px;
+    position: absolute; top: 0; right: -2px; background: #FBBF24; color: #1F2937;
+    font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 9999px;
   }
   .nav-center-wrap { position: relative; top: -12px; display: flex; flex-direction: column; align-items: center; }
   .nav-center-btn {
-    width: 52px; height: 52px; border-radius: 50%;
-    background: #00A84F; color: #fff; font-size: 20px;
-    border: 4px solid #FFFFFF;
-    box-shadow: 0 4px 12px rgba(0, 168, 79, .38);
+    width: 52px; height: 52px; border-radius: 50%; background: #00A84F; color: #fff; font-size: 20px;
+    border: 4px solid #FFFFFF; box-shadow: 0 4px 12px rgba(0, 168, 79, .38);
     display: flex; align-items: center; justify-content: center;
   }
   .nav-center-label { font-size: 11px; font-weight: 700; color: var(--green-dark); margin-top: 2px; }
 
   /* ================= MODALS ================= */
   .modal-backdrop {
-    position: fixed; inset: 0; z-index: 100;
-    background: rgba(15, 23, 42, .55);
+    position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, .55);
     display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .modal-box {
     background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 520px;
-    max-height: 90vh; overflow-y: auto; padding: 20px;
-    box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    max-height: 92vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,.25);
   }
-  .modal-box.pricing-frame {
-    background: var(--green-dark); color: #fff; max-width: 680px;
-  }
-  .modal-head {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
-  }
+  .modal-box.wide { max-width: 880px; }
+  .modal-box.pricing-frame { background: var(--green-dark); color: #fff; max-width: 720px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
   .modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
-  .modal-close {
-    width: 32px; height: 32px; border-radius: 50%; background: rgba(148,163,184,.2);
-    color: inherit; font-size: 18px; font-weight: 700;
-  }
+  .modal-close { width: 32px; height: 32px; border-radius: 50%; background: rgba(148,163,184,.2); color: inherit; font-size: 18px; font-weight: 700; }
   .form-group { margin-bottom: 12px; }
   .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--green-dark); }
-  .form-control {
-    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 14px;
-  }
+  .form-control { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 14px; }
   .modal-summary-list {
     background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px;
     padding: 10px 12px; font-size: 13.5px; margin-bottom: 12px; line-height: 1.6;
   }
-  .btn-primary-green {
-    width: 100%; background: var(--green-dark); color: #fff; font-weight: 800;
-    padding: 11px 16px; border-radius: 8px; font-size: 14px;
-  }
-  .pricing-white-table {
-    width: 100%; border-collapse: collapse; background: #FFFFFF; color: var(--text-dark);
-    border-radius: 10px; overflow: hidden;
-  }
-  .pricing-white-table th, .pricing-white-table td {
-    padding: 10px 12px; border-bottom: 1px solid #E2E8F0; font-size: 13.5px; text-align: left;
-  }
+  .btn-primary-green { width: 100%; background: var(--green-dark); color: #fff; font-weight: 800; padding: 11px 16px; border-radius: 8px; font-size: 14px; }
+  .pricing-white-table { width: 100%; border-collapse: collapse; background: #FFFFFF; color: var(--text-dark); border-radius: 10px; overflow: hidden; }
+  .pricing-white-table th, .pricing-white-table td { padding: 10px 12px; border-bottom: 1px solid #E2E8F0; font-size: 13.5px; text-align: left; }
   .pricing-white-table th { background: #F1F5F9; color: var(--green-dark); font-weight: 800; }
-  .sim-result-box {
-    margin-top: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;
-  }
+  .sim-result-box { margin-top: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; }
   .sim-result-box table { width: 100%; border-collapse: collapse; }
   .sim-result-box td, .sim-result-box th { padding: 6px; border-bottom: 1px solid #E2E8F0; font-size: 13px; text-align: left; }
+
+  /* Google button & Auth tabs */
+  .btn-google {
+    width: 100%; background: #FFFFFF; color: #1F2937; border: 1px solid #CBD5E1;
+    border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.06);
+  }
+  .btn-google:hover { background: #F8FAFC; }
+  .auth-divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #64748B; font-size: 12px; }
+  .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #E2E8F0; }
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; background: #F1F5F9; padding: 4px; border-radius: 10px; }
+  .auth-tab-btn { background: transparent; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #64748B; }
+  .auth-tab-btn.active { background: #FFFFFF; color: var(--green-dark); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .demo-creds {
+    margin-top: 12px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px;
+    padding: 10px 12px; font-size: 12px; color: #78350F; line-height: 1.6;
+  }
+  .demo-quick-btn {
+    background: #FEF3C7; color: #92400E; font-weight: 700; font-size: 11.5px;
+    padding: 3px 8px; border-radius: 6px; border: 1px solid #FCD34D; margin-right: 6px; margin-top: 4px;
+  }
+
+  /* Google Maps Explorer Modal */
+  .maps-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+  @media (max-width: 720px) { .maps-layout { grid-template-columns: 1fr; } }
+  .maps-court-list { display: flex; flex-direction: column; gap: 8px; max-height: 400px; overflow-y: auto; }
+  .maps-court-item {
+    text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid #E2E8F0;
+    background: #F8FAFC; transition: all .12s;
+  }
+  .maps-court-item.active { background: #DCFCE7; border-color: #10B981; }
+  .maps-iframe { width: 100%; height: 350px; border: 1px solid #CBD5E1; border-radius: 12px; background: #E2E8F0; }
+  .maps-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .btn-maps-ext {
+    display: inline-flex; align-items: center; gap: 6px; background: #0284C7; color: #fff;
+    text-decoration: none; font-weight: 700; font-size: 13px; padding: 9px 14px; border-radius: 8px;
+  }
 </style>
 </head>
 <body>
@@ -585,15 +552,31 @@
         <div class="brand-logo" title="Badminton Booking">🏸</div>
         <div>
           <div class="hero-meta-date" id="heroDateLabel">Chủ Nhật, 29/11/2026</div>
-          <div class="hero-actions">
-            <button class="btn-hero-solid" onclick="openSimModal()">🔥 Test 100 Request</button>
-            <button class="btn-hero-outline" onclick="openCreateModal()">+ Thêm sân mới</button>
+          <!-- Auth Buttons (Guest) -->
+          <div class="hero-actions" id="authGuestBar">
+            <button class="btn-hero-solid" onclick="openAuthModal('login')">Đăng nhập</button>
+            <button class="btn-hero-outline" onclick="openAuthModal('register')">Đăng kí</button>
+          </div>
+          <!-- Logged-in User Info + Role Controls -->
+          <div class="hero-actions hidden" id="authUserBar">
+            <div class="user-chip">
+              <span id="headerAvatar" class="user-avatar">U</span>
+              <div class="user-meta">
+                <div class="user-name" id="headerUserName">-</div>
+                <div class="user-email" id="headerUserEmail">-</div>
+              </div>
+              <span id="headerRoleBadge" class="role-pill role-user">USER</span>
+            </div>
+            <button class="btn-hero-solid admin-only hidden" onclick="openCourtFormModal()">+ Thêm sân</button>
+            <button class="btn-hero-outline admin-only hidden" onclick="openAdminUsersModal()">👥 Phân quyền</button>
+            <button class="btn-hero-outline" onclick="logout()">Đăng xuất</button>
           </div>
         </div>
       </div>
       <div class="hero-right">
+        <button class="hero-pill-link" onclick="openSimModal()">🔥 Test 100 Req</button>
         <a class="hero-pill-link" href="/swagger-ui.html" target="_blank">Swagger API ↗</a>
-        <span class="star-badge" title="Chống đặt trùng Redis Lock + PostgreSQL">★</span>
+        <span class="star-badge" title="Google OAuth2 + RBAC + Redis Lock + PostgreSQL">★</span>
       </div>
     </div>
   </header>
@@ -612,7 +595,7 @@
         <span>Đặt lịch trực quan</span>
       </button>
       <div class="quick-links">
-        <button class="quick-link" onclick="openMatrix()">📅 Lịch trực quan</button>
+        <button class="quick-link" onclick="openMapsModal()">🗺️ Bản đồ</button>
         <button class="quick-link" onclick="switchTab('bookings')">🧾 Sân đã đặt</button>
         <button class="quick-link" onclick="openPricingModal()">💰 Bảng giá</button>
       </div>
@@ -620,10 +603,12 @@
 
     <div class="home-toolbar">
       <div class="home-toolbar-title">Danh sách sân cầu lông (<span id="courtCount">0</span> sân)</div>
-      <label class="home-date-picker">
-        <span>Ngày xem lịch:</span>
-        <input type="date" id="homeDateInput">
-      </label>
+      <div class="home-toolbar-right">
+        <label class="home-date-picker">
+          <span>Ngày xem lịch:</span>
+          <input type="date" id="homeDateInput">
+        </label>
+      </div>
     </div>
 
     <div id="courtGrid" class="court-grid"></div>
@@ -637,7 +622,7 @@
       <div class="matrix-topbar">
         <button class="back-btn" onclick="switchTab('home')" title="Quay lại trang chủ">‹</button>
         <div class="matrix-title">ĐẶT LỊCH THEO SÂN - TRỰC QUAN</div>
-        <div style="width:34px"></div>
+        <button class="hero-pill-link" style="padding:5px 10px" onclick="openMapsModal()">🗺️ Bản đồ</button>
       </div>
 
       <div class="date-panel">
@@ -652,16 +637,16 @@
 
       <div class="legend-bar">
         <span class="legend-item"><span class="swatch sw-free"></span> Trống</span>
-        <span class="legend-item"><span class="swatch sw-booked"></span> Đã đặt</span>
+        <span class="swatch-wrap legend-item"><span class="swatch sw-booked"></span> Đã đặt</span>
         <span class="legend-item"><span class="swatch sw-locked"></span> Khoá</span>
         <span class="legend-item"><span class="swatch sw-selected"></span> Đang chọn</span>
-        <button class="pricing-link" onclick="openPricingModal()">Xem sân & bảng giá</button>
+        <button class="pricing-link" onclick="openPricingModal()">Xem sân &amp; bảng giá</button>
       </div>
     </div>
   </div>
 
   <div class="notice-strip">
-    <strong>Lưu ý:</strong> Bấm vào ô trắng để chọn nhiều khung giờ · Chống đặt trùng 2 lớp (<strong>Redis Lock + PostgreSQL Unique Index</strong>)
+    <strong>Lưu ý:</strong> Bấm vào ô trắng để chọn nhiều khung giờ · Cần đăng nhập để xác nhận đặt sân · Chống trùng 2 lớp (<strong>Redis Lock + PostgreSQL</strong>)
   </div>
 
   <div id="matrixWrap" class="matrix-wrap">
@@ -674,7 +659,6 @@
     </div>
   </div>
 
-  <!-- Sticky Bottom Summary Bar -->
   <div class="matrix-footer">
     <div class="matrix-footer-inner">
       <button class="footer-toggle" id="footerToggleBtn" onclick="toggleFooterExpand()">⌃ Xem chi tiết đã chọn</button>
@@ -699,7 +683,7 @@
         <div class="brand-logo">🧾</div>
         <div>
           <div style="font-size:18px;font-weight:800">Lịch sử đặt sân theo ngày</div>
-          <div style="font-size:13px;opacity:.9">Quản lý và huỷ booking (slot huỷ sẽ tự động mở lại để đặt mới)</div>
+          <div style="font-size:13px;opacity:.9">Chỉ Admin hoặc chính chủ booking mới có quyền huỷ sân (RBAC)</div>
         </div>
       </div>
       <div class="hero-right">
@@ -740,16 +724,151 @@
     <span class="nav-ico">🗓️</span><span>Đặt trực quan</span>
   </button>
   <div class="nav-center-wrap">
-    <button class="nav-center-btn" onclick="openSimModal()" title="Mô phỏng 100 request đồng thời">⚡</button>
-    <span class="nav-center-label">Test 100 Req</span>
+    <button class="nav-center-btn" onclick="openMapsModal()" title="Xem bản đồ Google Maps các sân">📍</button>
+    <span class="nav-center-label">Bản đồ</span>
   </div>
   <button class="nav-tab" id="tab-bookings" onclick="switchTab('bookings')">
     <span class="nav-ico">📋</span><span>Sân đã đặt</span>
   </button>
-  <button class="nav-tab" id="tab-pricing" onclick="openPricingModal()">
-    <span class="nav-ico">💎</span><span>Bảng giá</span>
+  <button class="nav-tab" id="tab-account" onclick="handleAccountTab()">
+    <span class="nav-ico">👤</span><span id="navAccountLabel">Tài khoản</span>
   </button>
 </nav>
+
+<!-- ================= MODAL: ĐĂNG NHẬP / ĐĂNG KÝ (GMAIL + EMAIL) ================= -->
+<div id="authModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('authModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Đăng nhập tài khoản</h3>
+      <button class="modal-close" onclick="closeModal('authModal')">×</button>
+    </div>
+
+    <button class="btn-google" onclick="loginWithGoogle()">
+      <svg width="20" height="20" viewBox="0 0 48 48">
+        <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/>
+        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+        <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/>
+      </svg>
+      <span>Tiếp tục với Google (Gmail)</span>
+    </button>
+
+    <div id="googleSetupHint" class="demo-creds hidden" style="background:#EFF6FF;border-color:#BFDBFE;color:#1E3A8A">
+      <strong>Chưa cấu hình Google OAuth2 Client:</strong><br>
+      Thêm <code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> trên Render với Authorized redirect URI:<br>
+      <code id="googleRedirectUriHint"></code>
+    </div>
+
+    <div class="auth-divider">hoặc dùng Email / Mật khẩu</div>
+
+    <div class="auth-tabs">
+      <button id="authTabLogin" class="auth-tab-btn active" onclick="switchAuthMode('login')">Đăng nhập</button>
+      <button id="authTabReg" class="auth-tab-btn" onclick="switchAuthMode('register')">Đăng ký</button>
+    </div>
+
+    <div id="authNameGroup" class="form-group hidden">
+      <label for="authName">Họ và tên</label>
+      <input id="authName" class="form-control" placeholder="Nguyễn Văn An">
+    </div>
+    <div class="form-group">
+      <label for="authEmail">Email (Gmail)</label>
+      <input id="authEmail" type="email" class="form-control" placeholder="example@gmail.com">
+    </div>
+    <div class="form-group">
+      <label for="authPassword">Mật khẩu</label>
+      <input id="authPassword" type="password" class="form-control" placeholder="Ít nhất 6 ký tự">
+    </div>
+    <button class="btn-primary-green" id="authSubmitBtn" onclick="submitAuth()">Đăng nhập</button>
+
+    <div class="demo-creds">
+      <strong>Tài khoản mẫu phân quyền (RBAC):</strong><br>
+      <button class="demo-quick-btn" onclick="fillDemo('admin@datsan.vn','Admin@123')">Điền ADMIN (admin@datsan.vn)</button>
+      <button class="demo-quick-btn" onclick="fillDemo('demo.user@gmail.com','User@123')">Điền USER (demo.user@gmail.com)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: GOOGLE MAPS EXPLORER ================= -->
+<div id="mapsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('mapsModal')">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <h3>📍 Bản đồ Google Maps các cụm sân cầu lông</h3>
+      <button class="modal-close" onclick="closeModal('mapsModal')">×</button>
+    </div>
+    <div class="maps-layout">
+      <div id="mapsCourtList" class="maps-court-list"></div>
+      <div>
+        <iframe id="mapsIframe" class="maps-iframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="maps-actions">
+          <div>
+            <strong id="mapsSelectedName" style="color:#005A32"></strong>
+            <div id="mapsSelectedAddr" style="font-size:12.5px;color:#4B5563"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a id="mapsDirLink" class="btn-maps-ext" target="_blank" rel="noopener">Chỉ đường Google Maps ↗</a>
+            <button id="mapsBookCourtBtn" class="btn-book-gold">Đặt sân này</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: PHÂN QUYỀN ADMIN ================= -->
+<div id="adminUsersModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('adminUsersModal')">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <h3>👥 Quản lý tài khoản &amp; Phân quyền (ADMIN)</h3>
+      <button class="modal-close" onclick="closeModal('adminUsersModal')">×</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="bookings-table">
+        <thead>
+          <tr><th>ID</th><th>Tên</th><th>Email (Gmail)</th><th>Vai trò</th><th>Đổi quyền</th></tr>
+        </thead>
+        <tbody id="adminUsersBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: TẠO / SỬA SÂN (ADMIN ONLY) ================= -->
+<div id="courtFormModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('courtFormModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="courtFormTitle">+ Thêm sân cầu lông mới</h3>
+      <button class="modal-close" onclick="closeModal('courtFormModal')">×</button>
+    </div>
+    <input type="hidden" id="editCourtId">
+    <div class="form-group">
+      <label for="courtNameInput">Tên sân</label>
+      <input id="courtNameInput" class="form-control" placeholder="Ví dụ: Sân 5">
+    </div>
+    <div class="form-group">
+      <label for="courtLocInput">Địa chỉ (dùng định vị Google Maps)</label>
+      <input id="courtLocInput" class="form-control" placeholder="Ví dụ: 219 Lý Thường Kiệt, Quận 11, TP.HCM">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <div class="form-group">
+        <label for="courtPriceInput">Giá/giờ (VNĐ)</label>
+        <input id="courtPriceInput" type="number" class="form-control" value="80000" min="10000" step="5000">
+      </div>
+      <div class="form-group">
+        <label for="courtLatInput">Vĩ độ (Lat)</label>
+        <input id="courtLatInput" type="number" step="any" class="form-control" placeholder="10.7688">
+      </div>
+      <div class="form-group">
+        <label for="courtLngInput">Kinh độ (Lng)</label>
+        <input id="courtLngInput" type="number" step="any" class="form-control" placeholder="106.6573">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="courtMapsUrlInput">Link Google Maps (tuỳ chọn, tự tạo nếu để trống)</label>
+      <input id="courtMapsUrlInput" class="form-control" placeholder="https://www.google.com/maps/search/?api=1&query=...">
+    </div>
+    <button class="btn-primary-green" onclick="submitCourtForm()">Lưu thông tin sân</button>
+  </div>
+</div>
 
 <!-- ================= MODAL: XÁC NHẬN ĐẶT SÂN ================= -->
 <div id="confirmModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('confirmModal')">
@@ -760,14 +879,14 @@
     </div>
     <div id="confirmSummary" class="modal-summary-list"></div>
     <div class="form-group">
-      <label for="bookingUserName">Tên người đặt</label>
+      <label for="bookingUserName">Tên hiển thị trên lịch sân</label>
       <input id="bookingUserName" class="form-control" type="text" placeholder="Ví dụ: Nguyễn Văn An">
     </div>
     <button class="btn-primary-green" id="confirmSubmitBtn" onclick="submitBookings()">Xác nhận đặt sân</button>
   </div>
 </div>
 
-<!-- ================= MODAL: CHI TIẾT BOOKING ĐÃ ĐẶT ================= -->
+<!-- ================= MODAL: CHI TIẾT BOOKING ================= -->
 <div id="slotDetailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('slotDetailModal')">
   <div class="modal-box">
     <div class="modal-head">
@@ -776,7 +895,7 @@
     </div>
     <div id="slotDetailContent" class="modal-summary-list"></div>
     <div style="display:flex;gap:10px">
-      <button class="btn-cancel" id="slotDetailCancelBtn" style="flex:1;padding:11px;font-size:14px">Huỷ booking này</button>
+      <button class="btn-cancel hidden" id="slotDetailCancelBtn" style="flex:1;padding:11px;font-size:14px">Huỷ booking này</button>
       <button class="btn-primary-green" style="flex:1;background:#64748B" onclick="closeModal('slotDetailModal')">Đóng</button>
     </div>
   </div>
@@ -790,7 +909,7 @@
       <button class="modal-close" onclick="closeModal('simModal')">×</button>
     </div>
     <p style="margin-top:0;font-size:13px;color:#4B5563">
-      Bắn đồng thời nhiều request <code>POST /api/bookings</code> vào cùng 1 sân &amp; khung giờ để kiểm chứng Redis Lock + PostgreSQL Unique Index.
+      Bắn đồng thời nhiều request <code>POST /api/bookings</code> vào cùng 1 sân &amp; khung giờ (yêu cầu đăng nhập).
     </p>
     <div class="form-group">
       <label for="simCourt">Chọn sân</label>
@@ -819,44 +938,21 @@
 <div id="pricingModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('pricingModal')">
   <div class="modal-box pricing-frame">
     <div class="modal-head">
-      <h3>🏸 Danh sách sân &amp; Bảng giá</h3>
+      <h3>🏸 Danh sách sân, Bản đồ &amp; Bảng giá</h3>
       <button class="modal-close" onclick="closeModal('pricingModal')">×</button>
     </div>
     <table class="pricing-white-table">
       <thead>
-        <tr><th>Tên sân</th><th>Địa điểm</th><th>Giờ mở cửa</th><th>Giá / giờ</th></tr>
+        <tr><th>Tên sân</th><th>Địa điểm &amp; Google Maps</th><th>Giờ mở cửa</th><th>Giá / giờ</th></tr>
       </thead>
       <tbody id="pricingTableBody"></tbody>
     </table>
   </div>
 </div>
 
-<!-- ================= MODAL: THÊM SÂN MỚI ================= -->
-<div id="createCourtModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('createCourtModal')">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>+ Thêm sân cầu lông mới</h3>
-      <button class="modal-close" onclick="closeModal('createCourtModal')">×</button>
-    </div>
-    <div class="form-group">
-      <label for="newCourtName">Tên sân</label>
-      <input id="newCourtName" class="form-control" placeholder="Ví dụ: Sân 5">
-    </div>
-    <div class="form-group">
-      <label for="newCourtLoc">Địa điểm</label>
-      <input id="newCourtLoc" class="form-control" placeholder="Nhà thi đấu cầu lông ABC">
-    </div>
-    <div class="form-group">
-      <label for="newCourtPrice">Giá thuê mỗi giờ (VNĐ)</label>
-      <input id="newCourtPrice" type="number" class="form-control" value="80000" min="10000" step="5000">
-    </div>
-    <button class="btn-primary-green" onclick="submitCreateCourt()">Tạo sân</button>
-  </div>
-</div>
-
 <script>
 const API = "/api";
-const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6h..21h (06:00 - 22:00)
+const HOURS = Array.from({ length: 16 }, (_, i) => i + 6);
 const DOW_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 const FULL_DOW = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 const COVER_THEMES = [
@@ -872,18 +968,21 @@ function toLocalISODate(d) {
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 }
-
 const TODAY_STR = toLocalISODate(new Date());
 
 const state = {
   view: "home",
   date: TODAY_STR,
   schedules: [],
-  selected: new Map(), // key: `${courtId}:${hour}` -> { courtId, courtName, hour, pricePerHour }
+  selected: new Map(),
   favorites: new Set(JSON.parse(localStorage.getItem("datsan_favs") || "[]")),
   sortByPrice: false,
   footerExpanded: false,
-  focusCourtId: null
+  user: null,
+  googleOAuthConfigured: false,
+  googleLoginUrl: "/oauth2/authorization/google",
+  authMode: "login",
+  activeMapCourtId: null
 };
 
 const $ = id => document.getElementById(id);
@@ -906,7 +1005,16 @@ function toast(msg, ok = true) {
   t.className = ok ? "ok" : "err";
   t.style.display = "block";
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => { t.style.display = "none"; }, 3400);
+  t._timer = setTimeout(() => { t.style.display = "none"; }, 3600);
+}
+
+function isAdmin() {
+  return state.user && state.user.role === "ADMIN";
+}
+
+function canCancelBooking(b) {
+  if (!state.user || b.status !== "CONFIRMED") return false;
+  return isAdmin() || (b.userId != null && b.userId === state.user.id);
 }
 
 function updateHeroDate() {
@@ -916,6 +1024,275 @@ function updateHeroDate() {
   $("heroDateLabel").textContent = `${FULL_DOW[now.getDay()]}, ${d}/${m}/${now.getFullYear()}`;
 }
 
+/* ================= AUTH & RBAC ================= */
+async function loadMe() {
+  try {
+    const res = await fetch(`${API}/auth/me`);
+    const data = await res.json();
+    state.user = data.authenticated ? data.user : null;
+    state.googleOAuthConfigured = Boolean(data.googleOAuthConfigured);
+    state.googleLoginUrl = data.googleLoginUrl || "/oauth2/authorization/google";
+  } catch {
+    state.user = null;
+  }
+  renderAuthUI();
+}
+
+function renderAuthUI() {
+  const loggedIn = Boolean(state.user);
+  $("authGuestBar").classList.toggle("hidden", loggedIn);
+  $("authUserBar").classList.toggle("hidden", !loggedIn);
+
+  document.querySelectorAll(".admin-only").forEach(el => {
+    el.classList.toggle("hidden", !isAdmin());
+  });
+
+  if (loggedIn) {
+    $("headerUserName").textContent = state.user.name;
+    $("headerUserEmail").textContent = state.user.email;
+    const badge = $("headerRoleBadge");
+    badge.textContent = state.user.role;
+    badge.className = `role-pill ${isAdmin() ? "role-admin" : "role-user"}`;
+
+    const avatarEl = $("headerAvatar");
+    if (state.user.picture) {
+      avatarEl.outerHTML = `<img id="headerAvatar" class="user-avatar" src="${escapeHtml(state.user.picture)}" alt="avatar">`;
+    } else {
+      avatarEl.outerHTML = `<span id="headerAvatar" class="user-avatar">${escapeHtml((state.user.name || "U").slice(0, 1).toUpperCase())}</span>`;
+    }
+    $("navAccountLabel").textContent = state.user.role;
+  } else {
+    $("navAccountLabel").textContent = "Tài khoản";
+  }
+
+  renderHomeCards();
+  renderBookingsView();
+}
+
+function openAuthModal(mode = "login") {
+  switchAuthMode(mode);
+  $("googleSetupHint").classList.add("hidden");
+  $("googleRedirectUriHint").textContent = `${window.location.origin}/login/oauth2/code/google`;
+  $("authModal").classList.remove("hidden");
+}
+
+function switchAuthMode(mode) {
+  state.authMode = mode;
+  $("authTabLogin").classList.toggle("active", mode === "login");
+  $("authTabReg").classList.toggle("active", mode === "register");
+  $("authNameGroup").classList.toggle("hidden", mode === "login");
+  $("authSubmitBtn").textContent = mode === "login" ? "Đăng nhập" : "Tạo tài khoản mới";
+}
+
+function fillDemo(email, pwd) {
+  switchAuthMode("login");
+  $("authEmail").value = email;
+  $("authPassword").value = pwd;
+}
+
+function loginWithGoogle() {
+  if (!state.googleOAuthConfigured) {
+    $("googleSetupHint").classList.remove("hidden");
+    toast("Cần cấu hình GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET để bật Gmail OAuth2", false);
+    return;
+  }
+  window.location.href = state.googleLoginUrl;
+}
+
+async function submitAuth() {
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+  const name = $("authName").value.trim();
+
+  if (!email || !password) return toast("Nhập đầy đủ email và mật khẩu", false);
+  if (state.authMode === "register" && name.length < 2) return toast("Nhập họ tên ít nhất 2 ký tự", false);
+
+  const url = state.authMode === "login" ? `${API}/auth/login` : `${API}/auth/register`;
+  const payload = state.authMode === "login" ? { email, password } : { name, email, password };
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return toast(err.message || "Đăng nhập / đăng ký thất bại", false);
+  }
+  state.user = await res.json();
+  closeModal("authModal");
+  toast(`Xin chào ${state.user.name} (${state.user.role})!`);
+  renderAuthUI();
+}
+
+async function logout() {
+  await fetch(`${API}/auth/logout`, { method: "POST" });
+  state.user = null;
+  toast("Đã đăng xuất");
+  renderAuthUI();
+}
+
+function handleAccountTab() {
+  if (!state.user) openAuthModal("login");
+  else if (isAdmin()) openAdminUsersModal();
+  else toast(`Đang đăng nhập: ${state.user.email} (${state.user.role})`);
+}
+
+/* ================= ADMIN: USER ROLES & COURTS ================= */
+async function openAdminUsersModal() {
+  if (!isAdmin()) return toast("Chỉ ADMIN mới truy cập được", false);
+  $("adminUsersModal").classList.remove("hidden");
+  await loadAdminUsers();
+}
+
+async function loadAdminUsers() {
+  const res = await fetch(`${API}/admin/users`);
+  if (!res.ok) return toast("Không tải được danh sách người dùng", false);
+  const users = await res.json();
+  $("adminUsersBody").innerHTML = users.map(u => {
+    const nextRole = u.role === "ADMIN" ? "USER" : "ADMIN";
+    const isSelf = state.user && u.id === state.user.id;
+    return `
+      <tr>
+        <td>#${u.id}</td>
+        <td><strong>${escapeHtml(u.name)}</strong></td>
+        <td>${escapeHtml(u.email)}</td>
+        <td><span class="role-pill ${u.role === "ADMIN" ? "role-admin" : "role-user"}">${escapeHtml(u.role)}</span></td>
+        <td>
+          ${isSelf
+            ? `<small style="color:#64748B">Tài khoản hiện tại</small>`
+            : `<button class="btn-book-gold" style="padding:5px 10px" onclick="changeUserRole(${u.id}, '${nextRole}')">Đổi thành ${nextRole}</button>`}
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+async function changeUserRole(userId, role) {
+  const res = await fetch(`${API}/admin/users/${userId}/role`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ role })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return toast(err.message || "Không đổi được quyền", false);
+  }
+  toast(`Đã cập nhật quyền thành ${role}`);
+  await loadAdminUsers();
+}
+
+function openCourtFormModal(courtId = null) {
+  if (!isAdmin()) return toast("Chỉ ADMIN mới có quyền quản lý sân", false);
+  const entry = courtId ? state.schedules.find(s => s.court.id === courtId)?.court : null;
+  $("courtFormTitle").textContent = entry ? `Chỉnh sửa ${entry.name}` : "+ Thêm sân cầu lông mới";
+  $("editCourtId").value = entry ? entry.id : "";
+  $("courtNameInput").value = entry ? entry.name : "";
+  $("courtLocInput").value = entry ? (entry.location || "") : "";
+  $("courtPriceInput").value = entry ? (entry.pricePerHour || 80000) : 80000;
+  $("courtLatInput").value = entry && entry.latitude != null ? entry.latitude : "";
+  $("courtLngInput").value = entry && entry.longitude != null ? entry.longitude : "";
+  $("courtMapsUrlInput").value = entry ? (entry.googleMapsUrl || "") : "";
+  $("courtFormModal").classList.remove("hidden");
+  $("courtNameInput").focus();
+}
+
+async function submitCourtForm() {
+  const id = $("editCourtId").value;
+  const name = $("courtNameInput").value.trim();
+  if (!name) return toast("Vui lòng nhập tên sân", false);
+
+  const latVal = $("courtLatInput").value.trim();
+  const lngVal = $("courtLngInput").value.trim();
+  const payload = {
+    name,
+    location: $("courtLocInput").value.trim() || "Nhà thi đấu cầu lông ABC",
+    pricePerHour: Number($("courtPriceInput").value) || 80000,
+    latitude: latVal !== "" ? Number(latVal) : null,
+    longitude: lngVal !== "" ? Number(lngVal) : null,
+    googleMapsUrl: $("courtMapsUrlInput").value.trim() || null
+  };
+
+  const url = id ? `${API}/courts/${id}` : `${API}/courts`;
+  const method = id ? "PUT" : "POST";
+  const res = await fetch(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return toast(err.message || "Không thể lưu sân", false);
+  }
+  closeModal("courtFormModal");
+  toast(id ? "Đã cập nhật sân!" : "Đã thêm sân mới!");
+  await loadSchedule(state.date);
+}
+
+async function deleteCourt(courtId, courtName, ev) {
+  ev.stopPropagation();
+  if (!isAdmin()) return toast("Chỉ ADMIN mới có quyền xoá sân", false);
+  if (!confirm(`Xoá "${courtName}"?`)) return;
+  const res = await fetch(`${API}/courts/${courtId}`, { method: "DELETE" });
+  if (res.status === 204) {
+    toast(`Đã xoá ${courtName}`);
+    await loadSchedule(state.date);
+  } else {
+    const err = await res.json().catch(() => ({}));
+    toast(err.message || "Không thể xoá sân", false);
+  }
+}
+
+/* ================= GOOGLE MAPS INTEGRATION ================= */
+function buildMapsEmbedUrl(c) {
+  if (c.latitude != null && c.longitude != null) {
+    return `https://maps.google.com/maps?q=${c.latitude},${c.longitude}&z=15&output=embed`;
+  }
+  const q = encodeURIComponent(c.location || c.name || "Vietnam");
+  return `https://maps.google.com/maps?q=${q}&z=14&output=embed`;
+}
+
+function buildMapsDirUrl(c) {
+  if (c.googleMapsUrl) return c.googleMapsUrl;
+  if (c.latitude != null && c.longitude != null) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${c.latitude},${c.longitude}`;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.location || c.name)}`;
+}
+
+function openMapsModal(courtId = null) {
+  if (!state.schedules.length) return toast("Chưa có dữ liệu sân", false);
+  const targetId = courtId || state.activeMapCourtId || state.schedules[0].court.id;
+  selectMapCourt(targetId);
+  $("mapsModal").classList.remove("hidden");
+}
+
+function selectMapCourt(courtId) {
+  state.activeMapCourtId = courtId;
+  const entry = state.schedules.find(s => s.court.id === courtId) || state.schedules[0];
+  const c = entry.court;
+
+  $("mapsCourtList").innerHTML = state.schedules.map(item => {
+    const court = item.court;
+    return `
+      <button class="maps-court-item ${court.id === c.id ? "active" : ""}" onclick="selectMapCourt(${court.id})">
+        <div style="font-weight:800;color:#005A32;font-size:13.5px">${escapeHtml(court.name)}</div>
+        <div style="font-size:12px;color:#4B5563;margin-top:2px">${escapeHtml(court.location || "-")}</div>
+        <div style="font-size:11.5px;color:#E65100;font-weight:700;margin-top:3px">${fmtMoney(court.pricePerHour)}đ/giờ</div>
+      </button>`;
+  }).join("");
+
+  $("mapsIframe").src = buildMapsEmbedUrl(c);
+  $("mapsSelectedName").textContent = c.name;
+  $("mapsSelectedAddr").textContent = c.location || "Chưa có địa chỉ";
+  $("mapsDirLink").href = buildMapsDirUrl(c);
+  $("mapsBookCourtBtn").onclick = () => {
+    closeModal("mapsModal");
+    openMatrix(c.id);
+  };
+}
+
+/* ================= SCHEDULE LOADING ================= */
 async function loadSchedule(dateStr) {
   state.date = dateStr;
   $("homeDateInput").value = dateStr;
@@ -931,7 +1308,6 @@ async function loadSchedule(dateStr) {
     state.schedules = [];
   }
 
-  // Drop selected slots that became booked or invalid
   for (const [k, item] of state.selected.entries()) {
     const entry = state.schedules.find(s => s.court.id === item.courtId);
     if (!entry || !entry.slots[item.hour] || isPastHour(state.date, item.hour)) {
@@ -1010,6 +1386,11 @@ function renderHomeCards() {
     const freeCount = HOURS.filter(h => item.slots[h] && !isPastHour(state.date, h)).length;
     const isFav = state.favorites.has(c.id);
     const shortCode = escapeHtml((c.name || "S").replace(/Sân\s*/i, "S").slice(0, 3));
+    const adminBtns = isAdmin() ? `
+      <button class="circle-action" onclick="openCourtFormModal(${c.id}); event.stopPropagation()" title="Sửa sân">✏️</button>
+      <button class="circle-action danger-ico" onclick="deleteCourt(${c.id}, '${escapeHtml(c.name)}', event)" title="Xoá sân">🗑️</button>
+    ` : "";
+
     return `
       <article class="court-card">
         <div class="card-cover" onclick="openMatrix(${c.id})" style="cursor:pointer">
@@ -1018,11 +1399,12 @@ function renderHomeCards() {
             <span class="pill-badge pill-star"><span>★</span> 5</span>
             <span class="pill-badge pill-day">Đơn ngày</span>
             <span class="pill-badge pill-lock">Redis Lock</span>
-            <span class="pill-badge pill-event">17h–21h</span>
+            <span class="pill-badge pill-event">Google Maps</span>
           </div>
           <div class="cover-actions-right">
             <button class="circle-action ${isFav ? "fav-active" : ""}" onclick="toggleFav(${c.id}, event)" title="Yêu thích">${isFav ? "♥" : "♡"}</button>
-            <button class="circle-action" onclick="openMatrix(${c.id}); event.stopPropagation()" title="Xem lịch sân">📅</button>
+            <button class="circle-action" onclick="openMapsModal(${c.id}); event.stopPropagation()" title="Xem vị trí Google Maps">📍</button>
+            ${adminBtns}
           </div>
         </div>
         <div class="card-body">
@@ -1032,7 +1414,7 @@ function renderHomeCards() {
               <h4 class="card-title">${escapeHtml(c.name)}</h4>
               <div class="card-sub">
                 <span class="price-hot">(${fmtMoney(c.pricePerHour)}đ/giờ)</span>
-                ${escapeHtml(c.location || "Nhà thi đấu cầu lông")}
+                <button class="map-inline-btn" onclick="openMapsModal(${c.id})">📍 ${escapeHtml(c.location || "Xem trên Google Maps")}</button>
               </div>
               <div class="card-hours">
                 <span>🕒 06:00 - 22:00</span>
@@ -1061,13 +1443,10 @@ function switchTab(view) {
   $("tab-matrix").classList.toggle("active", view === "matrix");
   $("tab-bookings").classList.toggle("active", view === "bookings");
 
-  if (view === "matrix") {
-    syncSliderRange();
-  }
+  if (view === "matrix") syncSliderRange();
 }
 
 function openMatrix(focusCourtId = null) {
-  state.focusCourtId = focusCourtId;
   switchTab("matrix");
   renderMatrix();
   syncSliderRange();
@@ -1096,7 +1475,6 @@ function renderDayStrip() {
       </button>`);
   }
   $("dayStrip").innerHTML = pills.join("");
-
   const [y, m] = state.date.split("-");
   $("matrixMonthLabel").textContent = `Tháng ${Number(m)}, ${y}`;
 }
@@ -1147,7 +1525,10 @@ function renderMatrix() {
     return `
       <tr id="matrix-row-${c.id}">
         <td class="sticky-col">
-          <div class="court-row-name">${escapeHtml(c.name)}</div>
+          <div class="court-row-name">
+            <span>${escapeHtml(c.name)}</span>
+            <button class="mini-map-btn" onclick="openMapsModal(${c.id})" title="Xem Google Maps">📍</button>
+          </div>
           <div class="court-row-price">${fmtMoney(c.pricePerHour)}đ/h</div>
         </td>
         ${cells}
@@ -1187,12 +1568,8 @@ function formatSelectedGroups() {
     const ranges = [];
     let start = hrs[0], prev = hrs[0];
     for (let i = 1; i < hrs.length; i++) {
-      if (hrs[i] === prev + 1) {
-        prev = hrs[i];
-      } else {
-        ranges.push(`${start}h00 - ${prev + 1}h00`);
-        start = prev = hrs[i];
-      }
+      if (hrs[i] === prev + 1) prev = hrs[i];
+      else { ranges.push(`${start}h00 - ${prev + 1}h00`); start = prev = hrs[i]; }
     }
     ranges.push(`${start}h00 - ${prev + 1}h00`);
     lines.push(`${escapeHtml(name)}: ${ranges.join(", ")}`);
@@ -1237,38 +1614,40 @@ $("matrixScrollSlider").addEventListener("input", e => {
 $("matrixWrap").addEventListener("scroll", () => {
   const wrap = $("matrixWrap");
   const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
-  if (maxScroll > 0) {
-    $("matrixScrollSlider").value = Math.round((wrap.scrollLeft / maxScroll) * 100);
-  }
+  if (maxScroll > 0) $("matrixScrollSlider").value = Math.round((wrap.scrollLeft / maxScroll) * 100);
 });
 window.addEventListener("resize", syncSliderRange);
 
 /* ================= BOOKING CONFIRM & CANCEL ================= */
 function openConfirmModal() {
   if (!state.selected.size) return;
+  if (!state.user) {
+    toast("Vui lòng đăng nhập bằng Gmail / Email để đặt sân", false);
+    openAuthModal("login");
+    return;
+  }
   const items = [...state.selected.values()];
   const totalPrice = items.reduce((s, x) => s + Number(x.pricePerHour || 0), 0);
   $("confirmSummary").innerHTML = `
+    <div><strong>Tài khoản:</strong> ${escapeHtml(state.user.email)} (${escapeHtml(state.user.role)})</div>
     <div><strong>Ngày:</strong> ${state.date}</div>
     <div><strong>Chi tiết:</strong><br>${formatSelectedGroups().join("<br>")}</div>
     <div style="margin-top:6px"><strong>Tổng thanh toán:</strong> <span style="color:#006432;font-weight:800">${fmtMoney(totalPrice)} đ</span></div>
   `;
+  $("bookingUserName").value = state.user.name || "";
   $("confirmModal").classList.remove("hidden");
-  $("bookingUserName").focus();
 }
 
 async function submitBookings() {
-  const userName = $("bookingUserName").value.trim();
-  if (!userName) return toast("Vui lòng nhập tên của bạn", false);
+  if (!state.user) return openAuthModal("login");
+  const userName = $("bookingUserName").value.trim() || state.user.name;
 
   const btn = $("confirmSubmitBtn");
   btn.disabled = true;
   btn.textContent = "Đang xử lý...";
 
   const items = [...state.selected.values()];
-  let okCount = 0;
-  let conflictCount = 0;
-  let errCount = 0;
+  let okCount = 0, conflictCount = 0, errCount = 0;
 
   for (const item of items) {
     try {
@@ -1287,6 +1666,12 @@ async function submitBookings() {
         state.selected.delete(`${item.courtId}:${item.hour}`);
       } else if (res.status === 409) {
         conflictCount++;
+      } else if (res.status === 401) {
+        closeModal("confirmModal");
+        openAuthModal("login");
+        btn.disabled = false;
+        btn.textContent = "Xác nhận đặt sân";
+        return;
       } else {
         errCount++;
       }
@@ -1299,13 +1684,10 @@ async function submitBookings() {
   btn.textContent = "Xác nhận đặt sân";
   closeModal("confirmModal");
 
-  if (okCount > 0 && conflictCount === 0 && errCount === 0) {
-    toast(`✅ Đặt thành công ${okCount} khung giờ!`);
-  } else if (conflictCount > 0) {
-    toast(`Thành công ${okCount}, bị trùng ${conflictCount} khung giờ (HTTP 409)`, false);
-  } else {
-    toast("Có lỗi xảy ra khi đặt sân", false);
-  }
+  if (okCount > 0 && conflictCount === 0 && errCount === 0) toast(`✅ Đặt thành công ${okCount} khung giờ!`);
+  else if (conflictCount > 0) toast(`Thành công ${okCount}, bị trùng ${conflictCount} khung giờ (HTTP 409)`, false);
+  else toast("Có lỗi xảy ra khi đặt sân", false);
+
   await loadSchedule(state.date);
 }
 
@@ -1319,15 +1701,21 @@ async function openSlotDetail(bookingId) {
       <div><strong>Booking #${b.id}</strong></div>
       <div><strong>Sân:</strong> ${escapeHtml(court ? court.name : "Sân #" + b.courtId)}</div>
       <div><strong>Ngày:</strong> ${escapeHtml(b.bookingDate)} · <strong>Giờ:</strong> ${b.startHour}h00–${b.startHour + 1}h00</div>
-      <div><strong>Người đặt:</strong> ${escapeHtml(b.userName)}</div>
+      <div><strong>Người đặt:</strong> ${escapeHtml(b.userName)} ${b.userEmail ? `(${escapeHtml(b.userEmail)})` : ""}</div>
       <div><strong>Trạng thái:</strong> ${escapeHtml(b.status)}</div>
     `;
-    $("slotDetailCancelBtn").onclick = async () => {
-      await cancelBooking(b.id);
-      closeModal("slotDetailModal");
-    };
+    const cancelBtn = $("slotDetailCancelBtn");
+    if (canCancelBooking(b)) {
+      cancelBtn.classList.remove("hidden");
+      cancelBtn.onclick = async () => {
+        await cancelBooking(b.id);
+        closeModal("slotDetailModal");
+      };
+    } else {
+      cancelBtn.classList.add("hidden");
+    }
     $("slotDetailModal").classList.remove("hidden");
-  } catch (e) {
+  } catch {
     toast("Không tải được chi tiết booking", false);
   }
 }
@@ -1338,7 +1726,8 @@ async function cancelBooking(id) {
     toast(`Đã huỷ booking #${id} — khung giờ đã mở lại!`);
     await loadSchedule(state.date);
   } else {
-    toast("Không thể huỷ booking #" + id, false);
+    const err = await res.json().catch(() => ({}));
+    toast(err.message || `Không có quyền huỷ booking #${id}`, false);
   }
 }
 
@@ -1364,14 +1753,14 @@ function renderBookingsView() {
       <td>#${b.id}</td>
       <td><strong>${escapeHtml(courtName)}</strong></td>
       <td>${b.startHour}h00 – ${b.startHour + 1}h00</td>
-      <td>${escapeHtml(b.userName)}</td>
+      <td>${escapeHtml(b.userName)}${b.userEmail ? `<br><small style="color:#64748B">${escapeHtml(b.userEmail)}</small>` : ""}</td>
       <td><span class="badge-status ${b.status === "CONFIRMED" ? "badge-confirmed" : "badge-cancelled"}">${escapeHtml(b.status)}</span></td>
-      <td>${b.status === "CONFIRMED" ? `<button class="btn-cancel" onclick="cancelBooking(${b.id})">Huỷ sân</button>` : "-"}</td>
+      <td>${canCancelBooking(b) ? `<button class="btn-cancel" onclick="cancelBooking(${b.id})">Huỷ sân</button>` : `<small style="color:#94A3B8">-</small>`}</td>
     </tr>
   `).join("");
 }
 
-/* ================= MODALS: SIMULATE, PRICING, CREATE ================= */
+/* ================= SIMULATE & PRICING ================= */
 function populateCourtSelects() {
   const courts = state.schedules.map(s => s.court);
   $("simCourt").innerHTML = courts.map(c =>
@@ -1387,7 +1776,10 @@ function populateCourtSelects() {
   $("pricingTableBody").innerHTML = courts.map(c => `
     <tr>
       <td><strong>${escapeHtml(c.name)}</strong></td>
-      <td>${escapeHtml(c.location || "-")}</td>
+      <td>
+        ${escapeHtml(c.location || "-")}<br>
+        <button class="map-inline-btn" onclick="closeModal('pricingModal'); openMapsModal(${c.id})">📍 Xem Google Maps</button>
+      </td>
       <td>06:00 - 22:00</td>
       <td style="color:#006432;font-weight:800">${fmtMoney(c.pricePerHour)} đ</td>
     </tr>
@@ -1395,6 +1787,11 @@ function populateCourtSelects() {
 }
 
 function openSimModal() {
+  if (!state.user) {
+    toast("Vui lòng đăng nhập trước khi chạy mô phỏng đặt sân", false);
+    openAuthModal("login");
+    return;
+  }
   const tomorrow = toLocalISODate(new Date(Date.now() + 86400000));
   if (!$("simDate").value) $("simDate").value = state.date >= TODAY_STR ? state.date : tomorrow;
   $("simOutput").classList.add("hidden");
@@ -1403,6 +1800,7 @@ function openSimModal() {
 
 function openSimFromSelection() {
   openSimModal();
+  if (!state.user) return;
   const first = state.selected.values().next().value;
   if (first) {
     $("simCourt").value = String(first.courtId);
@@ -1471,37 +1869,12 @@ function openPricingModal() {
   $("pricingModal").classList.remove("hidden");
 }
 
-function openCreateModal() {
-  $("createCourtModal").classList.remove("hidden");
-  $("newCourtName").focus();
-}
-
-async function submitCreateCourt() {
-  const name = $("newCourtName").value.trim();
-  if (!name) return toast("Vui lòng nhập tên sân", false);
-  const res = await fetch(`${API}/courts`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name,
-      location: $("newCourtLoc").value.trim() || "Nhà thi đấu cầu lông ABC",
-      pricePerHour: Number($("newCourtPrice").value) || 80000
-    })
-  });
-  if (!res.ok) return toast("Không thể tạo sân", false);
-  $("newCourtName").value = "";
-  $("newCourtLoc").value = "";
-  closeModal("createCourtModal");
-  toast("Đã thêm sân mới!");
-  await loadSchedule(state.date);
-}
-
 function closeModal(id) {
   $(id).classList.add("hidden");
 }
 
 /* ================= INIT ================= */
-(function init() {
+(async function init() {
   updateHeroDate();
   $("simHour").innerHTML = HOURS.map(h =>
     `<option value="${h}" ${h === 19 ? "selected" : ""}>${h}h00 – ${h + 1}h00</option>`
@@ -1511,7 +1884,17 @@ function closeModal(id) {
   $("matrixDateJump").addEventListener("change", e => { if (e.target.value) loadSchedule(e.target.value); });
   $("bookingsDateInput").addEventListener("change", e => { if (e.target.value) loadSchedule(e.target.value); });
 
-  loadSchedule(TODAY_STR);
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("login") === "success") {
+    toast("✅ Đăng nhập Google thành công!");
+    history.replaceState({}, "", "/");
+  } else if (params.get("login") === "error") {
+    toast("❌ Đăng nhập Google thất bại", false);
+    history.replaceState({}, "", "/");
+  }
+
+  await loadMe();
+  await loadSchedule(TODAY_STR);
 })();
 </script>
 </body>

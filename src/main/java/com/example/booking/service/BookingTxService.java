@@ -5,6 +5,7 @@ import com.example.booking.entity.Booking;
 import com.example.booking.exception.SlotAlreadyBookedException;
 import com.example.booking.repository.BookingRepository;
 import com.example.booking.repository.CourtRepository;
+import com.example.booking.security.AppUserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +20,7 @@ public class BookingTxService {
     private final CourtRepository courtRepo;
 
     @Transactional
-    public Booking createBooking(BookingRequest r) {
+    public Booking createBooking(BookingRequest r, AppUserPrincipal principal) {
         courtRepo.findById(r.courtId())
                 .orElseThrow(() -> new NoSuchElementException("Court not found"));
 
@@ -29,9 +30,15 @@ public class BookingTxService {
             throw new SlotAlreadyBookedException("Khung giờ đã có người đặt");
         }
 
+        String resolvedName = (r.userName() != null && !r.userName().isBlank())
+                ? r.userName().trim()
+                : (principal != null ? principal.getDisplayName() : "Khách");
+
         return bookingRepo.save(Booking.builder()
                 .courtId(r.courtId())
-                .userName(r.userName().trim())
+                .userId(principal != null ? principal.getUserId() : null)
+                .userName(resolvedName)
+                .userEmail(principal != null ? principal.getEmail() : null)
                 .bookingDate(r.bookingDate())
                 .startHour(r.startHour())
                 .status("CONFIRMED")
