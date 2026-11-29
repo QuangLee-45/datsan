@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đặt sân cầu lông online</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 920px; margin: 24px auto; padding: 0 16px; background: #f5f6f8; color: #222; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  h1 { margin: 0 0 4px; }
+  .swagger-link { display: inline-block; padding: 8px 14px; background: #0f766e; color: #fff; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600; }
+  .swagger-link:hover { background: #115e59; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin: 16px 0; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h3 { margin-top: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  select, input, button { padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 14px; }
+  button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 500; }
+  button:hover:not(:disabled) { filter: brightness(0.95); }
+  button.danger { background: #dc2626; }
+  button.secondary { background: #64748b; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 12px; }
+  .slot { padding: 12px 0; text-align: center; border-radius: 8px; font-weight: 600; cursor: pointer; transition: transform .1s; user-select: none; }
+  .slot.free  { background: #dcfce7; color: #166534; }
+  .slot.free:hover { transform: translateY(-1px); }
+  .slot.taken { background: #fee2e2; color: #991b1b; cursor: not-allowed; }
+  .slot.selected { outline: 3px solid #2563eb; }
+  #toast { position: fixed; right: 16px; top: 16px; padding: 12px 16px; border-radius: 8px; color: #fff; display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,.15); font-weight: 500; }
+  .ok { background: #16a34a; } .err { background: #dc2626; }
+  table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+  td, th { border-bottom: 1px solid #eee; padding: 8px; text-align: left; font-size: 14px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge-confirmed { background: #dcfce7; color: #166534; }
+  .badge-cancelled { background: #f1f5f9; color: #64748b; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>🏸 Đặt sân cầu lông online</h1>
+    <small>Chống đặt trùng bằng Redis Lock (Redisson) + PostgreSQL Partial Unique Index</small>
+  </div>
+  <a class="swagger-link" href="/swagger-ui.html" target="_blank">Swagger API Docs ↗</a>
+</div>
+
+<div id="toast"></div>
+
+<!-- 1. Chọn / Tạo sân -->
+<div class="card">
+  <h3>1. Chọn sân cầu lông</h3>
+  <div class="row">
+    <select id="court"></select>
+    <input id="newName" placeholder="Tên sân mới">
+    <input id="newLoc" placeholder="Địa điểm">
+    <input id="newPrice" type="number" placeholder="Giá/giờ (đ)" value="80000" style="width:130px">
+    <button onclick="createCourt()">+ Tạo sân</button>
+  </div>
+</div>
+
+<!-- 2. Chọn ngày & khung giờ -->
+<div class="card">
+  <h3>2. Chọn ngày & khung giờ (mỗi slot 1 tiếng)</h3>
+  <div class="row">
+    <input type="date" id="date">
+    <button onclick="loadSlots()">Xem lịch</button>
+    <small>Xanh = còn trống · Đỏ = đã đặt</small>
+  </div>
+  <div id="grid"></div>
+  <div class="row" style="margin-top:12px">
+    <input id="userName" placeholder="Tên của bạn">
+    <button id="bookBtn" onclick="book()" disabled>Đặt sân</button>
+    <small id="priceInfo"></small>
+  </div>
+</div>
+
+<!-- 3. Mô phỏng đồng thời -->
+<div class="card">
+  <h3>3. Mô phỏng giờ cao điểm: nhiều người tranh 1 sân</h3>
+  <div class="row">
+    <label>Số request: <input type="number" id="n" value="100" min="2" max="500" style="width:80px"></label>
+    <button class="danger" id="simBtn" onclick="simulate()">🔥 Bắn đồng thời vào sân + giờ đã chọn</button>
+  </div>
+  <div id="simResult"></div>
+</div>
+
+<!-- 4. Danh sách booking trong ngày -->
+<div class="card">
+  <h3>4. Lịch sử đặt sân theo sân & ngày đang chọn</h3>
+  <div id="bookingList"><small>Đang tải...</small></div>
+</div>
+
+<script>
+const API = "/api";
+let selectedHour = null;
+
+const $ = id => document.getElementById(id);
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function toast(msg, ok = true) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = ok ? "ok" : "err";
+  t.style.display = "block";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.display = "none", 3200);
+}
+
+async function loadCourts() {
+  const courts = await (await fetch(`${API}/courts`)).json();
+  $("court").innerHTML = courts.map(c =>
+    `<option value="${c.id}">${escapeHtml(c.name)} – ${escapeHtml(c.location ?? "")} (${Number(c.pricePerHour).toLocaleString("vi-VN")}đ/giờ)</option>`
+  ).join("");
+  if (courts.length) loadSlots();
+}
+
+async function createCourt() {
+  const name = $("newName").value.trim();
+  if (!name) return toast("Nhập tên sân", false);
+  const res = await fetch(`${API}/courts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name,
+      location: $("newLoc").value.trim(),
+      pricePerHour: Number($("newPrice").value) || 80000
+    })
+  });
+  if (!res.ok) return toast("Không thể tạo sân", false);
+  $("newName").value = "";
+  $("newLoc").value = "";
+  toast("Đã tạo sân mới");
+  loadCourts();
+}
+
+async function loadSlots() {
+  const courtId = $("court").value;
+  const date = $("date").value;
+  if (!courtId || !date) return;
+
+  selectedHour = null;
+  $("bookBtn").disabled = true;
+  $("priceInfo").textContent = "";
+
+  const [slotsRes, bookingsRes] = await Promise.all([
+    fetch(`${API}/courts/${courtId}/slots?date=${date}`),
+    fetch(`${API}/bookings?courtId=${courtId}&date=${date}`)
+  ]);
+  const slots = await slotsRes.json();
+  const bookings = bookingsRes.ok ? await bookingsRes.json() : [];
+
+  $("grid").innerHTML = Object.entries(slots).map(([h, free]) =>
+    `<div class="slot ${free ? "free" : "taken"}" data-h="${h}" onclick="pick(${Number(h)}, ${free})">${h}h–${Number(h) + 1}h</div>`
+  ).join("");
+
+  renderBookings(bookings);
+}
+
+function renderBookings(bookings) {
+  if (!bookings.length) {
+    $("bookingList").innerHTML = "<small>Chưa có lượt đặt nào cho sân và ngày này.</small>";
+    return;
+  }
+  $("bookingList").innerHTML = `
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Khung giờ</th><th>Người đặt</th><th>Trạng thái</th><th>Hành động</th></tr>
+      </thead>
+      <tbody>
+        ${bookings.map(b => `
+          <tr>
+            <td>#${b.id}</td>
+            <td>${b.startHour}h–${b.startHour + 1}h</td>
+            <td>${escapeHtml(b.userName)}</td>
+            <td><span class="badge ${b.status === "CONFIRMED" ? "badge-confirmed" : "badge-cancelled"}">${escapeHtml(b.status)}</span></td>
+            <td>${b.status === "CONFIRMED" ? `<button class="secondary" onclick="cancelBooking(${b.id})">Huỷ sân</button>` : "-"}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>`;
+}
+
+function pick(h, free) {
+  if (!free) return;
+  selectedHour = h;
+  document.querySelectorAll(".slot").forEach(e => e.classList.remove("selected"));
+  const el = document.querySelector(`.slot[data-h="${h}"]`);
+  if (el) el.classList.add("selected");
+  $("bookBtn").disabled = false;
+  const price = $("court").selectedOptions[0]?.text.match(/\(([\d.,]+)đ/);
+  $("priceInfo").textContent = price ? `Tiền sân: ${price[1]}đ cho ${h}h–${h + 1}h` : "";
+}
+
+function payload(userName) {
+  return {
+    courtId: Number($("court").value),
+    userName,
+    bookingDate: $("date").value,
+    startHour: selectedHour
+  };
+}
+
+async function book() {
+  const userName = $("userName").value.trim();
+  if (!userName) return toast("Nhập tên của bạn", false);
+  if (selectedHour === null) return toast("Hãy chọn khung giờ trống", false);
+  const res = await fetch(`${API}/bookings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload(userName))
+  });
+  if (res.status === 201) toast("✅ Đặt sân thành công!");
+  else if (res.status === 409) toast("❌ Sân giờ này vừa có người đặt trước bạn", false);
+  else toast("Lỗi " + res.status, false);
+  loadSlots();
+}
+
+async function cancelBooking(id) {
+  const res = await fetch(`${API}/bookings/${id}`, { method: "DELETE" });
+  if (res.status === 204) toast("Đã huỷ booking #" + id);
+  else toast("Không thể huỷ booking #" + id, false);
+  loadSlots();
+}
+
+async function simulate() {
+  if (selectedHour === null) return toast("Hãy chọn 1 khung giờ trống trước", false);
+  const n = Number($("n").value);
+  $("simBtn").disabled = true;
+  $("simResult").innerHTML = "Đang bắn " + n + " request...";
+
+  const t0 = performance.now();
+  const results = await Promise.all(Array.from({ length: n }, async (_, i) => {
+    const s = performance.now();
+    try {
+      const r = await fetch(`${API}/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload("user" + i))
+      });
+      return { code: r.status, ms: performance.now() - s };
+    } catch {
+      return { code: "ERR", ms: performance.now() - s };
+    }
+  }));
+  const total = ((performance.now() - t0) / 1000).toFixed(2);
+
+  const count = c => results.filter(r => r.code === c).length;
+  const created = count(201), conflict = count(409), other = n - created - conflict;
+  const avg = (results.reduce((a, r) => a + r.ms, 0) / n).toFixed(0);
+  const pass = created === 1 && conflict === n - 1;
+
+  $("simResult").innerHTML = `
+    <table>
+      <tr><th>Tổng request</th><td>${n}</td></tr>
+      <tr><th>201 Created</th><td><b>${created}</b></td></tr>
+      <tr><th>409 Conflict</th><td><b>${conflict}</b></td></tr>
+      <tr><th>Lỗi khác</th><td>${other}</td></tr>
+      <tr><th>Tổng thời gian</th><td>${total}s (TB ${avg}ms/request)</td></tr>
+    </table>
+    <p>${pass ? "✅ PASS: đúng 1 người đặt thành công, 0 trùng lịch" : "❌ FAIL: kiểm tra lại lock / unique index"}</p>`;
+  $("simBtn").disabled = false;
+  loadSlots();
+}
+
+// Khởi tạo mặc định: ngày mai
+$("date").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+$("court").addEventListener("change", loadSlots);
+$("date").addEventListener("change", loadSlots);
+loadCourts();
+</script>
+</body>
+</html>

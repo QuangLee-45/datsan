@@ -1,0 +1,44 @@
+package com.example.booking.controller;
+
+import com.example.booking.entity.Court;
+import com.example.booking.service.CourtService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/courts")
+@RequiredArgsConstructor
+@Tag(name = "Courts")
+public class CourtController {
+
+    private final CourtService courtService;
+
+    @PostMapping
+    public Court create(@RequestBody Court court) {
+        return courtService.create(court);
+    }
+
+    @GetMapping
+    public List<Court> list() {
+        return courtService.findAll();
+    }
+
+    @GetMapping("/{id}/slots")
+    public Map<Integer, Boolean> slots(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return courtService.slots(id, date);
+    }
+}
