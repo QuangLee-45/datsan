@@ -1489,11 +1489,27 @@ function setCityFilter(city) {
   renderHomeVenues();
 }
 
-function normalizeDisplayPool(preferNearby) {
-  if (preferNearby && state.nearbyMapVenues.length) {
-    return state.nearbyMapVenues.map(m => ({ ...m, distanceKm: m.distanceKm ?? getVenueDistanceKm(m) }));
+function normalizeVi(str) {
+  return (str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase()
+    .trim();
+}
+
+function matchesCityFilter(address, city) {
+  if (!city) return true;
+  const normAddr = normalizeVi(address);
+  if (normAddr.includes(city)) return true;
+  if (city === "tp.hcm") {
+    return normAddr.includes("ho chi minh") || normAddr.includes("hcm");
   }
-  return state.venues.map(x => ({
+  return false;
+}
+
+function normalizeDisplayPool(preferNearby) {
+  const registeredList = state.venues.map(x => ({
     venueId: x.venue.id,
     name: x.venue.name,
     address: x.venue.address,
@@ -1509,25 +1525,52 @@ function normalizeDisplayPool(preferNearby) {
     freeSlots: x.freeSlots,
     totalSlots: x.totalSlots
   }));
+  if (preferNearby && state.nearbyMapVenues.length) {
+    const merged = [];
+    const seenIds = new Set();
+    const seenNames = new Set();
+    for (const m of state.nearbyMapVenues) {
+      const item = { ...m, distanceKm: m.distanceKm ?? getVenueDistanceKm(m) };
+      merged.push(item);
+      if (item.venueId != null) seenIds.add(String(item.venueId));
+      if (item.name) seenNames.add(normalizeVi(item.name));
+    }
+    for (const r of registeredList) {
+      const hasId = r.venueId != null && seenIds.has(String(r.venueId));
+      const hasName = r.name && seenNames.has(normalizeVi(r.name));
+      if (!hasId && !hasName) {
+        merged.push(r);
+      }
+    }
+    return merged;
+  }
+  return registeredList;
 }
 
 function getFilteredSortedVenues(preferNearby = (state.homeMode === "nearby" || state.dropdownOpen)) {
-  const q = ($("searchInput").value || "").trim().toLowerCase();
-  const city = (state.cityFilter || "").toLowerCase();
+  const q = normalizeVi($("searchInput").value);
+  const city = normalizeVi(state.cityFilter);
   let items = normalizeDisplayPool(preferNearby);
   if (city) {
-    items = items.filter(x => (x.address || "").toLowerCase().includes(city));
+    items = items.filter(x => matchesCityFilter(x.address, city));
   }
   if (q) {
     items = items.filter(x =>
-      (x.name || "").toLowerCase().includes(q) ||
-      (x.address || "").toLowerCase().includes(q)
+      normalizeVi(x.name).includes(q) ||
+      normalizeVi(x.address).includes(q)
     );
   }
   if (state.sortByPrice) {
     items.sort((a, b) => (a.minPrice || 0) - (b.minPrice || 0));
   } else if (state.userLocation && (state.sortByDistance || state.dropdownOpen || preferNearby)) {
     items.sort((a, b) => (a.distanceKm ?? 999999) - (b.distanceKm ?? 999999));
+  }
+  if (!q && !city && preferNearby && state.userLocation) {
+    const withinRadius = items.filter(x => x.distanceKm != null && x.distanceKm <= 25);
+    if (withinRadius.length >= 4) {
+      return withinRadius.slice(0, 15);
+    }
+    return items.slice(0, 10);
   }
   return items;
 }
@@ -1541,7 +1584,11 @@ function findItemByKey(key) {
 function renderSearchDropdown() {
   if (!state.dropdownOpen) return;
   const statusEl = $("searchGeoStatusText");
-  if (state.geoStatus === "loading") {
+  const rawQ = ($("searchInput").value || "").trim();
+  const items = getFilteredSortedVenues(true);
+  if (rawQ || state.cityFilter) {
+    statusEl.textContent = `🔍 Kết quả tìm kiếm (${items.length} sân toàn hệ thống & Google Maps)`;
+  } else if (state.geoStatus === "loading") {
     statusEl.textContent = "📡 Đang tìm các sân cầu lông gần bạn trên Google Maps...";
   } else if (state.geoStatus === "ready" && state.userLocation) {
     statusEl.textContent = "📍 Các sân cầu lông đối tác Google Maps gần bạn nhất";
@@ -1550,8 +1597,6 @@ function renderSearchDropdown() {
   } else {
     statusEl.textContent = "📍 Gợi ý cụm sân & đối tác Google Maps gần bạn";
   }
-
-  const items = getFilteredSortedVenues(true);
   if (!items.length) {
     $("searchDropdownList").innerHTML = `<div style="padding:16px;text-align:center;color:#64748B;font-size:13px">Không tìm thấy sân cầu lông nào phù hợp.</div>`;
     return;

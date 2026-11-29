@@ -152,16 +152,7 @@ public class NearbyMapVenueService {
         }
 
         merged.sort(Comparator.comparingDouble(NearbyMapVenueDto::distanceKm));
-
-        List<NearbyMapVenueDto> withinRadius = merged.stream()
-                .filter(v -> v.distanceKm() <= radiusKm)
-                .limit(15)
-                .toList();
-
-        if (withinRadius.size() >= 4) {
-            return withinRadius;
-        }
-        return merged.stream().limit(12).toList();
+        return merged.stream().limit(60).toList();
     }
 
     @Transactional
