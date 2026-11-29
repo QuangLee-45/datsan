@@ -56,11 +56,16 @@ python scripts/load_test.py http://localhost:8080 100
 
 ## Kết quả Benchmark (100 request đồng thời vào 1 slot)
 
-| Kịch bản | 201 Created | 409 Conflict | Lỗi 5xx | Tổng thời gian | Latency TB / max | Booking trùng DB |
-|----------|:-----------:|:------------:|:-------:|:--------------:|:----------------:|:----------------:|
-| Redis Lock (Redisson) + PostgreSQL Partial Unique Index | **1** | **99** | **0** | 1.31s | 832ms / 1278ms | **0** |
+| Môi trường | 201 Created | 409 Conflict | Lỗi 5xx | Tổng thời gian | Latency TB / max | Booking trùng DB |
+|------------|:-----------:|:------------:|:-------:|:--------------:|:----------------:|:----------------:|
+| Local (Docker Compose) | **1** | **99** | **0** | 1.31s | 832ms / 1278ms | **0** |
+| Render Live (Free tier, Singapore) | **1** | **99** | **0** | 11.49s | 8712ms / 11403ms | **0** |
 
 ## Triển khai lên Render
+
+- **Web App (Live):** https://datsan-0xq6.onrender.com/
+- **Swagger UI (Live):** https://datsan-0xq6.onrender.com/swagger-ui.html
+- **Blueprint:** [render.yaml](render.yaml) (Web Service Docker `datsan` + PostgreSQL `datsan-db` + Key Value `datsan-redis`, Free plan, region `singapore`)
 
 Project hỗ trợ sẵn biến môi trường của Render thông qua `RenderEnvironmentPostProcessor` và `RedissonConfig`:
 - `PORT` (tự động nhận từ Render)
