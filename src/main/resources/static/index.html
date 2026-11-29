@@ -129,7 +129,7 @@
   /* ================= FLOATING SEARCH & FILTER BAR ================= */
   .container { max-width: 1220px; margin: 0 auto; padding: 0 16px 96px; }
   .search-float {
-    position: relative; z-index: 5;
+    position: relative; z-index: 40;
     margin: -26px auto 18px;
     background: #FFFFFF; border-radius: 14px; padding: 10px 14px;
     box-shadow: 0 6px 24px rgba(0, 100, 50, .10); border: 1px solid rgba(226, 232, 240, .9);
@@ -147,6 +147,37 @@
     display: inline-flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid #E2E8F0;
   }
   .icon-btn.active { background: #DCFCE7; border-color: #10B981; }
+
+  .search-dropdown {
+    position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 45;
+    background: #FFFFFF; border-radius: 14px; border: 1px solid #CBD5E1;
+    box-shadow: 0 16px 40px rgba(0, 60, 30, .16);
+    overflow: hidden;
+  }
+  .search-dd-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 14px; background: #F0FDF4; border-bottom: 1px solid #DCFCE7;
+    font-size: 12.5px; color: var(--green-dark); font-weight: 700;
+  }
+  .search-dd-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .city-chip {
+    background: #FFFFFF; color: #334155; border: 1px solid #CBD5E1;
+    padding: 3px 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 600;
+  }
+  .city-chip.active { background: var(--green-dark); color: #FFFFFF; border-color: var(--green-dark); }
+  .search-dd-list { max-height: 330px; overflow-y: auto; }
+  .search-suggest-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 11px 14px; border-bottom: 1px solid #F1F5F9; cursor: pointer; transition: background .12s;
+  }
+  .search-suggest-item:last-child { border-bottom: none; }
+  .search-suggest-item:hover { background: #F8FAFC; }
+  .suggest-main { min-width: 0; flex: 1; }
+  .suggest-title { font-size: 14px; font-weight: 800; color: #005A32; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .dist-badge { background: #FFF7ED; color: #E65100; border: 1px solid #FED7AA; font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 9999px; }
+  .suggest-addr { font-size: 12.5px; color: #4B5563; margin-top: 3px; }
+  .suggest-meta { font-size: 11.5px; color: #166534; margin-top: 2px; font-weight: 600; }
+  .suggest-btns { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
   .v-divider { width: 1px; height: 26px; background: #E2E8F0; }
 
   .pill-cta-green {
@@ -438,11 +469,14 @@
 
   <main class="container">
     <!-- Floating Search & Quick Filter Bar -->
-    <div class="search-float">
+    <div class="search-float" id="searchFloatBox">
       <div class="search-input-wrap">
         <div class="search-mini-logo">🏸</div>
-        <input id="searchInput" class="search-input" type="text" placeholder="Tìm kiếm cụm sân cầu lông, quận, thành phố..." oninput="renderHomeVenues()">
+        <input id="searchInput" class="search-input" type="text"
+               placeholder="Tìm kiếm cụm sân cầu lông gần bạn, địa chỉ..."
+               onfocus="openSearchDropdown()" onclick="openSearchDropdown()" oninput="onSearchInput()">
       </div>
+      <button id="nearMeBtn" class="icon-btn" title="Tìm sân gần vị trí hiện tại" onclick="requestUserLocation(true)">🎯</button>
       <button id="sortPriceBtn" class="icon-btn" title="Sắp xếp theo giá tăng dần" onclick="toggleSort()">⇅</button>
       <div class="v-divider"></div>
       <button class="pill-cta-green" onclick="openMatrix()">
@@ -453,6 +487,21 @@
         <button class="quick-link" onclick="openMapsModal()">🗺️ Bản đồ</button>
         <button class="quick-link" onclick="openMyBookingsTab()">📋 Lịch của tôi</button>
         <button class="quick-link" onclick="openPricingModal(false)">💰 Bảng giá</button>
+      </div>
+
+      <!-- Nearby Venues Suggestion Dropdown -->
+      <div id="searchDropdown" class="search-dropdown hidden">
+        <div class="search-dd-head">
+          <span id="searchGeoStatusText">📍 Gợi ý cụm sân gần bạn</span>
+          <div class="search-dd-actions">
+            <button class="city-chip active" data-city="" onclick="setCityFilter('')">Tất cả</button>
+            <button class="city-chip" data-city="TP.HCM" onclick="setCityFilter('TP.HCM')">TP.HCM</button>
+            <button class="city-chip" data-city="Đà Nẵng" onclick="setCityFilter('Đà Nẵng')">Đà Nẵng</button>
+            <button class="city-chip" data-city="Hà Nội" onclick="setCityFilter('Hà Nội')">Hà Nội</button>
+            <button class="city-chip" style="border-color:#10B981;color:#006432" onclick="requestUserLocation(true)">🎯 Cập nhật vị trí</button>
+          </div>
+        </div>
+        <div id="searchDropdownList" class="search-dd-list"></div>
       </div>
     </div>
 
@@ -915,6 +964,11 @@ const state = {
   selected: new Map(), // Only slots in activeVenueId
   favorites: new Set(JSON.parse(localStorage.getItem("datsan_fav_venues") || "[]")),
   sortByPrice: false,
+  sortByDistance: false,
+  userLocation: null,
+  geoStatus: "idle", // idle | loading | ready | denied | unsupported
+  dropdownOpen: false,
+  cityFilter: "",
   footerExpanded: false,
   user: null,
   googleOAuthConfigured: false,
@@ -1272,11 +1326,157 @@ function isPastHour(dateStr, hour) {
   return hour <= new Date().getHours();
 }
 
-/* ================= HOME: SEPARATE VENUE CARDS ================= */
+/* ================= HOME: GEOLOCATION & NEARBY SEARCH ================= */
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const toRad = x => (x * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getVenueDistanceKm(venue) {
+  if (!state.userLocation || venue.latitude == null || venue.longitude == null) return null;
+  return haversineKm(state.userLocation.lat, state.userLocation.lng, venue.latitude, venue.longitude);
+}
+
+function formatDistance(km) {
+  if (km == null) return "";
+  if (km < 1) return `~${Math.round(km * 1000)}m`;
+  return `${km.toFixed(1)}km`;
+}
+
+function requestUserLocation(autoSort = true) {
+  if (!navigator.geolocation) {
+    state.geoStatus = "unsupported";
+    renderSearchDropdown();
+    return;
+  }
+  state.geoStatus = "loading";
+  renderSearchDropdown();
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      state.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      state.geoStatus = "ready";
+      if (autoSort) {
+        state.sortByDistance = true;
+        state.sortByPrice = false;
+        $("sortPriceBtn").classList.remove("active");
+        $("nearMeBtn").classList.add("active");
+      }
+      renderSearchDropdown();
+      renderHomeVenues();
+    },
+    () => {
+      state.geoStatus = "denied";
+      renderSearchDropdown();
+      renderHomeVenues();
+    },
+    { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+  );
+}
+
+function openSearchDropdown() {
+  state.dropdownOpen = true;
+  $("searchDropdown").classList.remove("hidden");
+  renderSearchDropdown();
+  if (state.geoStatus === "idle") {
+    requestUserLocation(true);
+  }
+}
+
+function closeSearchDropdown() {
+  state.dropdownOpen = false;
+  $("searchDropdown").classList.add("hidden");
+}
+
+function onSearchInput() {
+  if (!state.dropdownOpen) openSearchDropdown();
+  else renderSearchDropdown();
+  renderHomeVenues();
+}
+
+function setCityFilter(city) {
+  state.cityFilter = city;
+  document.querySelectorAll(".city-chip[data-city]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.city === city);
+  });
+  renderSearchDropdown();
+  renderHomeVenues();
+}
+
+function getFilteredSortedVenues() {
+  const q = ($("searchInput").value || "").trim().toLowerCase();
+  const city = (state.cityFilter || "").toLowerCase();
+  let items = state.venues.map(x => ({ ...x, distanceKm: getVenueDistanceKm(x.venue) }));
+  if (city) {
+    items = items.filter(x => (x.venue.address || "").toLowerCase().includes(city));
+  }
+  if (q) {
+    items = items.filter(x =>
+      (x.venue.name || "").toLowerCase().includes(q) ||
+      (x.venue.address || "").toLowerCase().includes(q)
+    );
+  }
+  if (state.sortByPrice) {
+    items.sort((a, b) => (a.minPrice || 0) - (b.minPrice || 0));
+  } else if (state.userLocation && (state.sortByDistance || state.dropdownOpen)) {
+    items.sort((a, b) => (a.distanceKm ?? 999999) - (b.distanceKm ?? 999999));
+  }
+  return items;
+}
+
+function renderSearchDropdown() {
+  if (!state.dropdownOpen) return;
+  const statusEl = $("searchGeoStatusText");
+  if (state.geoStatus === "loading") {
+    statusEl.textContent = "📡 Đang xác định vị trí của bạn để tìm sân gần nhất...";
+  } else if (state.geoStatus === "ready" && state.userLocation) {
+    statusEl.textContent = "📍 Các cụm sân gần vị trí của bạn nhất";
+  } else if (state.geoStatus === "denied") {
+    statusEl.textContent = "📍 Bật quyền vị trí (GPS) để xếp sân gần bạn · Chọn khu vực hoặc sân bên dưới:";
+  } else {
+    statusEl.textContent = "📍 Gợi ý cụm sân & địa chỉ gần bạn";
+  }
+
+  const items = getFilteredSortedVenues();
+  if (!items.length) {
+    $("searchDropdownList").innerHTML = `<div style="padding:16px;text-align:center;color:#64748B;font-size:13px">Không tìm thấy cụm sân nào phù hợp.</div>`;
+    return;
+  }
+
+  $("searchDropdownList").innerHTML = items.map(item => {
+    const v = item.venue;
+    const dist = formatDistance(item.distanceKm);
+    return `
+      <div class="search-suggest-item" onclick="closeSearchDropdown(); openMatrix(${v.id})">
+        <div class="suggest-main">
+          <div class="suggest-title">
+            <span>${escapeHtml(v.name)}</span>
+            ${dist ? `<span class="dist-badge">Cách bạn ${dist}</span>` : ""}
+          </div>
+          <div class="suggest-addr">📍 ${escapeHtml(v.address || "Đang cập nhật địa chỉ")}</div>
+          <div class="suggest-meta">${item.courtCount} sân · Còn ${item.freeSlots}/${item.totalSlots} slot trống · Từ ${fmtMoney(item.minPrice)}đ/giờ</div>
+        </div>
+        <div class="suggest-btns">
+          <button class="demo-quick-btn" onclick="event.stopPropagation(); closeSearchDropdown(); openMapsModal(${v.id})">🗺️ Maps</button>
+          <button class="btn-book-gold" style="padding:7px 11px;font-size:11px" onclick="event.stopPropagation(); closeSearchDropdown(); openMatrix(${v.id})">ĐẶT LỊCH</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
 function toggleSort() {
   state.sortByPrice = !state.sortByPrice;
+  if (state.sortByPrice) {
+    state.sortByDistance = false;
+    $("nearMeBtn").classList.remove("active");
+  }
   $("sortPriceBtn").classList.toggle("active", state.sortByPrice);
   renderHomeVenues();
+  if (state.dropdownOpen) renderSearchDropdown();
 }
 
 function toggleFav(venueId, ev) {
@@ -1306,17 +1506,7 @@ function venueCoverSvg(idx) {
 }
 
 function renderHomeVenues() {
-  const q = ($("searchInput").value || "").trim().toLowerCase();
-  let items = [...state.venues];
-  if (q) {
-    items = items.filter(x =>
-      (x.venue.name || "").toLowerCase().includes(q) ||
-      (x.venue.address || "").toLowerCase().includes(q)
-    );
-  }
-  if (state.sortByPrice) {
-    items.sort((a, b) => (a.minPrice || 0) - (b.minPrice || 0));
-  }
+  const items = getFilteredSortedVenues();
   $("venueCount").textContent = items.length;
 
   if (!items.length) {
@@ -1327,6 +1517,7 @@ function renderHomeVenues() {
   $("venueGrid").innerHTML = items.map((item, idx) => {
     const v = item.venue;
     const isFav = state.favorites.has(v.id);
+    const dist = formatDistance(item.distanceKm);
     const priceLabel = item.minPrice === item.maxPrice
       ? `${fmtMoney(item.minPrice)}đ/giờ`
       : `${fmtMoney(item.minPrice)}đ – ${fmtMoney(item.maxPrice)}đ/giờ`;
@@ -1353,7 +1544,7 @@ function renderHomeVenues() {
             <div class="card-details">
               <h4 class="card-title">${escapeHtml(v.name)}</h4>
               <div class="card-sub">
-                <span class="price-hot">(${priceLabel})</span>
+                <span class="price-hot">${dist ? `(${dist}) ` : ""}(${priceLabel})</span>
                 <button class="map-inline-btn" onclick="openMapsModal(${v.id})">📍 ${escapeHtml(v.address || "Xem trên Google Maps")}</button>
               </div>
               <div class="card-hours">
@@ -1741,6 +1932,9 @@ function buildMapsEmbedUrl(v) {
 }
 
 function buildMapsDirUrl(v) {
+  if (state.userLocation && v.latitude != null && v.longitude != null) {
+    return `https://www.google.com/maps/dir/?api=1&origin=${state.userLocation.lat},${state.userLocation.lng}&destination=${v.latitude},${v.longitude}`;
+  }
   if (v.googleMapsUrl) return v.googleMapsUrl;
   if (v.latitude != null && v.longitude != null) {
     return `https://www.google.com/maps/dir/?api=1&destination=${v.latitude},${v.longitude}`;
@@ -2053,6 +2247,13 @@ function closeModal(id) {
   updateHeroDate();
   $("homeDateInput").addEventListener("change", e => { if (e.target.value) loadVenues(e.target.value); });
   $("matrixDateJump").addEventListener("change", e => { if (e.target.value) changeMatrixDate(e.target.value); });
+  document.addEventListener("click", e => {
+    const box = $("searchFloatBox");
+    if (box && !box.contains(e.target)) closeSearchDropdown();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeSearchDropdown();
+  });
 
   const params = new URLSearchParams(window.location.search);
   if (params.get("login") === "success") {
