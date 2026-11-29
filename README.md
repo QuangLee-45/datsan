@@ -23,13 +23,13 @@ Spring Security (RBAC: ADMIN / USER / GUEST)
                        └─► UNIQUE (court_id, booking_date, start_hour) WHERE status = 'CONFIRMED'
 ```
 
-## Phân quyền (RBAC)
+## Phân quyền 3 vai trò (GUEST / USER / ADMIN)
 
 | Vai trò | Quyền hạn |
 |---------|-----------|
-| **GUEST** (chưa đăng nhập) | Xem danh sách sân, vị trí Google Maps, bảng giá, lịch sân trống/đã đặt |
-| **USER** (Gmail / tài khoản thường) | Đặt sân (`POST /api/bookings`), xem lịch sử và tự huỷ booking của chính mình (`DELETE /api/bookings/{id}`) |
-| **ADMIN** (quản trị viên) | Toàn quyền USER + thêm/sửa/xoá sân (`POST/PUT/DELETE /api/courts`), huỷ bất kỳ booking nào, quản lý phân quyền người dùng (`GET/PATCH /api/admin/users`) |
+| **GUEST** (chưa đăng nhập) | Xem danh sách sân, vị trí Google Maps, bảng giá và lịch trống/đã đặt (ẩn thông tin cá nhân của người đặt) |
+| **USER** (Gmail / tài khoản thường) | Đặt sân thật (`POST /api/bookings`, nhận mã đơn `DS-XXXXXX`), xem `Lịch của tôi` (`GET /api/bookings/my`), xem/huỷ đơn của chính mình (`DELETE /api/bookings/{id}`) |
+| **ADMIN** (quản trị viên) | Toàn quyền `USER` + **Bảng điều khiển Quản trị** (thêm/sửa/xoá sân, xem & huỷ mọi đơn đặt + doanh thu qua `/api/admin/bookings`, phân quyền `USER`/`ADMIN` qua `/api/admin/users`) |
 
 **Tài khoản demo seed sẵn:**
 - Admin: `admin@datsan.vn` / `Admin@123`

@@ -2,11 +2,13 @@ package com.example.booking.controller;
 
 import com.example.booking.dto.CourtScheduleResponse;
 import com.example.booking.entity.Court;
+import com.example.booking.security.AppUserPrincipal;
 import com.example.booking.service.CourtService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,8 +54,9 @@ public class CourtController {
 
     @GetMapping("/schedule")
     public List<CourtScheduleResponse> schedule(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        return courtService.schedule(date);
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @AuthenticationPrincipal AppUserPrincipal principal) {
+        return courtService.schedule(date, principal);
     }
 
     @GetMapping("/{id}/slots")

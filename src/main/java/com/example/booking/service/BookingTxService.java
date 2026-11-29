@@ -2,6 +2,7 @@ package com.example.booking.service;
 
 import com.example.booking.dto.BookingRequest;
 import com.example.booking.entity.Booking;
+import com.example.booking.entity.Court;
 import com.example.booking.exception.SlotAlreadyBookedException;
 import com.example.booking.repository.BookingRepository;
 import com.example.booking.repository.CourtRepository;
@@ -21,7 +22,7 @@ public class BookingTxService {
 
     @Transactional
     public Booking createBooking(BookingRequest r, AppUserPrincipal principal) {
-        courtRepo.findById(r.courtId())
+        Court court = courtRepo.findById(r.courtId())
                 .orElseThrow(() -> new NoSuchElementException("Court not found"));
 
         boolean taken = bookingRepo.existsByCourtIdAndBookingDateAndStartHourAndStatus(
@@ -39,6 +40,9 @@ public class BookingTxService {
                 .userId(principal != null ? principal.getUserId() : null)
                 .userName(resolvedName)
                 .userEmail(principal != null ? principal.getEmail() : null)
+                .phone(r.phone() != null && !r.phone().isBlank() ? r.phone().trim() : null)
+                .note(r.note() != null && !r.note().isBlank() ? r.note().trim() : null)
+                .totalPrice(court.getPricePerHour() != null ? court.getPricePerHour() : 80000)
                 .bookingDate(r.bookingDate())
                 .startHour(r.startHour())
                 .status("CONFIRMED")

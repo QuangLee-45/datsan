@@ -15,6 +15,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "bookings")
@@ -29,6 +30,9 @@ public class Booking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "booking_code")
+    private String bookingCode;
+
     @Column(name = "court_id")
     private Long courtId;
 
@@ -40,6 +44,12 @@ public class Booking {
 
     @Column(name = "user_email")
     private String userEmail;
+
+    private String phone;
+    private String note;
+
+    @Column(name = "total_price")
+    private Integer totalPrice;
 
     @Column(name = "booking_date")
     private LocalDate bookingDate;
@@ -54,6 +64,9 @@ public class Booking {
 
     @PrePersist
     void prePersist() {
+        if (bookingCode == null || bookingCode.isBlank()) {
+            bookingCode = "DS-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        }
         if (status == null) {
             status = "CONFIRMED";
         }

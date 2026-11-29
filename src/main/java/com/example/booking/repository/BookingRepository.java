@@ -21,6 +21,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> findByBookingDateOrderByStartHourAsc(LocalDate date);
 
+    List<Booking> findByUserIdOrderByBookingDateDescStartHourDesc(Long userId);
+
+    List<Booking> findAllByOrderByCreatedAtDesc();
+
     boolean existsByCourtId(Long courtId);
 
     @Query("select count(b) from Booking b where b.courtId = :c and b.bookingDate = :d " +

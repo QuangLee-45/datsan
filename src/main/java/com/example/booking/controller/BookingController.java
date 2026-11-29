@@ -1,8 +1,11 @@
 package com.example.booking.controller;
 
+import com.example.booking.dto.BookingDetailDto;
 import com.example.booking.dto.BookingRequest;
 import com.example.booking.entity.Booking;
+import com.example.booking.entity.Court;
 import com.example.booking.repository.BookingRepository;
+import com.example.booking.repository.CourtRepository;
 import com.example.booking.security.AppUserPrincipal;
 import com.example.booking.service.BookingService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,7 +27,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/bookings")
@@ -34,6 +40,7 @@ public class BookingController {
 
     private final BookingService bookingService;
     private final BookingRepository bookingRepo;
+    private final CourtRepository courtRepo;
 
     @PostMapping
     public ResponseEntity<Booking> book(
@@ -42,10 +49,29 @@ public class BookingController {
         return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.book(req, principal));
     }
 
+    @GetMapping("/my")
+    public List<BookingDetailDto> myBookings(@AuthenticationPrincipal AppUserPrincipal principal) {
+        Map<Long, Court> courtMap = courtRepo.findAll().stream()
+                .collect(Collectors.toMap(Court::getId, Function.identity()));
+        return bookingRepo.findByUserIdOrderByBookingDateDescStartHourDesc(principal.getUserId())
+                .stream()
+                .map(b -> BookingDetailDto.from(b, courtMap.get(b.getCourtId())))
+                .toList();
+    }
+
     @GetMapping("/{id}")
-    public Booking get(@PathVariable Long id) {
-        return bookingRepo.findById(id)
+    public BookingDetailDto get(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AppUserPrincipal principal) {
+        Booking b = bookingRepo.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Booking not found"));
+        boolean isOwner = principal != null && b.getUserId() != null && b.getUserId().equals(principal.getUserId());
+        boolean isAdmin = principal != null && principal.isAdmin();
+        if (!isAdmin && !isOwner) {
+            throw new AccessDeniedException("Bạn không có quyền xem đơn đặt sân này");
+        }
+        Court c = courtRepo.findById(b.getCourtId()).orElse(null);
+        return BookingDetailDto.from(b, c);
     }
 
     @GetMapping

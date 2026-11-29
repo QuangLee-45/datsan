@@ -37,16 +37,21 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/api/courts", "/api/courts/**", "/api/bookings", "/api/bookings/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/courts").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/courts/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/courts/**").hasRole("ADMIN")
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST, "/api/bookings").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/api/bookings/**").authenticated()
+                // GUEST (public read-only courts, maps, masked schedule, auth & docs)
+                .requestMatchers(HttpMethod.GET, "/api/courts", "/api/courts/**").permitAll()
                 .requestMatchers("/api/auth/**", "/oauth2/**", "/login/**", "/health",
                         "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
                         "/", "/index.html", "/favicon.ico").permitAll()
+                // ADMIN only
+                .requestMatchers(HttpMethod.POST, "/api/courts").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/courts/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/courts/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/bookings").hasRole("ADMIN")
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                // USER & ADMIN (authenticated)
+                .requestMatchers(HttpMethod.POST, "/api/bookings").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/bookings/my", "/api/bookings/*").authenticated()
+                .requestMatchers(HttpMethod.DELETE, "/api/bookings/*").authenticated()
                 .anyRequest().permitAll()
             )
             .exceptionHandling(ex -> ex

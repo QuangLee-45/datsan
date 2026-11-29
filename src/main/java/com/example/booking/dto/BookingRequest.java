@@ -10,6 +10,8 @@ import java.time.LocalDate;
 public record BookingRequest(
         @NotNull Long courtId,
         String userName,
+        String phone,
+        String note,
         @NotNull @FutureOrPresent LocalDate bookingDate,
         @NotNull @Min(0) @Max(23) Integer startHour
 ) {}

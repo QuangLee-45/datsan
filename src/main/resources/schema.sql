@@ -37,6 +37,14 @@ CREATE TABLE IF NOT EXISTS bookings (
 
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS user_id BIGINT REFERENCES users(id);
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS user_email VARCHAR(150);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS phone VARCHAR(30);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS note VARCHAR(300);
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS total_price INT;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS booking_code VARCHAR(32);
+
+-- Clean up any leftover load-test dummy courts
+DELETE FROM bookings WHERE court_id IN (SELECT id FROM courts WHERE name LIKE 'Sân test %');
+DELETE FROM courts WHERE name LIKE 'Sân test %';
 
 -- Last line of defense: 1 court + 1 date + 1 hour can have at most 1 CONFIRMED booking
 CREATE UNIQUE INDEX IF NOT EXISTS uq_booking_slot_confirmed

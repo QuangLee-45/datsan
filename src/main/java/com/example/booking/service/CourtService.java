@@ -5,6 +5,7 @@ import com.example.booking.entity.Booking;
 import com.example.booking.entity.Court;
 import com.example.booking.repository.BookingRepository;
 import com.example.booking.repository.CourtRepository;
+import com.example.booking.security.AppUserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -77,21 +78,45 @@ public class CourtService {
         return buildSlotMap(taken);
     }
 
-    /** Batch schedule for all courts on a given date (powers visual matrix view) */
-    public List<CourtScheduleResponse> schedule(LocalDate date) {
+    /** Batch schedule for all courts on a given date with role-based privacy masking */
+    public List<CourtScheduleResponse> schedule(LocalDate date, AppUserPrincipal principal) {
         List<Court> courts = findAll();
         Map<Long, List<Booking>> byCourt = bookingRepo.findByBookingDateOrderByStartHourAsc(date)
                 .stream()
                 .collect(Collectors.groupingBy(Booking::getCourtId));
 
+        boolean isAdmin = principal != null && principal.isAdmin();
+        Long viewerId = principal != null ? principal.getUserId() : null;
+
         return courts.stream().map(court -> {
-            List<Booking> courtBookings = byCourt.getOrDefault(court.getId(), List.of());
-            Set<Integer> taken = courtBookings.stream()
+            List<Booking> rawBookings = byCourt.getOrDefault(court.getId(), List.of());
+            Set<Integer> taken = rawBookings.stream()
                     .filter(b -> "CONFIRMED".equals(b.getStatus()))
                     .map(Booking::getStartHour)
                     .collect(Collectors.toSet());
-            return new CourtScheduleResponse(court, buildSlotMap(taken), courtBookings);
+
+            List<Booking> visibleBookings = rawBookings.stream()
+                    .filter(b -> "CONFIRMED".equals(b.getStatus()))
+                    .map(b -> sanitizeForViewer(b, isAdmin, viewerId))
+                    .toList();
+
+            return new CourtScheduleResponse(court, buildSlotMap(taken), visibleBookings);
         }).toList();
+    }
+
+    private Booking sanitizeForViewer(Booking b, boolean isAdmin, Long viewerId) {
+        boolean isOwner = viewerId != null && b.getUserId() != null && b.getUserId().equals(viewerId);
+        if (isAdmin || isOwner) {
+            return b;
+        }
+        return Booking.builder()
+                .id(b.getId())
+                .courtId(b.getCourtId())
+                .bookingDate(b.getBookingDate())
+                .startHour(b.getStartHour())
+                .status(b.getStatus())
+                .userName("Đã đặt")
+                .build();
     }
 
     private Map<Integer, Boolean> buildSlotMap(Set<Integer> taken) {
