@@ -1,5 +1,6 @@
 package com.example.booking.service;
 
+import com.example.booking.dto.CourtScheduleResponse;
 import com.example.booking.entity.Booking;
 import com.example.booking.entity.Court;
 import com.example.booking.repository.BookingRepository;
@@ -42,6 +43,27 @@ public class CourtService {
                 .map(Booking::getStartHour)
                 .collect(Collectors.toSet());
 
+        return buildSlotMap(taken);
+    }
+
+    /** Batch schedule for all courts on a given date (powers visual matrix view) */
+    public List<CourtScheduleResponse> schedule(LocalDate date) {
+        List<Court> courts = findAll();
+        Map<Long, List<Booking>> byCourt = bookingRepo.findByBookingDateOrderByStartHourAsc(date)
+                .stream()
+                .collect(Collectors.groupingBy(Booking::getCourtId));
+
+        return courts.stream().map(court -> {
+            List<Booking> courtBookings = byCourt.getOrDefault(court.getId(), List.of());
+            Set<Integer> taken = courtBookings.stream()
+                    .filter(b -> "CONFIRMED".equals(b.getStatus()))
+                    .map(Booking::getStartHour)
+                    .collect(Collectors.toSet());
+            return new CourtScheduleResponse(court, buildSlotMap(taken), courtBookings);
+        }).toList();
+    }
+
+    private Map<Integer, Boolean> buildSlotMap(Set<Integer> taken) {
         Map<Integer, Boolean> result = new LinkedHashMap<>();
         for (int h = 6; h < 22; h++) {
             result.put(h, !taken.contains(h));

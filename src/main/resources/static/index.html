@@ -2,98 +2,889 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Đặt sân cầu lông online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Đặt sân cầu lông online · Trực quan & Chống đặt trùng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --green-dark: #006432;
+    --green-sub: #005229;
+    --green-hero-start: #006D38;
+    --green-hero-end: #0E8F4E;
+    --green-accent: #10B981;
+    --green-btn: #1B5E38;
+    --green-mint-cta: #4ADE80;
+    --bg-mint: #F4FAF6;
+    --bg-court-col: #DDF5E6;
+    --bg-notice: #F0FDF4;
+    --ruler-sky: #BDE7F7;
+    --gold-cta: #E5A91A;
+    --gold-cta-hover: #D4960E;
+    --slot-free: #FFFFFF;
+    --slot-selected: #C6EBD5;
+    --slot-booked: #FF5252;
+    --slot-past-booked: #9E3B3B;
+    --slot-locked: #9E9E9E;
+    --badge-day: #10B981;
+    --badge-lock: #0EA5E9;
+    --badge-gold: #C084FC;
+    --badge-hot: #DC2626;
+    --text-dark: #111827;
+    --text-muted: #4B5563;
+    --border-light: #E2E8F0;
+    --weekend-yellow: #FACC15;
+    --lime-link: #D9F99D;
+  }
+
   * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, sans-serif; max-width: 920px; margin: 24px auto; padding: 0 16px; background: #f5f6f8; color: #222; }
-  .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
-  h1 { margin: 0 0 4px; }
-  .swagger-link { display: inline-block; padding: 8px 14px; background: #0f766e; color: #fff; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600; }
-  .swagger-link:hover { background: #115e59; }
-  .card { background: #fff; border-radius: 12px; padding: 16px; margin: 16px 0; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-  .card h3 { margin-top: 0; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  select, input, button { padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 14px; }
-  button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 500; }
-  button:hover:not(:disabled) { filter: brightness(0.95); }
-  button.danger { background: #dc2626; }
-  button.secondary { background: #64748b; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 12px; }
-  .slot { padding: 12px 0; text-align: center; border-radius: 8px; font-weight: 600; cursor: pointer; transition: transform .1s; user-select: none; }
-  .slot.free  { background: #dcfce7; color: #166534; }
-  .slot.free:hover { transform: translateY(-1px); }
-  .slot.taken { background: #fee2e2; color: #991b1b; cursor: not-allowed; }
-  .slot.selected { outline: 3px solid #2563eb; }
-  #toast { position: fixed; right: 16px; top: 16px; padding: 12px 16px; border-radius: 8px; color: #fff; display: none; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,.15); font-weight: 500; }
-  .ok { background: #16a34a; } .err { background: #dc2626; }
-  table { border-collapse: collapse; width: 100%; margin-top: 10px; }
-  td, th { border-bottom: 1px solid #eee; padding: 8px; text-align: left; font-size: 14px; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-  .badge-confirmed { background: #dcfce7; color: #166534; }
-  .badge-cancelled { background: #f1f5f9; color: #64748b; }
-  small { color: #666; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    background: var(--bg-mint);
+    color: var(--text-dark);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select { font-family: inherit; }
+  button { cursor: pointer; border: none; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .hidden { display: none !important; }
+
+  /* ================= TOAST ================= */
+  #toast {
+    position: fixed; right: 16px; top: 16px; z-index: 200;
+    padding: 12px 16px; border-radius: 10px; color: #fff; font-weight: 600; font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2); display: none; max-width: 360px;
+  }
+  #toast.ok { background: #16A34A; }
+  #toast.err { background: #DC2626; }
+
+  /* ================= HERO HEADER (VIEW HOME & BOOKINGS) ================= */
+  .hero {
+    position: relative;
+    background: linear-gradient(125deg, var(--green-hero-start) 0%, var(--green-hero-end) 100%);
+    color: #fff;
+    padding: 16px 20px 44px;
+    overflow: hidden;
+  }
+  .hero-bg-art {
+    position: absolute; inset: 0; opacity: .12; pointer-events: none;
+  }
+  .hero-inner {
+    position: relative; z-index: 2; max-width: 1220px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  }
+  .hero-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand-logo {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, #22C55E, #065F46);
+    border: 2px solid rgba(255,255,255,.35);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,.18);
+  }
+  .hero-meta-date { font-size: 14px; font-weight: 600; opacity: .95; margin-bottom: 8px; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-hero-solid {
+    background: #FFFFFF; color: var(--green-dark); font-weight: 700; font-size: 13px;
+    padding: 8px 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+    transition: transform .12s;
+  }
+  .btn-hero-solid:hover { transform: translateY(-1px); }
+  .btn-hero-outline {
+    background: rgba(255,255,255,.08); color: #FFFFFF; font-weight: 600; font-size: 13px;
+    padding: 8px 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,.85);
+  }
+  .btn-hero-outline:hover { background: rgba(255,255,255,.18); }
+
+  .hero-right { display: flex; align-items: center; gap: 10px; }
+  .hero-pill-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.16); color: #fff; text-decoration: none;
+    padding: 7px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.3);
+  }
+  .hero-pill-link:hover { background: rgba(255,255,255,.26); }
+  .star-badge {
+    width: 30px; height: 30px; border-radius: 50%; background: #DC2626;
+    border: 2px solid #FACC15; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #FACC15;
+  }
+
+  /* ================= FLOATING SEARCH & FILTER BAR ================= */
+  .container { max-width: 1220px; margin: 0 auto; padding: 0 16px 96px; }
+  .search-float {
+    position: relative; z-index: 5;
+    margin: -26px auto 18px;
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 24px rgba(0, 100, 50, .10);
+    border: 1px solid rgba(226, 232, 240, .9);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .search-input-wrap {
+    flex: 1 1 240px; display: flex; align-items: center; gap: 10px; min-width: 200px;
+  }
+  .search-mini-logo {
+    width: 30px; height: 30px; border-radius: 8px; background: #DCFCE7; color: var(--green-dark);
+    display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+  }
+  .search-input {
+    border: none; outline: none; width: 100%; font-size: 14px; color: var(--text-dark);
+    background: transparent;
+  }
+  .search-input::placeholder { color: #6B7280; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 8px; background: #F8FAFC; color: var(--green-dark);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
+    border: 1px solid #E2E8F0;
+  }
+  .icon-btn.active { background: #DCFCE7; border-color: #10B981; }
+  .v-divider { width: 1px; height: 26px; background: #E2E8F0; }
+
+  .pill-cta-green {
+    background: var(--green-btn); color: #fff; font-weight: 700; font-size: 13px;
+    padding: 7px 14px 7px 8px; border-radius: 9999px;
+    display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 2px 8px rgba(27,94,56,.25);
+  }
+  .pill-cta-green:hover { filter: brightness(1.08); }
+  .pill-cta-circle {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--green-mint-cta); color: #052e16;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
+  }
+  .quick-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .quick-link {
+    background: transparent; color: var(--green-dark); font-weight: 600; font-size: 13px;
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 4px;
+  }
+  .quick-link:hover { text-decoration: underline; }
+
+  /* ================= DATE BAR ON HOME ================= */
+  .home-toolbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .home-toolbar-title { font-size: 16px; font-weight: 700; color: var(--green-dark); }
+  .home-date-picker {
+    display: flex; align-items: center; gap: 8px; background: #fff; padding: 6px 12px;
+    border-radius: 10px; border: 1px solid var(--border-light); font-size: 13px; font-weight: 600;
+  }
+  .home-date-picker input { border: none; outline: none; font-size: 13px; font-weight: 600; color: var(--green-dark); }
+
+  /* ================= 2-COLUMN VENUE/COURT CARDS ================= */
+  .court-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 768px) {
+    .court-grid { grid-template-columns: 1fr; }
+    .v-divider { display: none; }
+  }
+
+  .court-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .court-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 100, 50, .09); }
+
+  .card-cover {
+    position: relative; height: 118px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-cover svg { width: 100%; height: 100%; display: block; }
+  .cover-badges-left {
+    position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .pill-badge {
+    border-radius: 9999px; padding: 3px 9px; font-size: 11px; font-weight: 700; color: #fff;
+    display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(0,0,0,.15);
+  }
+  .pill-star { background: #FFFFFF; color: #1F2937; }
+  .pill-star span { color: #F59E0B; }
+  .pill-day { background: var(--badge-day); }
+  .pill-lock { background: var(--badge-lock); }
+  .pill-event { background: var(--badge-gold); }
+
+  .cover-actions-right {
+    position: absolute; top: 10px; right: 10px; display: flex; gap: 6px;
+  }
+  .circle-action {
+    width: 32px; height: 32px; border-radius: 50%; background: #FFFFFF; color: var(--green-dark);
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.18);
+  }
+  .circle-action.fav-active { color: #DC2626; }
+
+  .card-body {
+    padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .card-info-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .court-avatar {
+    width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #005A32, #10B981);
+    color: #fff; font-weight: 800; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid #DCFCE7;
+  }
+  .card-details { min-width: 0; }
+  .card-title {
+    font-size: 15px; font-weight: 800; color: #005A32; margin: 0 0 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .card-sub {
+    font-size: 12px; color: var(--text-muted); margin-bottom: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .price-hot { color: #E65100; font-weight: 700; }
+  .card-hours {
+    font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .free-tag {
+    background: #DCFCE7; color: #166534; font-weight: 700; padding: 1px 7px; border-radius: 9999px; font-size: 11px;
+  }
+
+  .card-cta-col {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0;
+  }
+  .promo-flag {
+    background: var(--badge-hot); color: #fff; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px;
+  }
+  .btn-book-gold {
+    background: var(--gold-cta); color: #fff; font-weight: 800; font-size: 12px;
+    padding: 9px 14px; border-radius: 8px; text-transform: uppercase; letter-spacing: .3px;
+    box-shadow: 0 2px 6px rgba(229,169,26,.35);
+  }
+  .btn-book-gold:hover { background: var(--gold-cta-hover); }
+
+  /* ================= VIEW 2: SCHEDULE MATRIX (ALOBO SIGNATURE) ================= */
+  .matrix-screen {
+    min-height: 100vh;
+    background: var(--bg-mint);
+    display: flex; flex-direction: column;
+    padding-bottom: 150px;
+  }
+  .matrix-header {
+    background: var(--green-dark);
+    color: #fff;
+    padding: 10px 16px 12px;
+  }
+  .matrix-header-inner { max-width: 1320px; margin: 0 auto; }
+  .matrix-topbar {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+  }
+  .back-btn {
+    width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.12);
+    color: #fff; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+  .back-btn:hover { background: rgba(255,255,255,.22); }
+  .matrix-title {
+    font-size: 16px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; text-align: center; flex: 1;
+  }
+
+  .date-panel {
+    background: var(--green-sub);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .month-row {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 10px;
+  }
+  .month-btn {
+    background: transparent; color: #fff; font-weight: 700; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px;
+  }
+  .date-jump {
+    background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.35);
+    border-radius: 6px; padding: 3px 8px; font-size: 12px; color-scheme: dark;
+  }
+
+  .day-strip {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+  .day-pill {
+    min-width: 72px; padding: 6px 8px; border-radius: 8px;
+    border: 1px solid #3B7D54; background: transparent; color: #fff;
+    text-align: center; flex-shrink: 0; transition: all .12s;
+  }
+  .day-pill .dow { font-size: 11px; font-weight: 600; display: block; margin-bottom: 2px; }
+  .day-pill .dnum { font-size: 12px; font-weight: 800; display: block; }
+  .day-pill.weekend .dow { color: var(--weekend-yellow); }
+  .day-pill.active { background: #FFFFFF; color: var(--green-dark); border-color: #FFFFFF; }
+  .day-pill.active.weekend .dow { color: var(--green-dark); }
+
+  .legend-bar {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding-top: 10px; font-size: 12px; font-weight: 600;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch {
+    width: 18px; height: 18px; border-radius: 4px; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 11px; font-weight: 800;
+  }
+  .sw-free { background: #FFFFFF; }
+  .sw-booked { background: var(--slot-booked); }
+  .sw-locked { background: var(--slot-locked); }
+  .sw-selected { background: var(--slot-selected); border: 2px solid #111827; }
+  .pricing-link {
+    background: transparent; color: var(--lime-link); text-decoration: underline;
+    font-size: 13px; font-weight: 700; margin-left: 4px;
+  }
+
+  .notice-strip {
+    background: var(--bg-notice);
+    border-bottom: 1px solid #DCFCE7;
+    padding: 8px 16px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--green-dark);
+    font-weight: 500;
+  }
+  .notice-strip strong { color: #EA580C; font-weight: 700; }
+
+  /* ================= MATRIX GRID ================= */
+  .matrix-wrap {
+    max-width: 1320px; width: 100%; margin: 0 auto;
+    overflow-x: auto; position: relative;
+    background: #FFFFFF;
+    border-bottom: 1px solid #CBD5E1;
+  }
+  .matrix-table {
+    border-collapse: separate; border-spacing: 0;
+    width: max-content; min-width: 100%;
+  }
+  .matrix-table th, .matrix-table td {
+    border-right: 1px solid #CBD5E1;
+    border-bottom: 1px solid #CBD5E1;
+    padding: 0;
+  }
+  .sticky-col {
+    position: sticky; left: 0; z-index: 4;
+    background: var(--bg-court-col);
+    min-width: 110px; max-width: 140px;
+    padding: 8px 10px !important;
+    border-right: 2px solid #94A3B8 !important;
+  }
+  .ruler-corner {
+    position: sticky; left: 0; z-index: 5;
+    background: var(--ruler-sky);
+    min-width: 110px; height: 34px;
+    padding: 0 10px !important;
+    font-size: 12px; font-weight: 700; color: #0F172A; text-align: left;
+    border-right: 2px solid #94A3B8 !important;
+  }
+  .time-th {
+    background: var(--ruler-sky);
+    width: 68px; min-width: 68px; height: 34px;
+    position: relative; vertical-align: middle; text-align: left;
+    font-size: 11.5px; font-weight: 700; color: #0F172A;
+    padding-left: 5px !important;
+  }
+  .time-th::after {
+    content: ""; position: absolute; left: 0; bottom: 0;
+    width: 2px; height: 6px; background: #EAB308;
+  }
+
+  .court-row-name { font-size: 13px; font-weight: 800; color: #005A32; }
+  .court-row-price { font-size: 11px; color: #475569; font-weight: 600; }
+
+  .slot-cell {
+    width: 68px; min-width: 68px; height: 48px;
+    cursor: pointer; position: relative; transition: background .1s;
+    text-align: center; vertical-align: middle; font-size: 10.5px; font-weight: 700;
+  }
+  .slot-cell.free { background: var(--slot-free); }
+  .slot-cell.free:hover { background: #ECFDF5; }
+  .slot-cell.selected {
+    background: var(--slot-selected);
+    box-shadow: inset 0 0 0 2px #111827;
+    color: #064E3B;
+  }
+  .slot-cell.booked { background: var(--slot-booked); color: #FFFFFF; }
+  .slot-cell.past-booked { background: var(--slot-past-booked); color: #FEE2E2; }
+  .slot-cell.locked { background: var(--slot-locked); color: #F1F5F9; cursor: not-allowed; }
+  .cell-label {
+    display: block; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Floating horizontal scroll slider (Alobo pill) */
+  .slider-dock {
+    max-width: 1320px; width: 100%; margin: 14px auto 0; padding: 0 16px;
+    display: flex; justify-content: flex-end;
+  }
+  .slider-pill {
+    background: #FFFFFF; border-radius: 9999px; padding: 8px 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.14); border: 1px solid #E2E8F0;
+    display: flex; align-items: center; gap: 10px; width: 250px; max-width: 100%;
+  }
+  .slider-pill input[type=range] {
+    width: 100%; accent-color: #38A138; cursor: pointer;
+  }
+
+  /* ================= STICKY MATRIX FOOTER BAR ================= */
+  .matrix-footer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: var(--green-dark); color: #FFFFFF;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -4px 20px rgba(0,0,0,.18);
+    padding: 6px 16px 14px;
+  }
+  .matrix-footer-inner { max-width: 1320px; margin: 0 auto; }
+  .footer-toggle {
+    display: block; width: 100%; background: transparent; color: #FFFFFF;
+    font-size: 13px; padding: 2px 0 6px; text-align: center; font-weight: 700;
+  }
+  .footer-details {
+    font-size: 13.5px; font-weight: 700; padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255,255,255,.22); margin-bottom: 8px;
+    max-height: 90px; overflow-y: auto; line-height: 1.5;
+  }
+  .footer-summary {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 15px; font-weight: 800; margin-bottom: 10px;
+  }
+  .footer-actions { display: flex; gap: 10px; }
+  .btn-next-gold {
+    flex: 1; background: var(--gold-cta); color: #FFFFFF;
+    font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+    padding: 12px 16px; border-radius: 8px;
+  }
+  .btn-next-gold:hover:not(:disabled) { background: var(--gold-cta-hover); }
+  .btn-sim-compact {
+    background: #DC2626; color: #fff; font-weight: 700; font-size: 13px;
+    padding: 12px 14px; border-radius: 8px; white-space: nowrap;
+  }
+
+  /* ================= VIEW 3: BOOKINGS LIST ================= */
+  .section-card {
+    background: #FFFFFF; border-radius: 14px; padding: 16px;
+    border: 1px solid var(--border-light); box-shadow: 0 2px 10px rgba(0,0,0,.04);
+  }
+  .bookings-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .bookings-table th, .bookings-table td {
+    padding: 10px 8px; border-bottom: 1px solid #F1F5F9; text-align: left; font-size: 13.5px;
+  }
+  .bookings-table th { color: var(--green-dark); font-weight: 700; background: #F8FAFC; }
+  .badge-status {
+    display: inline-block; padding: 2px 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 700;
+  }
+  .badge-confirmed { background: #DCFCE7; color: #166534; }
+  .badge-cancelled { background: #F1F5F9; color: #64748B; }
+  .btn-cancel {
+    background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 12px; padding: 6px 10px; border-radius: 6px;
+  }
+  .btn-cancel:hover { background: #FECACA; }
+
+  /* ================= FIXED 5-TAB BOTTOM NAVIGATION ================= */
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+    background: #FFFFFF; border-top: 1px solid #E2E8F0;
+    box-shadow: 0 -2px 14px rgba(0,0,0,.06);
+    height: 64px;
+    display: flex; justify-content: space-around; align-items: center;
+    padding: 0 8px;
+  }
+  .nav-tab {
+    background: transparent; color: #64748B; font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    position: relative; padding: 6px 10px;
+  }
+  .nav-tab .nav-ico { font-size: 19px; line-height: 1; }
+  .nav-tab.active { color: #00873E; font-weight: 700; }
+  .nav-new-badge {
+    position: absolute; top: 0; right: -2px;
+    background: #FBBF24; color: #1F2937; font-size: 9px; font-weight: 800;
+    padding: 1px 5px; border-radius: 9999px;
+  }
+  .nav-center-wrap { position: relative; top: -12px; display: flex; flex-direction: column; align-items: center; }
+  .nav-center-btn {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: #00A84F; color: #fff; font-size: 20px;
+    border: 4px solid #FFFFFF;
+    box-shadow: 0 4px 12px rgba(0, 168, 79, .38);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-center-label { font-size: 11px; font-weight: 700; color: var(--green-dark); margin-top: 2px; }
+
+  /* ================= MODALS ================= */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(15, 23, 42, .55);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-box {
+    background: #FFFFFF; border-radius: 16px; width: 100%; max-width: 520px;
+    max-height: 90vh; overflow-y: auto; padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  }
+  .modal-box.pricing-frame {
+    background: var(--green-dark); color: #fff; max-width: 680px;
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+  }
+  .modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 50%; background: rgba(148,163,184,.2);
+    color: inherit; font-size: 18px; font-weight: 700;
+  }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--green-dark); }
+  .form-control {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #CBD5E1; font-size: 14px;
+  }
+  .modal-summary-list {
+    background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px;
+    padding: 10px 12px; font-size: 13.5px; margin-bottom: 12px; line-height: 1.6;
+  }
+  .btn-primary-green {
+    width: 100%; background: var(--green-dark); color: #fff; font-weight: 800;
+    padding: 11px 16px; border-radius: 8px; font-size: 14px;
+  }
+  .pricing-white-table {
+    width: 100%; border-collapse: collapse; background: #FFFFFF; color: var(--text-dark);
+    border-radius: 10px; overflow: hidden;
+  }
+  .pricing-white-table th, .pricing-white-table td {
+    padding: 10px 12px; border-bottom: 1px solid #E2E8F0; font-size: 13.5px; text-align: left;
+  }
+  .pricing-white-table th { background: #F1F5F9; color: var(--green-dark); font-weight: 800; }
+  .sim-result-box {
+    margin-top: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;
+  }
+  .sim-result-box table { width: 100%; border-collapse: collapse; }
+  .sim-result-box td, .sim-result-box th { padding: 6px; border-bottom: 1px solid #E2E8F0; font-size: 13px; text-align: left; }
 </style>
 </head>
 <body>
-<div class="header">
-  <div>
-    <h1>🏸 Đặt sân cầu lông online</h1>
-    <small>Chống đặt trùng bằng Redis Lock (Redisson) + PostgreSQL Partial Unique Index</small>
-  </div>
-  <a class="swagger-link" href="/swagger-ui.html" target="_blank">Swagger API Docs ↗</a>
-</div>
 
 <div id="toast"></div>
 
-<!-- 1. Chọn / Tạo sân -->
-<div class="card">
-  <h3>1. Chọn sân cầu lông</h3>
-  <div class="row">
-    <select id="court"></select>
-    <input id="newName" placeholder="Tên sân mới">
-    <input id="newLoc" placeholder="Địa điểm">
-    <input id="newPrice" type="number" placeholder="Giá/giờ (đ)" value="80000" style="width:130px">
-    <button onclick="createCourt()">+ Tạo sân</button>
+<!-- ================= VIEW 1: TRANG CHỦ ================= -->
+<div id="view-home">
+  <header class="hero">
+    <svg class="hero-bg-art" viewBox="0 0 1200 220" preserveAspectRatio="none">
+      <circle cx="960" cy="40" r="140" fill="#fff"/>
+      <path d="M780 220 L920 60 L1080 220 Z" fill="#fff"/>
+      <rect x="60" y="30" width="220" height="140" fill="none" stroke="#fff" stroke-width="4"/>
+      <line x1="170" y1="30" x2="170" y2="170" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="brand-logo" title="Badminton Booking">🏸</div>
+        <div>
+          <div class="hero-meta-date" id="heroDateLabel">Chủ Nhật, 29/11/2026</div>
+          <div class="hero-actions">
+            <button class="btn-hero-solid" onclick="openSimModal()">🔥 Test 100 Request</button>
+            <button class="btn-hero-outline" onclick="openCreateModal()">+ Thêm sân mới</button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <a class="hero-pill-link" href="/swagger-ui.html" target="_blank">Swagger API ↗</a>
+        <span class="star-badge" title="Chống đặt trùng Redis Lock + PostgreSQL">★</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Floating Search & Quick Filter Bar -->
+    <div class="search-float">
+      <div class="search-input-wrap">
+        <div class="search-mini-logo">🏸</div>
+        <input id="searchInput" class="search-input" type="text" placeholder="Tìm kiếm tên sân, địa điểm..." oninput="renderHomeCards()">
+      </div>
+      <button id="sortPriceBtn" class="icon-btn" title="Sắp xếp theo giá tăng dần" onclick="toggleSort()">⇅</button>
+      <div class="v-divider"></div>
+      <button class="pill-cta-green" onclick="openMatrix()">
+        <span class="pill-cta-circle">➤</span>
+        <span>Đặt lịch trực quan</span>
+      </button>
+      <div class="quick-links">
+        <button class="quick-link" onclick="openMatrix()">📅 Lịch trực quan</button>
+        <button class="quick-link" onclick="switchTab('bookings')">🧾 Sân đã đặt</button>
+        <button class="quick-link" onclick="openPricingModal()">💰 Bảng giá</button>
+      </div>
+    </div>
+
+    <div class="home-toolbar">
+      <div class="home-toolbar-title">Danh sách sân cầu lông (<span id="courtCount">0</span> sân)</div>
+      <label class="home-date-picker">
+        <span>Ngày xem lịch:</span>
+        <input type="date" id="homeDateInput">
+      </label>
+    </div>
+
+    <div id="courtGrid" class="court-grid"></div>
+  </main>
+</div>
+
+<!-- ================= VIEW 2: ĐẶT LỊCH THEO SÂN - TRỰC QUAN ================= -->
+<div id="view-matrix" class="matrix-screen hidden">
+  <div class="matrix-header">
+    <div class="matrix-header-inner">
+      <div class="matrix-topbar">
+        <button class="back-btn" onclick="switchTab('home')" title="Quay lại trang chủ">‹</button>
+        <div class="matrix-title">ĐẶT LỊCH THEO SÂN - TRỰC QUAN</div>
+        <div style="width:34px"></div>
+      </div>
+
+      <div class="date-panel">
+        <div class="month-row">
+          <button class="month-btn" onclick="document.getElementById('matrixDateJump').showPicker?.()">
+            <span id="matrixMonthLabel">Tháng 11, 2026</span> ⌄
+          </button>
+          <input type="date" id="matrixDateJump" class="date-jump">
+        </div>
+        <div id="dayStrip" class="day-strip"></div>
+      </div>
+
+      <div class="legend-bar">
+        <span class="legend-item"><span class="swatch sw-free"></span> Trống</span>
+        <span class="legend-item"><span class="swatch sw-booked"></span> Đã đặt</span>
+        <span class="legend-item"><span class="swatch sw-locked"></span> Khoá</span>
+        <span class="legend-item"><span class="swatch sw-selected"></span> Đang chọn</span>
+        <button class="pricing-link" onclick="openPricingModal()">Xem sân & bảng giá</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="notice-strip">
+    <strong>Lưu ý:</strong> Bấm vào ô trắng để chọn nhiều khung giờ · Chống đặt trùng 2 lớp (<strong>Redis Lock + PostgreSQL Unique Index</strong>)
+  </div>
+
+  <div id="matrixWrap" class="matrix-wrap">
+    <table class="matrix-table" id="matrixTable"></table>
+  </div>
+
+  <div class="slider-dock">
+    <div class="slider-pill">
+      <input type="range" id="matrixScrollSlider" min="0" max="100" value="0" aria-label="Cuộn ngang bảng giờ">
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Summary Bar -->
+  <div class="matrix-footer">
+    <div class="matrix-footer-inner">
+      <button class="footer-toggle" id="footerToggleBtn" onclick="toggleFooterExpand()">⌃ Xem chi tiết đã chọn</button>
+      <div id="footerDetails" class="footer-details hidden"></div>
+      <div class="footer-summary">
+        <span id="footerHours">Tổng giờ: 0h00</span>
+        <span id="footerPrice">Tổng tiền: 0 đ</span>
+      </div>
+      <div class="footer-actions">
+        <button class="btn-next-gold" id="nextConfirmBtn" onclick="openConfirmModal()" disabled>TIẾP THEO</button>
+        <button class="btn-sim-compact" onclick="openSimFromSelection()">🔥 Test 100 Req</button>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- 2. Chọn ngày & khung giờ -->
-<div class="card">
-  <h3>2. Chọn ngày & khung giờ (mỗi slot 1 tiếng)</h3>
-  <div class="row">
-    <input type="date" id="date">
-    <button onclick="loadSlots()">Xem lịch</button>
-    <small>Xanh = còn trống · Đỏ = đã đặt</small>
+<!-- ================= VIEW 3: SÂN ĐÃ ĐẶT ================= -->
+<div id="view-bookings" class="hidden">
+  <header class="hero" style="padding-bottom:24px">
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="brand-logo">🧾</div>
+        <div>
+          <div style="font-size:18px;font-weight:800">Lịch sử đặt sân theo ngày</div>
+          <div style="font-size:13px;opacity:.9">Quản lý và huỷ booking (slot huỷ sẽ tự động mở lại để đặt mới)</div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <button class="btn-hero-solid" onclick="openMatrix()">+ Đặt lịch mới</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="margin-top:16px">
+    <div class="section-card">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="date" id="bookingsDateInput" class="form-control" style="width:auto">
+          <select id="bookingsCourtFilter" class="form-control" style="width:auto" onchange="renderBookingsView()">
+            <option value="ALL">Tất cả các sân</option>
+          </select>
+        </div>
+        <button class="btn-book-gold" onclick="loadSchedule(state.date)">Làm mới</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="bookings-table">
+          <thead>
+            <tr><th>ID</th><th>Sân</th><th>Khung giờ</th><th>Người đặt</th><th>Trạng thái</th><th>Hành động</th></tr>
+          </thead>
+          <tbody id="bookingsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ================= FIXED 5-TAB BOTTOM NAV ================= -->
+<nav id="bottomNav" class="bottom-nav">
+  <button class="nav-tab active" id="tab-home" onclick="switchTab('home')">
+    <span class="nav-ico">🏠</span><span>Trang chủ</span>
+  </button>
+  <button class="nav-tab" id="tab-matrix" onclick="openMatrix()">
+    <span class="nav-new-badge">Mới!</span>
+    <span class="nav-ico">🗓️</span><span>Đặt trực quan</span>
+  </button>
+  <div class="nav-center-wrap">
+    <button class="nav-center-btn" onclick="openSimModal()" title="Mô phỏng 100 request đồng thời">⚡</button>
+    <span class="nav-center-label">Test 100 Req</span>
   </div>
-  <div id="grid"></div>
-  <div class="row" style="margin-top:12px">
-    <input id="userName" placeholder="Tên của bạn">
-    <button id="bookBtn" onclick="book()" disabled>Đặt sân</button>
-    <small id="priceInfo"></small>
+  <button class="nav-tab" id="tab-bookings" onclick="switchTab('bookings')">
+    <span class="nav-ico">📋</span><span>Sân đã đặt</span>
+  </button>
+  <button class="nav-tab" id="tab-pricing" onclick="openPricingModal()">
+    <span class="nav-ico">💎</span><span>Bảng giá</span>
+  </button>
+</nav>
+
+<!-- ================= MODAL: XÁC NHẬN ĐẶT SÂN ================= -->
+<div id="confirmModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('confirmModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Xác nhận đặt sân</h3>
+      <button class="modal-close" onclick="closeModal('confirmModal')">×</button>
+    </div>
+    <div id="confirmSummary" class="modal-summary-list"></div>
+    <div class="form-group">
+      <label for="bookingUserName">Tên người đặt</label>
+      <input id="bookingUserName" class="form-control" type="text" placeholder="Ví dụ: Nguyễn Văn An">
+    </div>
+    <button class="btn-primary-green" id="confirmSubmitBtn" onclick="submitBookings()">Xác nhận đặt sân</button>
   </div>
 </div>
 
-<!-- 3. Mô phỏng đồng thời -->
-<div class="card">
-  <h3>3. Mô phỏng giờ cao điểm: nhiều người tranh 1 sân</h3>
-  <div class="row">
-    <label>Số request: <input type="number" id="n" value="100" min="2" max="500" style="width:80px"></label>
-    <button class="danger" id="simBtn" onclick="simulate()">🔥 Bắn đồng thời vào sân + giờ đã chọn</button>
+<!-- ================= MODAL: CHI TIẾT BOOKING ĐÃ ĐẶT ================= -->
+<div id="slotDetailModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('slotDetailModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Chi tiết khung giờ đã đặt</h3>
+      <button class="modal-close" onclick="closeModal('slotDetailModal')">×</button>
+    </div>
+    <div id="slotDetailContent" class="modal-summary-list"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-cancel" id="slotDetailCancelBtn" style="flex:1;padding:11px;font-size:14px">Huỷ booking này</button>
+      <button class="btn-primary-green" style="flex:1;background:#64748B" onclick="closeModal('slotDetailModal')">Đóng</button>
+    </div>
   </div>
-  <div id="simResult"></div>
 </div>
 
-<!-- 4. Danh sách booking trong ngày -->
-<div class="card">
-  <h3>4. Lịch sử đặt sân theo sân & ngày đang chọn</h3>
-  <div id="bookingList"><small>Đang tải...</small></div>
+<!-- ================= MODAL: MÔ PHỎNG 100 REQUEST ĐỒNG THỜI ================= -->
+<div id="simModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('simModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🔥 Mô phỏng giờ cao điểm (Concurrency)</h3>
+      <button class="modal-close" onclick="closeModal('simModal')">×</button>
+    </div>
+    <p style="margin-top:0;font-size:13px;color:#4B5563">
+      Bắn đồng thời nhiều request <code>POST /api/bookings</code> vào cùng 1 sân &amp; khung giờ để kiểm chứng Redis Lock + PostgreSQL Unique Index.
+    </p>
+    <div class="form-group">
+      <label for="simCourt">Chọn sân</label>
+      <select id="simCourt" class="form-control"></select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <div class="form-group">
+        <label for="simDate">Ngày</label>
+        <input id="simDate" type="date" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="simHour">Khung giờ</label>
+        <select id="simHour" class="form-control"></select>
+      </div>
+      <div class="form-group">
+        <label for="simCount">Số request</label>
+        <input id="simCount" type="number" min="2" max="500" value="100" class="form-control">
+      </div>
+    </div>
+    <button class="btn-sim-compact" id="simRunBtn" style="width:100%" onclick="runSimulation()">🔥 Bắn đồng thời ngay</button>
+    <div id="simOutput" class="sim-result-box hidden"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL: BẢNG GIÁ ================= -->
+<div id="pricingModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('pricingModal')">
+  <div class="modal-box pricing-frame">
+    <div class="modal-head">
+      <h3>🏸 Danh sách sân &amp; Bảng giá</h3>
+      <button class="modal-close" onclick="closeModal('pricingModal')">×</button>
+    </div>
+    <table class="pricing-white-table">
+      <thead>
+        <tr><th>Tên sân</th><th>Địa điểm</th><th>Giờ mở cửa</th><th>Giá / giờ</th></tr>
+      </thead>
+      <tbody id="pricingTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================= MODAL: THÊM SÂN MỚI ================= -->
+<div id="createCourtModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('createCourtModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>+ Thêm sân cầu lông mới</h3>
+      <button class="modal-close" onclick="closeModal('createCourtModal')">×</button>
+    </div>
+    <div class="form-group">
+      <label for="newCourtName">Tên sân</label>
+      <input id="newCourtName" class="form-control" placeholder="Ví dụ: Sân 5">
+    </div>
+    <div class="form-group">
+      <label for="newCourtLoc">Địa điểm</label>
+      <input id="newCourtLoc" class="form-control" placeholder="Nhà thi đấu cầu lông ABC">
+    </div>
+    <div class="form-group">
+      <label for="newCourtPrice">Giá thuê mỗi giờ (VNĐ)</label>
+      <input id="newCourtPrice" type="number" class="form-control" value="80000" min="10000" step="5000">
+    </div>
+    <button class="btn-primary-green" onclick="submitCreateCourt()">Tạo sân</button>
+  </div>
 </div>
 
 <script>
 const API = "/api";
-let selectedHour = null;
+const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6h..21h (06:00 - 22:00)
+const DOW_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const FULL_DOW = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+const COVER_THEMES = [
+  ["#064E3B", "#10B981"],
+  ["#0F3D5E", "#0EA5E9"],
+  ["#14532D", "#22C55E"],
+  ["#1E293B", "#0D9488"]
+];
+
+function toLocalISODate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+const TODAY_STR = toLocalISODate(new Date());
+
+const state = {
+  view: "home",
+  date: TODAY_STR,
+  schedules: [],
+  selected: new Map(), // key: `${courtId}:${hour}` -> { courtId, courtName, hour, pricePerHour }
+  favorites: new Set(JSON.parse(localStorage.getItem("datsan_favs") || "[]")),
+  sortByPrice: false,
+  footerExpanded: false,
+  focusCourtId: null
+};
 
 const $ = id => document.getElementById(id);
 
@@ -105,136 +896,537 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function fmtMoney(n) {
+  return Number(n || 0).toLocaleString("vi-VN");
+}
+
 function toast(msg, ok = true) {
   const t = $("toast");
   t.textContent = msg;
   t.className = ok ? "ok" : "err";
   t.style.display = "block";
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.style.display = "none", 3200);
+  t._timer = setTimeout(() => { t.style.display = "none"; }, 3400);
 }
 
-async function loadCourts() {
-  const courts = await (await fetch(`${API}/courts`)).json();
-  $("court").innerHTML = courts.map(c =>
-    `<option value="${c.id}">${escapeHtml(c.name)} – ${escapeHtml(c.location ?? "")} (${Number(c.pricePerHour).toLocaleString("vi-VN")}đ/giờ)</option>`
-  ).join("");
-  if (courts.length) loadSlots();
+function updateHeroDate() {
+  const now = new Date();
+  const d = String(now.getDate()).padStart(2, "0");
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  $("heroDateLabel").textContent = `${FULL_DOW[now.getDay()]}, ${d}/${m}/${now.getFullYear()}`;
 }
 
-async function createCourt() {
-  const name = $("newName").value.trim();
-  if (!name) return toast("Nhập tên sân", false);
-  const res = await fetch(`${API}/courts`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name,
-      location: $("newLoc").value.trim(),
-      pricePerHour: Number($("newPrice").value) || 80000
-    })
-  });
-  if (!res.ok) return toast("Không thể tạo sân", false);
-  $("newName").value = "";
-  $("newLoc").value = "";
-  toast("Đã tạo sân mới");
-  loadCourts();
+async function loadSchedule(dateStr) {
+  state.date = dateStr;
+  $("homeDateInput").value = dateStr;
+  $("matrixDateJump").value = dateStr;
+  $("bookingsDateInput").value = dateStr;
+
+  try {
+    const res = await fetch(`${API}/courts/schedule?date=${encodeURIComponent(dateStr)}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    state.schedules = await res.json();
+  } catch (e) {
+    toast("Không tải được lịch sân: " + e.message, false);
+    state.schedules = [];
+  }
+
+  // Drop selected slots that became booked or invalid
+  for (const [k, item] of state.selected.entries()) {
+    const entry = state.schedules.find(s => s.court.id === item.courtId);
+    if (!entry || !entry.slots[item.hour] || isPastHour(state.date, item.hour)) {
+      state.selected.delete(k);
+    }
+  }
+
+  renderHomeCards();
+  renderDayStrip();
+  renderMatrix();
+  renderFooterSummary();
+  renderBookingsView();
+  populateCourtSelects();
 }
 
-async function loadSlots() {
-  const courtId = $("court").value;
-  const date = $("date").value;
-  if (!courtId || !date) return;
-
-  selectedHour = null;
-  $("bookBtn").disabled = true;
-  $("priceInfo").textContent = "";
-
-  const [slotsRes, bookingsRes] = await Promise.all([
-    fetch(`${API}/courts/${courtId}/slots?date=${date}`),
-    fetch(`${API}/bookings?courtId=${courtId}&date=${date}`)
-  ]);
-  const slots = await slotsRes.json();
-  const bookings = bookingsRes.ok ? await bookingsRes.json() : [];
-
-  $("grid").innerHTML = Object.entries(slots).map(([h, free]) =>
-    `<div class="slot ${free ? "free" : "taken"}" data-h="${h}" onclick="pick(${Number(h)}, ${free})">${h}h–${Number(h) + 1}h</div>`
-  ).join("");
-
-  renderBookings(bookings);
+function isPastHour(dateStr, hour) {
+  if (dateStr < TODAY_STR) return true;
+  if (dateStr > TODAY_STR) return false;
+  return hour <= new Date().getHours();
 }
 
-function renderBookings(bookings) {
-  if (!bookings.length) {
-    $("bookingList").innerHTML = "<small>Chưa có lượt đặt nào cho sân và ngày này.</small>";
+/* ================= HOME CARDS ================= */
+function toggleSort() {
+  state.sortByPrice = !state.sortByPrice;
+  $("sortPriceBtn").classList.toggle("active", state.sortByPrice);
+  renderHomeCards();
+}
+
+function toggleFav(courtId, ev) {
+  ev.stopPropagation();
+  if (state.favorites.has(courtId)) state.favorites.delete(courtId);
+  else state.favorites.add(courtId);
+  localStorage.setItem("datsan_favs", JSON.stringify([...state.favorites]));
+  renderHomeCards();
+}
+
+function courtCoverSvg(idx) {
+  const [c1, c2] = COVER_THEMES[idx % COVER_THEMES.length];
+  return `
+    <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="cg${idx}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="120" fill="url(#cg${idx})"/>
+      <rect x="28" y="16" width="344" height="88" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+      <line x1="200" y1="16" x2="200" y2="104" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <line x1="28" y1="30" x2="372" y2="30" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/>
+      <line x1="28" y1="90" x2="372" y2="90" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/>
+      <circle cx="315" cy="60" r="24" fill="rgba(255,255,255,.10)"/>
+    </svg>`;
+}
+
+function renderHomeCards() {
+  const q = ($("searchInput").value || "").trim().toLowerCase();
+  let items = [...state.schedules];
+  if (q) {
+    items = items.filter(x =>
+      (x.court.name || "").toLowerCase().includes(q) ||
+      (x.court.location || "").toLowerCase().includes(q)
+    );
+  }
+  if (state.sortByPrice) {
+    items.sort((a, b) => (a.court.pricePerHour || 0) - (b.court.pricePerHour || 0));
+  }
+  $("courtCount").textContent = items.length;
+
+  if (!items.length) {
+    $("courtGrid").innerHTML = `<div class="section-card" style="grid-column:1/-1;text-align:center;color:#64748B">Không tìm thấy sân phù hợp.</div>`;
     return;
   }
-  $("bookingList").innerHTML = `
-    <table>
-      <thead>
-        <tr><th>ID</th><th>Khung giờ</th><th>Người đặt</th><th>Trạng thái</th><th>Hành động</th></tr>
-      </thead>
-      <tbody>
-        ${bookings.map(b => `
-          <tr>
-            <td>#${b.id}</td>
-            <td>${b.startHour}h–${b.startHour + 1}h</td>
-            <td>${escapeHtml(b.userName)}</td>
-            <td><span class="badge ${b.status === "CONFIRMED" ? "badge-confirmed" : "badge-cancelled"}">${escapeHtml(b.status)}</span></td>
-            <td>${b.status === "CONFIRMED" ? `<button class="secondary" onclick="cancelBooking(${b.id})">Huỷ sân</button>` : "-"}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>`;
+
+  $("courtGrid").innerHTML = items.map((item, idx) => {
+    const c = item.court;
+    const freeCount = HOURS.filter(h => item.slots[h] && !isPastHour(state.date, h)).length;
+    const isFav = state.favorites.has(c.id);
+    const shortCode = escapeHtml((c.name || "S").replace(/Sân\s*/i, "S").slice(0, 3));
+    return `
+      <article class="court-card">
+        <div class="card-cover" onclick="openMatrix(${c.id})" style="cursor:pointer">
+          ${courtCoverSvg(idx)}
+          <div class="cover-badges-left">
+            <span class="pill-badge pill-star"><span>★</span> 5</span>
+            <span class="pill-badge pill-day">Đơn ngày</span>
+            <span class="pill-badge pill-lock">Redis Lock</span>
+            <span class="pill-badge pill-event">17h–21h</span>
+          </div>
+          <div class="cover-actions-right">
+            <button class="circle-action ${isFav ? "fav-active" : ""}" onclick="toggleFav(${c.id}, event)" title="Yêu thích">${isFav ? "♥" : "♡"}</button>
+            <button class="circle-action" onclick="openMatrix(${c.id}); event.stopPropagation()" title="Xem lịch sân">📅</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-info-wrap">
+            <div class="court-avatar">${shortCode}</div>
+            <div class="card-details">
+              <h4 class="card-title">${escapeHtml(c.name)}</h4>
+              <div class="card-sub">
+                <span class="price-hot">(${fmtMoney(c.pricePerHour)}đ/giờ)</span>
+                ${escapeHtml(c.location || "Nhà thi đấu cầu lông")}
+              </div>
+              <div class="card-hours">
+                <span>🕒 06:00 - 22:00</span>
+                <span class="free-tag">Còn ${freeCount}/16 giờ trống</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-cta-col">
+            <span class="promo-flag">Giờ vàng 🔥</span>
+            <button class="btn-book-gold" onclick="openMatrix(${c.id})">ĐẶT LỊCH</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
 }
 
-function pick(h, free) {
-  if (!free) return;
-  selectedHour = h;
-  document.querySelectorAll(".slot").forEach(e => e.classList.remove("selected"));
-  const el = document.querySelector(`.slot[data-h="${h}"]`);
-  if (el) el.classList.add("selected");
-  $("bookBtn").disabled = false;
-  const price = $("court").selectedOptions[0]?.text.match(/\(([\d.,]+)đ/);
-  $("priceInfo").textContent = price ? `Tiền sân: ${price[1]}đ cho ${h}h–${h + 1}h` : "";
+/* ================= VIEW SWITCHING ================= */
+function switchTab(view) {
+  state.view = view;
+  $("view-home").classList.toggle("hidden", view !== "home");
+  $("view-matrix").classList.toggle("hidden", view !== "matrix");
+  $("view-bookings").classList.toggle("hidden", view !== "bookings");
+  $("bottomNav").classList.toggle("hidden", view === "matrix");
+
+  $("tab-home").classList.toggle("active", view === "home");
+  $("tab-matrix").classList.toggle("active", view === "matrix");
+  $("tab-bookings").classList.toggle("active", view === "bookings");
+
+  if (view === "matrix") {
+    syncSliderRange();
+  }
 }
 
-function payload(userName) {
-  return {
-    courtId: Number($("court").value),
-    userName,
-    bookingDate: $("date").value,
-    startHour: selectedHour
-  };
+function openMatrix(focusCourtId = null) {
+  state.focusCourtId = focusCourtId;
+  switchTab("matrix");
+  renderMatrix();
+  syncSliderRange();
+  if (focusCourtId) {
+    const row = document.getElementById(`matrix-row-${focusCourtId}`);
+    if (row) row.scrollIntoView({ block: "nearest" });
+  }
 }
 
-async function book() {
-  const userName = $("userName").value.trim();
-  if (!userName) return toast("Nhập tên của bạn", false);
-  if (selectedHour === null) return toast("Hãy chọn khung giờ trống", false);
-  const res = await fetch(`${API}/bookings`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload(userName))
-  });
-  if (res.status === 201) toast("✅ Đặt sân thành công!");
-  else if (res.status === 409) toast("❌ Sân giờ này vừa có người đặt trước bạn", false);
-  else toast("Lỗi " + res.status, false);
-  loadSlots();
+/* ================= MATRIX DAY STRIP & GRID ================= */
+function renderDayStrip() {
+  const base = new Date();
+  const pills = [];
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+    const iso = toLocalISODate(d);
+    const dowIdx = d.getDay();
+    const isWeekend = dowIdx === 0 || dowIdx === 6;
+    const dowText = i === 0 ? "Hôm nay" : DOW_LABELS[dowIdx];
+    const ddmm = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+    pills.push(`
+      <button class="day-pill ${isWeekend ? "weekend" : ""} ${iso === state.date ? "active" : ""}"
+              onclick="loadSchedule('${iso}')">
+        <span class="dow">${dowText}</span>
+        <span class="dnum">${ddmm}</span>
+      </button>`);
+  }
+  $("dayStrip").innerHTML = pills.join("");
+
+  const [y, m] = state.date.split("-");
+  $("matrixMonthLabel").textContent = `Tháng ${Number(m)}, ${y}`;
+}
+
+function renderMatrix() {
+  const thead = `
+    <thead>
+      <tr>
+        <th class="ruler-corner">Sân / Giờ</th>
+        ${HOURS.map(h => `<th class="time-th">${String(h).padStart(2, "0")}:00</th>`).join("")}
+      </tr>
+    </thead>`;
+
+  const rows = state.schedules.map(item => {
+    const c = item.court;
+    const confirmedByHour = new Map();
+    for (const b of (item.bookings || [])) {
+      if (b.status === "CONFIRMED") confirmedByHour.set(b.startHour, b);
+    }
+
+    const cells = HOURS.map(h => {
+      const key = `${c.id}:${h}`;
+      const free = Boolean(item.slots[h]);
+      const past = isPastHour(state.date, h);
+      const booking = confirmedByHour.get(h);
+
+      let cls = "free";
+      let label = "";
+      let onclick = `toggleSlot(${c.id}, ${h})`;
+
+      if (!free) {
+        cls = past ? "past-booked" : "booked";
+        label = booking ? escapeHtml(booking.userName) : "Đã đặt";
+        onclick = booking ? `openSlotDetail(${booking.id})` : "";
+      } else if (past) {
+        cls = "locked";
+        onclick = "";
+      } else if (state.selected.has(key)) {
+        cls = "selected";
+        label = `${h}h`;
+      }
+
+      return `<td class="slot-cell ${cls}" ${onclick ? `onclick="${onclick}"` : ""} title="${escapeHtml(c.name)} · ${h}h00–${h + 1}h00">
+        ${label ? `<span class="cell-label">${label}</span>` : ""}
+      </td>`;
+    }).join("");
+
+    return `
+      <tr id="matrix-row-${c.id}">
+        <td class="sticky-col">
+          <div class="court-row-name">${escapeHtml(c.name)}</div>
+          <div class="court-row-price">${fmtMoney(c.pricePerHour)}đ/h</div>
+        </td>
+        ${cells}
+      </tr>`;
+  }).join("");
+
+  $("matrixTable").innerHTML = `${thead}<tbody>${rows}</tbody>`;
+}
+
+function toggleSlot(courtId, hour) {
+  const key = `${courtId}:${hour}`;
+  if (state.selected.has(key)) {
+    state.selected.delete(key);
+  } else {
+    const entry = state.schedules.find(s => s.court.id === courtId);
+    if (!entry) return;
+    state.selected.set(key, {
+      courtId,
+      courtName: entry.court.name,
+      hour,
+      pricePerHour: entry.court.pricePerHour || 80000
+    });
+  }
+  renderMatrix();
+  renderFooterSummary();
+}
+
+function formatSelectedGroups() {
+  const byCourt = new Map();
+  for (const s of state.selected.values()) {
+    if (!byCourt.has(s.courtName)) byCourt.set(s.courtName, []);
+    byCourt.get(s.courtName).push(s.hour);
+  }
+  const lines = [];
+  for (const [name, hrs] of byCourt.entries()) {
+    hrs.sort((a, b) => a - b);
+    const ranges = [];
+    let start = hrs[0], prev = hrs[0];
+    for (let i = 1; i < hrs.length; i++) {
+      if (hrs[i] === prev + 1) {
+        prev = hrs[i];
+      } else {
+        ranges.push(`${start}h00 - ${prev + 1}h00`);
+        start = prev = hrs[i];
+      }
+    }
+    ranges.push(`${start}h00 - ${prev + 1}h00`);
+    lines.push(`${escapeHtml(name)}: ${ranges.join(", ")}`);
+  }
+  return lines;
+}
+
+function renderFooterSummary() {
+  const items = [...state.selected.values()];
+  const totalHours = items.length;
+  const totalPrice = items.reduce((sum, x) => sum + Number(x.pricePerHour || 0), 0);
+
+  $("footerHours").textContent = `Tổng giờ: ${totalHours}h00`;
+  $("footerPrice").textContent = `Tổng tiền: ${fmtMoney(totalPrice)} đ`;
+  $("nextConfirmBtn").disabled = totalHours === 0;
+
+  const lines = formatSelectedGroups();
+  $("footerDetails").innerHTML = lines.length
+    ? lines.join("<br>")
+    : `<span style="opacity:.8">Chưa chọn khung giờ nào. Bấm vào ô trắng trên bảng để chọn.</span>`;
+}
+
+function toggleFooterExpand() {
+  state.footerExpanded = !state.footerExpanded;
+  $("footerDetails").classList.toggle("hidden", !state.footerExpanded);
+  $("footerToggleBtn").textContent = state.footerExpanded ? "⌄ Thu gọn chi tiết" : "⌃ Xem chi tiết đã chọn";
+}
+
+function syncSliderRange() {
+  const wrap = $("matrixWrap");
+  const slider = $("matrixScrollSlider");
+  const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+  slider.disabled = maxScroll <= 0;
+  slider.value = maxScroll > 0 ? Math.round((wrap.scrollLeft / maxScroll) * 100) : 0;
+}
+
+$("matrixScrollSlider").addEventListener("input", e => {
+  const wrap = $("matrixWrap");
+  const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+  wrap.scrollLeft = (Number(e.target.value) / 100) * maxScroll;
+});
+$("matrixWrap").addEventListener("scroll", () => {
+  const wrap = $("matrixWrap");
+  const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+  if (maxScroll > 0) {
+    $("matrixScrollSlider").value = Math.round((wrap.scrollLeft / maxScroll) * 100);
+  }
+});
+window.addEventListener("resize", syncSliderRange);
+
+/* ================= BOOKING CONFIRM & CANCEL ================= */
+function openConfirmModal() {
+  if (!state.selected.size) return;
+  const items = [...state.selected.values()];
+  const totalPrice = items.reduce((s, x) => s + Number(x.pricePerHour || 0), 0);
+  $("confirmSummary").innerHTML = `
+    <div><strong>Ngày:</strong> ${state.date}</div>
+    <div><strong>Chi tiết:</strong><br>${formatSelectedGroups().join("<br>")}</div>
+    <div style="margin-top:6px"><strong>Tổng thanh toán:</strong> <span style="color:#006432;font-weight:800">${fmtMoney(totalPrice)} đ</span></div>
+  `;
+  $("confirmModal").classList.remove("hidden");
+  $("bookingUserName").focus();
+}
+
+async function submitBookings() {
+  const userName = $("bookingUserName").value.trim();
+  if (!userName) return toast("Vui lòng nhập tên của bạn", false);
+
+  const btn = $("confirmSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Đang xử lý...";
+
+  const items = [...state.selected.values()];
+  let okCount = 0;
+  let conflictCount = 0;
+  let errCount = 0;
+
+  for (const item of items) {
+    try {
+      const res = await fetch(`${API}/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courtId: item.courtId,
+          userName,
+          bookingDate: state.date,
+          startHour: item.hour
+        })
+      });
+      if (res.status === 201) {
+        okCount++;
+        state.selected.delete(`${item.courtId}:${item.hour}`);
+      } else if (res.status === 409) {
+        conflictCount++;
+      } else {
+        errCount++;
+      }
+    } catch {
+      errCount++;
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = "Xác nhận đặt sân";
+  closeModal("confirmModal");
+
+  if (okCount > 0 && conflictCount === 0 && errCount === 0) {
+    toast(`✅ Đặt thành công ${okCount} khung giờ!`);
+  } else if (conflictCount > 0) {
+    toast(`Thành công ${okCount}, bị trùng ${conflictCount} khung giờ (HTTP 409)`, false);
+  } else {
+    toast("Có lỗi xảy ra khi đặt sân", false);
+  }
+  await loadSchedule(state.date);
+}
+
+async function openSlotDetail(bookingId) {
+  try {
+    const res = await fetch(`${API}/bookings/${bookingId}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const b = await res.json();
+    const court = state.schedules.find(s => s.court.id === b.courtId)?.court;
+    $("slotDetailContent").innerHTML = `
+      <div><strong>Booking #${b.id}</strong></div>
+      <div><strong>Sân:</strong> ${escapeHtml(court ? court.name : "Sân #" + b.courtId)}</div>
+      <div><strong>Ngày:</strong> ${escapeHtml(b.bookingDate)} · <strong>Giờ:</strong> ${b.startHour}h00–${b.startHour + 1}h00</div>
+      <div><strong>Người đặt:</strong> ${escapeHtml(b.userName)}</div>
+      <div><strong>Trạng thái:</strong> ${escapeHtml(b.status)}</div>
+    `;
+    $("slotDetailCancelBtn").onclick = async () => {
+      await cancelBooking(b.id);
+      closeModal("slotDetailModal");
+    };
+    $("slotDetailModal").classList.remove("hidden");
+  } catch (e) {
+    toast("Không tải được chi tiết booking", false);
+  }
 }
 
 async function cancelBooking(id) {
   const res = await fetch(`${API}/bookings/${id}`, { method: "DELETE" });
-  if (res.status === 204) toast("Đã huỷ booking #" + id);
-  else toast("Không thể huỷ booking #" + id, false);
-  loadSlots();
+  if (res.status === 204) {
+    toast(`Đã huỷ booking #${id} — khung giờ đã mở lại!`);
+    await loadSchedule(state.date);
+  } else {
+    toast("Không thể huỷ booking #" + id, false);
+  }
 }
 
-async function simulate() {
-  if (selectedHour === null) return toast("Hãy chọn 1 khung giờ trống trước", false);
-  const n = Number($("n").value);
-  $("simBtn").disabled = true;
-  $("simResult").innerHTML = "Đang bắn " + n + " request...";
+/* ================= BOOKINGS LIST VIEW ================= */
+function renderBookingsView() {
+  const filter = $("bookingsCourtFilter").value;
+  const rows = [];
+  for (const item of state.schedules) {
+    if (filter !== "ALL" && String(item.court.id) !== filter) continue;
+    for (const b of (item.bookings || [])) {
+      rows.push({ courtName: item.court.name, booking: b });
+    }
+  }
+  rows.sort((a, b) => a.booking.startHour - b.booking.startHour || a.booking.id - b.booking.id);
+
+  if (!rows.length) {
+    $("bookingsTableBody").innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748B;padding:18px">Chưa có lượt đặt nào cho ngày ${state.date}.</td></tr>`;
+    return;
+  }
+
+  $("bookingsTableBody").innerHTML = rows.map(({ courtName, booking: b }) => `
+    <tr>
+      <td>#${b.id}</td>
+      <td><strong>${escapeHtml(courtName)}</strong></td>
+      <td>${b.startHour}h00 – ${b.startHour + 1}h00</td>
+      <td>${escapeHtml(b.userName)}</td>
+      <td><span class="badge-status ${b.status === "CONFIRMED" ? "badge-confirmed" : "badge-cancelled"}">${escapeHtml(b.status)}</span></td>
+      <td>${b.status === "CONFIRMED" ? `<button class="btn-cancel" onclick="cancelBooking(${b.id})">Huỷ sân</button>` : "-"}</td>
+    </tr>
+  `).join("");
+}
+
+/* ================= MODALS: SIMULATE, PRICING, CREATE ================= */
+function populateCourtSelects() {
+  const courts = state.schedules.map(s => s.court);
+  $("simCourt").innerHTML = courts.map(c =>
+    `<option value="${c.id}">${escapeHtml(c.name)} (${fmtMoney(c.pricePerHour)}đ/h)</option>`
+  ).join("");
+
+  const curFilter = $("bookingsCourtFilter").value;
+  $("bookingsCourtFilter").innerHTML = `<option value="ALL">Tất cả các sân</option>` + courts.map(c =>
+    `<option value="${c.id}">${escapeHtml(c.name)}</option>`
+  ).join("");
+  if (curFilter) $("bookingsCourtFilter").value = curFilter;
+
+  $("pricingTableBody").innerHTML = courts.map(c => `
+    <tr>
+      <td><strong>${escapeHtml(c.name)}</strong></td>
+      <td>${escapeHtml(c.location || "-")}</td>
+      <td>06:00 - 22:00</td>
+      <td style="color:#006432;font-weight:800">${fmtMoney(c.pricePerHour)} đ</td>
+    </tr>
+  `).join("");
+}
+
+function openSimModal() {
+  const tomorrow = toLocalISODate(new Date(Date.now() + 86400000));
+  if (!$("simDate").value) $("simDate").value = state.date >= TODAY_STR ? state.date : tomorrow;
+  $("simOutput").classList.add("hidden");
+  $("simModal").classList.remove("hidden");
+}
+
+function openSimFromSelection() {
+  openSimModal();
+  const first = state.selected.values().next().value;
+  if (first) {
+    $("simCourt").value = String(first.courtId);
+    $("simDate").value = state.date;
+    $("simHour").value = String(first.hour);
+  } else {
+    $("simDate").value = state.date;
+  }
+}
+
+async function runSimulation() {
+  const courtId = Number($("simCourt").value);
+  const bookingDate = $("simDate").value;
+  const startHour = Number($("simHour").value);
+  const n = Math.max(2, Math.min(500, Number($("simCount").value) || 100));
+
+  if (!courtId || !bookingDate) return toast("Chọn sân và ngày hợp lệ", false);
+
+  const btn = $("simRunBtn");
+  btn.disabled = true;
+  btn.textContent = `Đang bắn ${n} request...`;
+  const out = $("simOutput");
+  out.classList.remove("hidden");
+  out.innerHTML = `Đang gửi đồng thời ${n} request tới <code>POST /api/bookings</code>...`;
 
   const t0 = performance.now();
   const results = await Promise.all(Array.from({ length: n }, async (_, i) => {
@@ -243,38 +1435,84 @@ async function simulate() {
       const r = await fetch(`${API}/bookings`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload("user" + i))
+        body: JSON.stringify({ courtId, userName: "loadtest_" + i, bookingDate, startHour })
       });
       return { code: r.status, ms: performance.now() - s };
     } catch {
       return { code: "ERR", ms: performance.now() - s };
     }
   }));
-  const total = ((performance.now() - t0) / 1000).toFixed(2);
-
-  const count = c => results.filter(r => r.code === c).length;
-  const created = count(201), conflict = count(409), other = n - created - conflict;
+  const totalSec = ((performance.now() - t0) / 1000).toFixed(2);
+  const created = results.filter(r => r.code === 201).length;
+  const conflict = results.filter(r => r.code === 409).length;
+  const other = n - created - conflict;
   const avg = (results.reduce((a, r) => a + r.ms, 0) / n).toFixed(0);
-  const pass = created === 1 && conflict === n - 1;
+  const pass = created === 1 && conflict === n - 1 && other === 0;
 
-  $("simResult").innerHTML = `
+  out.innerHTML = `
     <table>
-      <tr><th>Tổng request</th><td>${n}</td></tr>
-      <tr><th>201 Created</th><td><b>${created}</b></td></tr>
-      <tr><th>409 Conflict</th><td><b>${conflict}</b></td></tr>
+      <tr><th>Tổng request</th><td><strong>${n}</strong></td></tr>
+      <tr><th>201 Created</th><td><strong style="color:#16A34A">${created}</strong></td></tr>
+      <tr><th>409 Conflict</th><td><strong style="color:#DC2626">${conflict}</strong></td></tr>
       <tr><th>Lỗi khác</th><td>${other}</td></tr>
-      <tr><th>Tổng thời gian</th><td>${total}s (TB ${avg}ms/request)</td></tr>
+      <tr><th>Thời gian</th><td>${totalSec}s (TB ${avg}ms/req)</td></tr>
     </table>
-    <p>${pass ? "✅ PASS: đúng 1 người đặt thành công, 0 trùng lịch" : "❌ FAIL: kiểm tra lại lock / unique index"}</p>`;
-  $("simBtn").disabled = false;
-  loadSlots();
+    <div style="margin-top:8px;font-weight:800;color:${pass ? "#16A34A" : "#DC2626"}">
+      ${pass ? "✅ PASS: đúng 1 người đặt thành công, 0 trùng lịch" : (created === 0 && conflict === n ? "ℹ️ Slot này đã có người đặt trước khi test (tất cả 409). Chọn slot trống để thấy 1 × 201." : "❌ Kiểm tra lại cấu hình")}
+    </div>`;
+
+  btn.disabled = false;
+  btn.textContent = "🔥 Bắn đồng thời ngay";
+  if (bookingDate === state.date) loadSchedule(state.date);
 }
 
-// Khởi tạo mặc định: ngày mai
-$("date").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-$("court").addEventListener("change", loadSlots);
-$("date").addEventListener("change", loadSlots);
-loadCourts();
+function openPricingModal() {
+  populateCourtSelects();
+  $("pricingModal").classList.remove("hidden");
+}
+
+function openCreateModal() {
+  $("createCourtModal").classList.remove("hidden");
+  $("newCourtName").focus();
+}
+
+async function submitCreateCourt() {
+  const name = $("newCourtName").value.trim();
+  if (!name) return toast("Vui lòng nhập tên sân", false);
+  const res = await fetch(`${API}/courts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name,
+      location: $("newCourtLoc").value.trim() || "Nhà thi đấu cầu lông ABC",
+      pricePerHour: Number($("newCourtPrice").value) || 80000
+    })
+  });
+  if (!res.ok) return toast("Không thể tạo sân", false);
+  $("newCourtName").value = "";
+  $("newCourtLoc").value = "";
+  closeModal("createCourtModal");
+  toast("Đã thêm sân mới!");
+  await loadSchedule(state.date);
+}
+
+function closeModal(id) {
+  $(id).classList.add("hidden");
+}
+
+/* ================= INIT ================= */
+(function init() {
+  updateHeroDate();
+  $("simHour").innerHTML = HOURS.map(h =>
+    `<option value="${h}" ${h === 19 ? "selected" : ""}>${h}h00 – ${h + 1}h00</option>`
+  ).join("");
+
+  $("homeDateInput").addEventListener("change", e => { if (e.target.value) loadSchedule(e.target.value); });
+  $("matrixDateJump").addEventListener("change", e => { if (e.target.value) loadSchedule(e.target.value); });
+  $("bookingsDateInput").addEventListener("change", e => { if (e.target.value) loadSchedule(e.target.value); });
+
+  loadSchedule(TODAY_STR);
+})();
 </script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 package com.example.booking.controller;
 
+import com.example.booking.dto.CourtScheduleResponse;
 import com.example.booking.entity.Court;
 import com.example.booking.service.CourtService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,6 +34,12 @@ public class CourtController {
     @GetMapping
     public List<Court> list() {
         return courtService.findAll();
+    }
+
+    @GetMapping("/schedule")
+    public List<CourtScheduleResponse> schedule(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return courtService.schedule(date);
     }
 
     @GetMapping("/{id}/slots")
