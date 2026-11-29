@@ -506,7 +506,15 @@
     </div>
 
     <div class="home-toolbar">
-      <div class="home-toolbar-title">Các cụm sân cầu lông độc lập (<span id="venueCount">0</span> cụm sân)</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="home-toolbar-title">
+          <span id="homeSectionTitle">Các cụm sân cầu lông</span> (<span id="venueCount">0</span> sân)
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button id="modeNearbyBtn" class="city-chip" onclick="setHomeMode('nearby')">📍 Gần bạn trên Google Maps</button>
+          <button id="modeAllBtn" class="city-chip active" onclick="setHomeMode('all')">🏟️ Đã liên kết hệ thống</button>
+        </div>
+      </div>
       <label class="home-date-picker">
         <span>Ngày xem lịch:</span>
         <input type="date" id="homeDateInput">
@@ -776,12 +784,18 @@
   </div>
 </div>
 
-<!-- ================= MODAL: GOOGLE MAPS EXPLORER (THEO CỤM SÂN) ================= -->
+<!-- ================= MODAL: GOOGLE MAPS EXPLORER (THEO CỤM SÂN & SÂN GẦN BẠN) ================= -->
 <div id="mapsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('mapsModal')">
   <div class="modal-box wide">
     <div class="modal-head">
-      <h3>📍 Bản đồ Google Maps các cụm sân cầu lông</h3>
+      <h3>📍 Sân cầu lông gần nhất trên Google Maps</h3>
       <button class="modal-close" onclick="closeModal('mapsModal')">×</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="pill-cta-green" style="padding:6px 12px" onclick="showAllNearbyOnGoogleMaps()">
+        <span>🗺️ Xem tất cả sân cầu lông quanh bạn trên bản đồ</span>
+      </button>
+      <button class="city-chip" style="border-color:#10B981;color:#006432" onclick="requestUserLocation(true)">🎯 Cập nhật vị trí hiện tại</button>
     </div>
     <div class="maps-layout">
       <div id="mapsVenueList" class="maps-court-list"></div>
@@ -794,7 +808,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <a id="mapsDirLink" class="btn-maps-ext" target="_blank" rel="noopener">Chỉ đường Google Maps ↗</a>
-            <button id="mapsBookVenueBtn" class="btn-book-gold">Đặt lịch cụm sân này</button>
+            <button id="mapsBookVenueBtn" class="btn-book-gold">Đặt lịch sân này</button>
           </div>
         </div>
       </div>
@@ -959,6 +973,8 @@ const state = {
   adminTab: "courts",
   date: TODAY_STR,
   venues: [],          // List<VenueSummaryDto>
+  nearbyMapVenues: [], // List<NearbyMapVenueDto>
+  homeMode: "all",     // "all" | "nearby"
   activeVenueId: null, // Currently selected venue in Matrix
   venueSchedule: null, // { venue, courts: List<CourtScheduleResponse> }
   selected: new Map(), // Only slots in activeVenueId
@@ -1282,8 +1298,12 @@ async function loadVenues(dateStr) {
     `<option value="${item.venue.id}" ${item.venue.id === state.activeVenueId ? "selected" : ""}>${escapeHtml(item.venue.name)}</option>`
   ).join("");
 
+  if (state.userLocation) {
+    await loadNearbyMapVenues(state.userLocation.lat, state.userLocation.lng);
+  }
   renderHomeVenues();
   renderDayStrip();
+  if (state.dropdownOpen) renderSearchDropdown();
 }
 
 async function loadVenueSchedule(venueId, dateStr) {
@@ -1348,6 +1368,60 @@ function formatDistance(km) {
   return `${km.toFixed(1)}km`;
 }
 
+async function loadNearbyMapVenues(lat, lng) {
+  try {
+    const res = await fetch(`${API}/venues/nearby-map?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}&radiusKm=25&date=${encodeURIComponent(state.date)}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    state.nearbyMapVenues = await res.json();
+  } catch {
+    state.nearbyMapVenues = [];
+  }
+}
+
+async function openPartnerVenueMatrix(item) {
+  if (item.venueId) {
+    await openMatrix(item.venueId);
+    return;
+  }
+  try {
+    toast(`Đang kết nối lịch đặt của "${item.name}"...`);
+    const res = await fetch(`${API}/venues/partner-sync`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: item.name,
+        address: item.address,
+        latitude: item.latitude,
+        longitude: item.longitude,
+        googleMapsUrl: item.googleMapsUrl
+      })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const syncedVenue = await res.json();
+    await loadVenues(state.date);
+    if (state.userLocation) {
+      await loadNearbyMapVenues(state.userLocation.lat, state.userLocation.lng);
+    }
+    await openMatrix(syncedVenue.id);
+  } catch (e) {
+    toast("Không thể mở lịch sân đối tác: " + e.message, false);
+  }
+}
+
+function setHomeMode(mode) {
+  state.homeMode = mode;
+  $("modeNearbyBtn").classList.toggle("active", mode === "nearby");
+  $("modeAllBtn").classList.toggle("active", mode === "all");
+  $("homeSectionTitle").textContent = mode === "nearby"
+    ? "Sân cầu lông gần bạn trên Google Maps"
+    : "Các cụm sân cầu lông hệ thống";
+  if (mode === "nearby" && !state.userLocation) {
+    requestUserLocation(true);
+  } else {
+    renderHomeVenues();
+  }
+}
+
 function requestUserLocation(autoSort = true) {
   if (!navigator.geolocation) {
     state.geoStatus = "unsupported";
@@ -1357,17 +1431,25 @@ function requestUserLocation(autoSort = true) {
   state.geoStatus = "loading";
   renderSearchDropdown();
   navigator.geolocation.getCurrentPosition(
-    pos => {
+    async pos => {
       state.userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       state.geoStatus = "ready";
+      await loadNearbyMapVenues(state.userLocation.lat, state.userLocation.lng);
       if (autoSort) {
         state.sortByDistance = true;
         state.sortByPrice = false;
+        state.homeMode = "nearby";
+        $("modeNearbyBtn").classList.add("active");
+        $("modeAllBtn").classList.remove("active");
+        $("homeSectionTitle").textContent = "Sân cầu lông gần bạn trên Google Maps";
         $("sortPriceBtn").classList.remove("active");
         $("nearMeBtn").classList.add("active");
       }
       renderSearchDropdown();
       renderHomeVenues();
+      if (!$("mapsModal").classList.contains("hidden")) {
+        openMapsModal(state.activeMapVenueKey);
+      }
     },
     () => {
       state.geoStatus = "denied";
@@ -1407,65 +1489,102 @@ function setCityFilter(city) {
   renderHomeVenues();
 }
 
-function getFilteredSortedVenues() {
+function normalizeDisplayPool(preferNearby) {
+  if (preferNearby && state.nearbyMapVenues.length) {
+    return state.nearbyMapVenues.map(m => ({ ...m, distanceKm: m.distanceKm ?? getVenueDistanceKm(m) }));
+  }
+  return state.venues.map(x => ({
+    venueId: x.venue.id,
+    name: x.venue.name,
+    address: x.venue.address,
+    openHours: x.venue.openHours,
+    latitude: x.venue.latitude,
+    longitude: x.venue.longitude,
+    googleMapsUrl: x.venue.googleMapsUrl,
+    distanceKm: getVenueDistanceKm(x.venue),
+    source: "REGISTERED",
+    courtCount: x.courtCount,
+    minPrice: x.minPrice,
+    maxPrice: x.maxPrice,
+    freeSlots: x.freeSlots,
+    totalSlots: x.totalSlots
+  }));
+}
+
+function getFilteredSortedVenues(preferNearby = (state.homeMode === "nearby" || state.dropdownOpen)) {
   const q = ($("searchInput").value || "").trim().toLowerCase();
   const city = (state.cityFilter || "").toLowerCase();
-  let items = state.venues.map(x => ({ ...x, distanceKm: getVenueDistanceKm(x.venue) }));
+  let items = normalizeDisplayPool(preferNearby);
   if (city) {
-    items = items.filter(x => (x.venue.address || "").toLowerCase().includes(city));
+    items = items.filter(x => (x.address || "").toLowerCase().includes(city));
   }
   if (q) {
     items = items.filter(x =>
-      (x.venue.name || "").toLowerCase().includes(q) ||
-      (x.venue.address || "").toLowerCase().includes(q)
+      (x.name || "").toLowerCase().includes(q) ||
+      (x.address || "").toLowerCase().includes(q)
     );
   }
   if (state.sortByPrice) {
     items.sort((a, b) => (a.minPrice || 0) - (b.minPrice || 0));
-  } else if (state.userLocation && (state.sortByDistance || state.dropdownOpen)) {
+  } else if (state.userLocation && (state.sortByDistance || state.dropdownOpen || preferNearby)) {
     items.sort((a, b) => (a.distanceKm ?? 999999) - (b.distanceKm ?? 999999));
   }
   return items;
+}
+
+function findItemByKey(key) {
+  const pool = normalizeDisplayPool(true);
+  const allPool = pool.concat(normalizeDisplayPool(false));
+  return allPool.find(x => (x.venueId ? `v:${x.venueId}` : `p:${x.name}`) === key) || allPool[0];
 }
 
 function renderSearchDropdown() {
   if (!state.dropdownOpen) return;
   const statusEl = $("searchGeoStatusText");
   if (state.geoStatus === "loading") {
-    statusEl.textContent = "📡 Đang xác định vị trí của bạn để tìm sân gần nhất...";
+    statusEl.textContent = "📡 Đang tìm các sân cầu lông gần bạn trên Google Maps...";
   } else if (state.geoStatus === "ready" && state.userLocation) {
-    statusEl.textContent = "📍 Các cụm sân gần vị trí của bạn nhất";
+    statusEl.textContent = "📍 Các sân cầu lông đối tác Google Maps gần bạn nhất";
   } else if (state.geoStatus === "denied") {
-    statusEl.textContent = "📍 Bật quyền vị trí (GPS) để xếp sân gần bạn · Chọn khu vực hoặc sân bên dưới:";
+    statusEl.textContent = "📍 Bật GPS để tìm sân gần nhất trên Google Maps · Chọn khu vực:";
   } else {
-    statusEl.textContent = "📍 Gợi ý cụm sân & địa chỉ gần bạn";
+    statusEl.textContent = "📍 Gợi ý cụm sân & đối tác Google Maps gần bạn";
   }
 
-  const items = getFilteredSortedVenues();
+  const items = getFilteredSortedVenues(true);
   if (!items.length) {
-    $("searchDropdownList").innerHTML = `<div style="padding:16px;text-align:center;color:#64748B;font-size:13px">Không tìm thấy cụm sân nào phù hợp.</div>`;
+    $("searchDropdownList").innerHTML = `<div style="padding:16px;text-align:center;color:#64748B;font-size:13px">Không tìm thấy sân cầu lông nào phù hợp.</div>`;
     return;
   }
 
   $("searchDropdownList").innerHTML = items.map(item => {
-    const v = item.venue;
     const dist = formatDistance(item.distanceKm);
+    const key = escapeHtml(item.venueId ? `v:${item.venueId}` : `p:${item.name}`);
+    const partnerBadge = item.source === "GOOGLE_MAPS_PARTNER"
+      ? `<span class="dist-badge" style="background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE">Đối tác Maps</span>`
+      : "";
     return `
-      <div class="search-suggest-item" onclick="closeSearchDropdown(); openMatrix(${v.id})">
+      <div class="search-suggest-item" onclick="closeSearchDropdown(); openPartnerByKey('${key}')">
         <div class="suggest-main">
           <div class="suggest-title">
-            <span>${escapeHtml(v.name)}</span>
+            <span>${escapeHtml(item.name)}</span>
             ${dist ? `<span class="dist-badge">Cách bạn ${dist}</span>` : ""}
+            ${partnerBadge}
           </div>
-          <div class="suggest-addr">📍 ${escapeHtml(v.address || "Đang cập nhật địa chỉ")}</div>
+          <div class="suggest-addr">📍 ${escapeHtml(item.address || "Đang cập nhật địa chỉ")}</div>
           <div class="suggest-meta">${item.courtCount} sân · Còn ${item.freeSlots}/${item.totalSlots} slot trống · Từ ${fmtMoney(item.minPrice)}đ/giờ</div>
         </div>
         <div class="suggest-btns">
-          <button class="demo-quick-btn" onclick="event.stopPropagation(); closeSearchDropdown(); openMapsModal(${v.id})">🗺️ Maps</button>
-          <button class="btn-book-gold" style="padding:7px 11px;font-size:11px" onclick="event.stopPropagation(); closeSearchDropdown(); openMatrix(${v.id})">ĐẶT LỊCH</button>
+          <button class="demo-quick-btn" onclick="event.stopPropagation(); closeSearchDropdown(); openMapsModal('${key}')">🗺️ Maps</button>
+          <button class="btn-book-gold" style="padding:7px 11px;font-size:11px" onclick="event.stopPropagation(); closeSearchDropdown(); openPartnerByKey('${key}')">ĐẶT LỊCH</button>
         </div>
       </div>`;
   }).join("");
+}
+
+function openPartnerByKey(key) {
+  const item = findItemByKey(key);
+  if (item) openPartnerVenueMatrix(item);
 }
 
 function toggleSort() {
@@ -1479,10 +1598,10 @@ function toggleSort() {
   if (state.dropdownOpen) renderSearchDropdown();
 }
 
-function toggleFav(venueId, ev) {
+function toggleFav(venueKey, ev) {
   ev.stopPropagation();
-  if (state.favorites.has(venueId)) state.favorites.delete(venueId);
-  else state.favorites.add(venueId);
+  if (state.favorites.has(venueKey)) state.favorites.delete(venueKey);
+  else state.favorites.add(venueKey);
   localStorage.setItem("datsan_fav_venues", JSON.stringify([...state.favorites]));
   renderHomeVenues();
 }
@@ -1506,7 +1625,7 @@ function venueCoverSvg(idx) {
 }
 
 function renderHomeVenues() {
-  const items = getFilteredSortedVenues();
+  const items = getFilteredSortedVenues(state.homeMode === "nearby");
   $("venueCount").textContent = items.length;
 
   if (!items.length) {
@@ -1515,47 +1634,47 @@ function renderHomeVenues() {
   }
 
   $("venueGrid").innerHTML = items.map((item, idx) => {
-    const v = item.venue;
-    const isFav = state.favorites.has(v.id);
+    const key = escapeHtml(item.venueId ? `v:${item.venueId}` : `p:${item.name}`);
+    const isFav = state.favorites.has(key);
     const dist = formatDistance(item.distanceKm);
     const priceLabel = item.minPrice === item.maxPrice
       ? `${fmtMoney(item.minPrice)}đ/giờ`
       : `${fmtMoney(item.minPrice)}đ – ${fmtMoney(item.maxPrice)}đ/giờ`;
-    const initials = escapeHtml((v.name || "C").replace(/Cụm sân\s*(Cầu lông)?\s*/i, "").slice(0, 2).toUpperCase());
+    const initials = escapeHtml((item.name || "C").replace(/Cụm sân\s*(Cầu lông)?\s*|Sân cầu lông\s*/i, "").slice(0, 2).toUpperCase());
 
     return `
       <article class="court-card">
-        <div class="card-cover" onclick="openMatrix(${v.id})" style="cursor:pointer">
+        <div class="card-cover" onclick="openPartnerByKey('${key}')" style="cursor:pointer">
           ${venueCoverSvg(idx)}
           <div class="cover-badges-left">
             <span class="pill-badge pill-star"><span>★</span> 5</span>
             <span class="pill-badge pill-day">${item.courtCount} sân riêng</span>
-            <span class="pill-badge pill-lock">Đơn ngày</span>
+            <span class="pill-badge pill-lock">${item.source === "GOOGLE_MAPS_PARTNER" ? "Đối tác Maps" : "Đơn ngày"}</span>
             <span class="pill-badge pill-event">Google Maps</span>
           </div>
           <div class="cover-actions-right">
-            <button class="circle-action ${isFav ? "fav-active" : ""}" onclick="toggleFav(${v.id}, event)" title="Yêu thích">${isFav ? "♥" : "♡"}</button>
-            <button class="circle-action" onclick="openMapsModal(${v.id}); event.stopPropagation()" title="Xem vị trí Google Maps">📍</button>
+            <button class="circle-action ${isFav ? "fav-active" : ""}" onclick="toggleFav('${key}', event)" title="Yêu thích">${isFav ? "♥" : "♡"}</button>
+            <button class="circle-action" onclick="openMapsModal('${key}'); event.stopPropagation()" title="Xem vị trí Google Maps">📍</button>
           </div>
         </div>
         <div class="card-body">
           <div class="card-info-wrap">
             <div class="court-avatar">${initials}</div>
             <div class="card-details">
-              <h4 class="card-title">${escapeHtml(v.name)}</h4>
+              <h4 class="card-title">${escapeHtml(item.name)}</h4>
               <div class="card-sub">
                 <span class="price-hot">${dist ? `(${dist}) ` : ""}(${priceLabel})</span>
-                <button class="map-inline-btn" onclick="openMapsModal(${v.id})">📍 ${escapeHtml(v.address || "Xem trên Google Maps")}</button>
+                <button class="map-inline-btn" onclick="openMapsModal('${key}')">📍 ${escapeHtml(item.address || "Xem trên Google Maps")}</button>
               </div>
               <div class="card-hours">
-                <span>🕒 ${escapeHtml(v.openHours || "06:00 - 22:00")}</span>
+                <span>🕒 ${escapeHtml(item.openHours || "06:00 - 22:00")}</span>
                 <span class="free-tag">Còn ${item.freeSlots}/${item.totalSlots} slot trống</span>
               </div>
             </div>
           </div>
           <div class="card-cta-col">
             <span class="promo-flag">${item.courtCount} sân</span>
-            <button class="btn-book-gold" onclick="openMatrix(${v.id})">ĐẶT LỊCH</button>
+            <button class="btn-book-gold" onclick="openPartnerByKey('${key}')">ĐẶT LỊCH</button>
           </div>
         </div>
       </article>`;
@@ -1942,35 +2061,63 @@ function buildMapsDirUrl(v) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address || v.name)}`;
 }
 
-function openMapsModal(venueId = null) {
-  if (!state.venues.length) return toast("Chưa có dữ liệu cụm sân", false);
-  const targetId = venueId || state.activeMapVenueId || state.venues[0].venue.id;
-  selectMapVenue(targetId);
-  $("mapsModal").classList.remove("hidden");
+function showAllNearbyOnGoogleMaps() {
+  if (!state.userLocation) {
+    requestUserLocation(true);
+    return;
+  }
+  const { lat, lng } = state.userLocation;
+  $("mapsIframe").src = `https://maps.google.com/maps?q=s%C3%A2n%20c%E1%BA%A7u%20l%C3%B4ng&ll=${lat},${lng}&z=13&output=embed`;
+  $("mapsSelectedName").textContent = "Tất cả sân cầu lông gần vị trí của bạn";
+  $("mapsSelectedAddr").textContent = `Vị trí của bạn: ${lat.toFixed(4)}, ${lng.toFixed(4)} · Chọn một sân bên trái để đặt lịch ngay`;
+  $("mapsDirLink").href = `https://www.google.com/maps/search/s%C3%A2n+c%E1%BA%A7u+l%C3%B4ng/@${lat},${lng},13z`;
 }
 
-function selectMapVenue(venueId) {
-  state.activeMapVenueId = venueId;
-  const item = state.venues.find(x => x.venue.id === venueId) || state.venues[0];
-  const v = item.venue;
+function openMapsModal(venueIdOrKey = null) {
+  const pool = normalizeDisplayPool(true);
+  if (!pool.length) return toast("Chưa có dữ liệu cụm sân", false);
+  let targetKey = state.activeMapVenueKey;
+  if (typeof venueIdOrKey === "number") targetKey = `v:${venueIdOrKey}`;
+  else if (typeof venueIdOrKey === "string") targetKey = venueIdOrKey;
 
-  $("mapsVenueList").innerHTML = state.venues.map(entry => {
-    const vn = entry.venue;
+  if (!targetKey || !pool.some(x => (x.venueId ? `v:${x.venueId}` : `p:${x.name}`) === targetKey)) {
+    const first = pool[0];
+    targetKey = first.venueId ? `v:${first.venueId}` : `p:${first.name}`;
+  }
+  selectMapVenue(targetKey);
+  $("mapsModal").classList.remove("hidden");
+  if (state.geoStatus === "idle") {
+    requestUserLocation(true);
+  }
+}
+
+function selectMapVenue(key) {
+  state.activeMapVenueKey = key;
+  const pool = normalizeDisplayPool(true);
+  if (state.userLocation) {
+    pool.sort((a, b) => (a.distanceKm ?? 999999) - (b.distanceKm ?? 999999));
+  }
+  const v = findItemByKey(key);
+
+  $("mapsVenueList").innerHTML = pool.map(entry => {
+    const eKey = escapeHtml(entry.venueId ? `v:${entry.venueId}` : `p:${entry.name}`);
+    const dist = formatDistance(entry.distanceKm);
     return `
-      <button class="maps-court-item ${vn.id === v.id ? "active" : ""}" onclick="selectMapVenue(${vn.id})">
-        <div style="font-weight:800;color:#005A32;font-size:13.5px">${escapeHtml(vn.name)}</div>
-        <div style="font-size:12px;color:#4B5563;margin-top:2px">${escapeHtml(vn.address || "-")}</div>
-        <div style="font-size:11.5px;color:#E65100;font-weight:700;margin-top:3px">${entry.courtCount} sân · từ ${fmtMoney(entry.minPrice)}đ/h</div>
+      <button class="maps-court-item ${eKey === key ? "active" : ""}" onclick="selectMapVenue('${eKey}')">
+        <div style="font-weight:800;color:#005A32;font-size:13.5px">${escapeHtml(entry.name)}</div>
+        <div style="font-size:12px;color:#4B5563;margin-top:2px">${dist ? `<strong style="color:#E65100">(${dist})</strong> ` : ""}${escapeHtml(entry.address || "-")}</div>
+        <div style="font-size:11.5px;color:#0284C7;font-weight:700;margin-top:3px">${entry.courtCount} sân · từ ${fmtMoney(entry.minPrice)}đ/h</div>
       </button>`;
   }).join("");
 
   $("mapsIframe").src = buildMapsEmbedUrl(v);
   $("mapsSelectedName").textContent = v.name;
-  $("mapsSelectedAddr").textContent = `${v.address || ""} (${item.courtCount} sân · ${v.openHours || "06:00 - 22:00"})`;
+  const distText = v.distanceKm != null ? ` · Cách bạn ${formatDistance(v.distanceKm)}` : "";
+  $("mapsSelectedAddr").textContent = `${v.address || ""} (${v.courtCount} sân · ${v.openHours || "06:00 - 22:00"}${distText})`;
   $("mapsDirLink").href = buildMapsDirUrl(v);
   $("mapsBookVenueBtn").onclick = () => {
     closeModal("mapsModal");
-    openMatrix(v.id);
+    openPartnerVenueMatrix(v);
   };
 }
 
@@ -2266,6 +2413,13 @@ function closeModal(id) {
 
   await loadMe();
   await loadVenues(TODAY_STR);
+
+  if (navigator.permissions && navigator.permissions.query) {
+    try {
+      const p = await navigator.permissions.query({ name: "geolocation" });
+      if (p.state === "granted") requestUserLocation(true);
+    } catch {}
+  }
 })();
 </script>
 </body>

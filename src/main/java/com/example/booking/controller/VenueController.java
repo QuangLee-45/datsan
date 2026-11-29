@@ -1,11 +1,15 @@
 package com.example.booking.controller;
 
+import com.example.booking.dto.NearbyMapVenueDto;
+import com.example.booking.dto.PartnerSyncRequest;
 import com.example.booking.dto.VenueScheduleResponse;
 import com.example.booking.dto.VenueSummaryDto;
 import com.example.booking.entity.Venue;
 import com.example.booking.security.AppUserPrincipal;
+import com.example.booking.service.NearbyMapVenueService;
 import com.example.booking.service.VenueService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -30,11 +34,26 @@ import java.util.List;
 public class VenueController {
 
     private final VenueService venueService;
+    private final NearbyMapVenueService nearbyMapVenueService;
 
     @GetMapping
     public List<VenueSummaryDto> list(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return venueService.listVenues(date);
+    }
+
+    @GetMapping("/nearby-map")
+    public List<NearbyMapVenueDto> nearbyMap(
+            @RequestParam double lat,
+            @RequestParam double lng,
+            @RequestParam(defaultValue = "25") double radiusKm,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return nearbyMapVenueService.findNearby(lat, lng, radiusKm, date);
+    }
+
+    @PostMapping("/partner-sync")
+    public Venue syncPartner(@Valid @RequestBody PartnerSyncRequest req) {
+        return nearbyMapVenueService.syncPartnerVenue(req);
     }
 
     @GetMapping("/{id}/schedule")

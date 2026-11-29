@@ -37,8 +37,9 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // GUEST (public read-only venues, courts, maps, masked schedule, auth & docs)
+                // GUEST (public read-only venues, courts, maps, masked schedule, partner sync, auth & docs)
                 .requestMatchers(HttpMethod.GET, "/api/venues", "/api/venues/**", "/api/courts", "/api/courts/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/venues/partner-sync").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/link-google/start", "/api/auth/unlink-google").authenticated()
                 .requestMatchers("/api/auth/**", "/oauth2/**", "/login/**", "/health",
                         "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
