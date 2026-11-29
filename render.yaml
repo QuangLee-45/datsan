@@ -1,0 +1,32 @@
+databases:
+  - name: datsan-db
+    databaseName: booking
+    user: booking
+    plan: free
+    region: singapore
+
+services:
+  - type: keyvalue
+    name: datsan-redis
+    plan: free
+    region: singapore
+    ipAllowList: []
+
+  - type: web
+    name: datsan
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: datsan-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: datsan-redis
+          property: connectionString
+      - key: DB_POOL_SIZE
+        value: "10"
