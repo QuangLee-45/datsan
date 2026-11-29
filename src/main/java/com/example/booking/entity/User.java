@@ -39,6 +39,9 @@ public class User {
     @Column(name = "google_id")
     private String googleId;
 
+    @Column(name = "google_email")
+    private String googleEmail;
+
     private String picture;
     private String role;
 

@@ -3,8 +3,10 @@ package com.example.booking.service;
 import com.example.booking.dto.CourtScheduleResponse;
 import com.example.booking.entity.Booking;
 import com.example.booking.entity.Court;
+import com.example.booking.entity.Venue;
 import com.example.booking.repository.BookingRepository;
 import com.example.booking.repository.CourtRepository;
+import com.example.booking.repository.VenueRepository;
 import com.example.booking.security.AppUserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -25,8 +27,22 @@ public class CourtService {
 
     private final CourtRepository courtRepo;
     private final BookingRepository bookingRepo;
+    private final VenueRepository venueRepo;
 
+    @Transactional
     public Court create(Court c) {
+        if (c.getVenueId() != null) {
+            Venue venue = venueRepo.findById(c.getVenueId())
+                    .orElseThrow(() -> new NoSuchElementException("Venue not found"));
+            if (c.getLocation() == null || c.getLocation().isBlank()) {
+                c.setLocation(venue.getAddress());
+            }
+            if (c.getLatitude() == null) c.setLatitude(venue.getLatitude());
+            if (c.getLongitude() == null) c.setLongitude(venue.getLongitude());
+            if (c.getGoogleMapsUrl() == null || c.getGoogleMapsUrl().isBlank()) {
+                c.setGoogleMapsUrl(venue.getGoogleMapsUrl());
+            }
+        }
         return courtRepo.save(c);
     }
 
@@ -34,6 +50,11 @@ public class CourtService {
     public Court update(Long id, Court input) {
         Court existing = courtRepo.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Court not found"));
+        if (input.getVenueId() != null) {
+            venueRepo.findById(input.getVenueId())
+                    .orElseThrow(() -> new NoSuchElementException("Venue not found"));
+            existing.setVenueId(input.getVenueId());
+        }
         if (input.getName() != null && !input.getName().isBlank()) {
             existing.setName(input.getName().trim());
         }
@@ -80,7 +101,11 @@ public class CourtService {
 
     /** Batch schedule for all courts on a given date with role-based privacy masking */
     public List<CourtScheduleResponse> schedule(LocalDate date, AppUserPrincipal principal) {
-        List<Court> courts = findAll();
+        return buildCourtSchedules(findAll(), date, principal);
+    }
+
+    /** Shared builder for per-venue and global court schedules with role-based privacy masking */
+    public List<CourtScheduleResponse> buildCourtSchedules(List<Court> courts, LocalDate date, AppUserPrincipal principal) {
         Map<Long, List<Booking>> byCourt = bookingRepo.findByBookingDateOrderByStartHourAsc(date)
                 .stream()
                 .collect(Collectors.groupingBy(Booking::getCourtId));

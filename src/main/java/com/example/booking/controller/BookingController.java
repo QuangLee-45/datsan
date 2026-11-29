@@ -4,8 +4,10 @@ import com.example.booking.dto.BookingDetailDto;
 import com.example.booking.dto.BookingRequest;
 import com.example.booking.entity.Booking;
 import com.example.booking.entity.Court;
+import com.example.booking.entity.Venue;
 import com.example.booking.repository.BookingRepository;
 import com.example.booking.repository.CourtRepository;
+import com.example.booking.repository.VenueRepository;
 import com.example.booking.security.AppUserPrincipal;
 import com.example.booking.service.BookingService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -41,6 +43,7 @@ public class BookingController {
     private final BookingService bookingService;
     private final BookingRepository bookingRepo;
     private final CourtRepository courtRepo;
+    private final VenueRepository venueRepo;
 
     @PostMapping
     public ResponseEntity<Booking> book(
@@ -53,9 +56,15 @@ public class BookingController {
     public List<BookingDetailDto> myBookings(@AuthenticationPrincipal AppUserPrincipal principal) {
         Map<Long, Court> courtMap = courtRepo.findAll().stream()
                 .collect(Collectors.toMap(Court::getId, Function.identity()));
+        Map<Long, Venue> venueMap = venueRepo.findAll().stream()
+                .collect(Collectors.toMap(Venue::getId, Function.identity()));
         return bookingRepo.findByUserIdOrderByBookingDateDescStartHourDesc(principal.getUserId())
                 .stream()
-                .map(b -> BookingDetailDto.from(b, courtMap.get(b.getCourtId())))
+                .map(b -> {
+                    Court c = courtMap.get(b.getCourtId());
+                    Venue v = (c != null && c.getVenueId() != null) ? venueMap.get(c.getVenueId()) : null;
+                    return BookingDetailDto.from(b, c, v);
+                })
                 .toList();
     }
 
@@ -71,7 +80,8 @@ public class BookingController {
             throw new AccessDeniedException("Bạn không có quyền xem đơn đặt sân này");
         }
         Court c = courtRepo.findById(b.getCourtId()).orElse(null);
-        return BookingDetailDto.from(b, c);
+        Venue v = (c != null && c.getVenueId() != null) ? venueRepo.findById(c.getVenueId()).orElse(null) : null;
+        return BookingDetailDto.from(b, c, v);
     }
 
     @GetMapping

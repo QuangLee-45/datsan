@@ -1,0 +1,63 @@
+package com.example.booking.controller;
+
+import com.example.booking.dto.VenueScheduleResponse;
+import com.example.booking.dto.VenueSummaryDto;
+import com.example.booking.entity.Venue;
+import com.example.booking.security.AppUserPrincipal;
+import com.example.booking.service.VenueService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/venues")
+@RequiredArgsConstructor
+@Tag(name = "Venues")
+public class VenueController {
+
+    private final VenueService venueService;
+
+    @GetMapping
+    public List<VenueSummaryDto> list(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return venueService.listVenues(date);
+    }
+
+    @GetMapping("/{id}/schedule")
+    public VenueScheduleResponse schedule(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @AuthenticationPrincipal AppUserPrincipal principal) {
+        return venueService.schedule(id, date, principal);
+    }
+
+    @PostMapping
+    public Venue create(@RequestBody Venue venue) {
+        return venueService.create(venue);
+    }
+
+    @PutMapping("/{id}")
+    public Venue update(@PathVariable Long id, @RequestBody Venue venue) {
+        return venueService.update(id, venue);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        venueService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}

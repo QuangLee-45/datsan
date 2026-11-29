@@ -30,6 +30,9 @@ public class Court {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "venue_id")
+    private Long venueId;
+
     private String name;
     private String location;
 

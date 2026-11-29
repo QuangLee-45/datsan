@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -38,18 +39,27 @@ public class UserAccountService {
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
         boolean isConfiguredAdmin = adminEmails().contains(normalizedEmail);
 
-        User user = userRepo.findByEmailIgnoreCase(normalizedEmail).orElse(null);
+        User user = null;
+        if (googleId != null && !googleId.isBlank()) {
+            user = userRepo.findByGoogleId(googleId).orElse(null);
+        }
+        if (user == null) {
+            user = userRepo.findByEmailIgnoreCase(normalizedEmail).orElse(null);
+        }
+
         if (user == null) {
             user = User.builder()
                     .email(normalizedEmail)
                     .name((name != null && !name.isBlank()) ? name.trim() : normalizedEmail)
                     .googleId(googleId)
+                    .googleEmail(normalizedEmail)
                     .picture(picture)
                     .role(isConfiguredAdmin ? "ADMIN" : "USER")
                     .build();
         } else {
             user.setGoogleId(googleId);
-            if (name != null && !name.isBlank()) {
+            user.setGoogleEmail(normalizedEmail);
+            if ((user.getName() == null || user.getName().isBlank()) && name != null && !name.isBlank()) {
                 user.setName(name.trim());
             }
             if (picture != null && !picture.isBlank()) {
@@ -59,6 +69,37 @@ public class UserAccountService {
                 user.setRole("ADMIN");
             }
         }
+        return userRepo.save(user);
+    }
+
+    @Transactional
+    public User linkGoogleToExistingUser(Long userId, String googleId, String googleEmail, String picture) {
+        String normalizedEmail = googleEmail.trim().toLowerCase(Locale.ROOT);
+        if (googleId != null && !googleId.isBlank()) {
+            User owner = userRepo.findByGoogleId(googleId).orElse(null);
+            if (owner != null && !owner.getId().equals(userId)) {
+                throw new IllegalStateException("Tài khoản Google này đã được liên kết với người dùng khác");
+            }
+        }
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException("User not found"));
+        user.setGoogleId(googleId);
+        user.setGoogleEmail(normalizedEmail);
+        if (picture != null && !picture.isBlank()) {
+            user.setPicture(picture);
+        }
+        return userRepo.save(user);
+    }
+
+    @Transactional
+    public User unlinkGoogle(Long userId) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException("User not found"));
+        if (user.getPasswordHash() == null || user.getPasswordHash().isBlank()) {
+            throw new IllegalStateException("Tài khoản đăng nhập bằng Google chưa có mật khẩu, không thể huỷ liên kết");
+        }
+        user.setGoogleId(null);
+        user.setGoogleEmail(null);
         return userRepo.save(user);
     }
 

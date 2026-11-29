@@ -3,8 +3,10 @@ package com.example.booking.controller;
 import com.example.booking.dto.BookingDetailDto;
 import com.example.booking.entity.Booking;
 import com.example.booking.entity.Court;
+import com.example.booking.entity.Venue;
 import com.example.booking.repository.BookingRepository;
 import com.example.booking.repository.CourtRepository;
+import com.example.booking.repository.VenueRepository;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -28,12 +30,15 @@ public class AdminBookingController {
 
     private final BookingRepository bookingRepo;
     private final CourtRepository courtRepo;
+    private final VenueRepository venueRepo;
 
     @GetMapping
     public Map<String, Object> listAll(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         Map<Long, Court> courtMap = courtRepo.findAll().stream()
                 .collect(Collectors.toMap(Court::getId, Function.identity()));
+        Map<Long, Venue> venueMap = venueRepo.findAll().stream()
+                .collect(Collectors.toMap(Venue::getId, Function.identity()));
 
         List<Booking> raw = bookingRepo.findAllByOrderByCreatedAtDesc();
         if (date != null) {
@@ -41,7 +46,11 @@ public class AdminBookingController {
         }
 
         List<BookingDetailDto> dtos = raw.stream()
-                .map(b -> BookingDetailDto.from(b, courtMap.get(b.getCourtId())))
+                .map(b -> {
+                    Court c = courtMap.get(b.getCourtId());
+                    Venue v = (c != null && c.getVenueId() != null) ? venueMap.get(c.getVenueId()) : null;
+                    return BookingDetailDto.from(b, c, v);
+                })
                 .toList();
 
         long confirmedCount = dtos.stream().filter(b -> "CONFIRMED".equals(b.status())).count();

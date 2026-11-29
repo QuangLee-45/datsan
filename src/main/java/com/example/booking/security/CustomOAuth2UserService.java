@@ -28,7 +28,16 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String googleId = stringAttr(attrs, "sub");
         String name = stringAttr(attrs, "name");
         String picture = stringAttr(attrs, "picture");
-        User user = userAccountService.upsertGoogleUser(googleId, email, name, picture);
+
+        Long linkUserId = CustomOidcUserService.consumeLinkUserId();
+        User user;
+        try {
+            user = (linkUserId != null)
+                    ? userAccountService.linkGoogleToExistingUser(linkUserId, googleId, email, picture)
+                    : userAccountService.upsertGoogleUser(googleId, email, name, picture);
+        } catch (RuntimeException ex) {
+            throw new OAuth2AuthenticationException(new OAuth2Error("link_failed", ex.getMessage(), null), ex.getMessage(), ex);
+        }
         return new AppUserPrincipal(user, attrs, null, null);
     }
 

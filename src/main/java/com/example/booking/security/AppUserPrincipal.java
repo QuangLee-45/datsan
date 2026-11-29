@@ -22,6 +22,8 @@ public class AppUserPrincipal implements UserDetails, OidcUser {
     private final String displayName;
     private final String picture;
     private final String role;
+    private final String googleId;
+    private final String googleEmail;
     private final String passwordHash;
     private final Map<String, Object> attributes;
     private final OidcIdToken idToken;
@@ -37,6 +39,8 @@ public class AppUserPrincipal implements UserDetails, OidcUser {
         this.displayName = user.getName();
         this.picture = user.getPicture();
         this.role = user.getRole() != null ? user.getRole().toUpperCase() : "USER";
+        this.googleId = user.getGoogleId();
+        this.googleEmail = user.getGoogleEmail();
         this.passwordHash = user.getPasswordHash();
         this.attributes = attributes != null ? attributes : Collections.emptyMap();
         this.idToken = idToken;

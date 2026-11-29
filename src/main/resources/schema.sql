@@ -4,13 +4,27 @@ CREATE TABLE IF NOT EXISTS users (
     name          VARCHAR(120) NOT NULL,
     password_hash VARCHAR(255),
     google_id     VARCHAR(120),
+    google_email  VARCHAR(150),
     picture       VARCHAR(500),
     role          VARCHAR(20)  NOT NULL DEFAULT 'USER',
     created_at    TIMESTAMP    NOT NULL DEFAULT now()
 );
 
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_email VARCHAR(150);
+
+CREATE TABLE IF NOT EXISTS venues (
+    id              BIGSERIAL PRIMARY KEY,
+    name            VARCHAR(150) NOT NULL,
+    address         VARCHAR(255),
+    open_hours      VARCHAR(50)  NOT NULL DEFAULT '06:00 - 22:00',
+    latitude        DOUBLE PRECISION,
+    longitude       DOUBLE PRECISION,
+    google_maps_url VARCHAR(500)
+);
+
 CREATE TABLE IF NOT EXISTS courts (
     id              BIGSERIAL PRIMARY KEY,
+    venue_id        BIGINT       REFERENCES venues(id),
     name            VARCHAR(100) NOT NULL,
     location        VARCHAR(255),
     price_per_hour  INT          NOT NULL DEFAULT 80000,
@@ -19,6 +33,7 @@ CREATE TABLE IF NOT EXISTS courts (
     google_maps_url VARCHAR(500)
 );
 
+ALTER TABLE courts ADD COLUMN IF NOT EXISTS venue_id BIGINT REFERENCES venues(id);
 ALTER TABLE courts ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
 ALTER TABLE courts ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
 ALTER TABLE courts ADD COLUMN IF NOT EXISTS google_maps_url VARCHAR(500);
@@ -29,6 +44,10 @@ CREATE TABLE IF NOT EXISTS bookings (
     user_id      BIGINT       REFERENCES users(id),
     user_name    VARCHAR(100) NOT NULL,
     user_email   VARCHAR(150),
+    phone        VARCHAR(30),
+    note         VARCHAR(300),
+    total_price  INT,
+    booking_code VARCHAR(32),
     booking_date DATE         NOT NULL,
     start_hour   SMALLINT     NOT NULL CHECK (start_hour BETWEEN 0 AND 23),
     status       VARCHAR(20)  NOT NULL DEFAULT 'CONFIRMED',
@@ -50,42 +69,3 @@ DELETE FROM courts WHERE name LIKE 'Sân test %';
 CREATE UNIQUE INDEX IF NOT EXISTS uq_booking_slot_confirmed
     ON bookings (court_id, booking_date, start_hour)
     WHERE status = 'CONFIRMED';
-
--- Seed sample courts only when table is empty
-INSERT INTO courts (name, location, price_per_hour, latitude, longitude, google_maps_url)
-SELECT * FROM (VALUES
-    ('Sân 1', 'Nhà thi đấu Phú Thọ, Quận 11, TP.HCM', 80000, 10.7688, 106.6573, 'https://www.google.com/maps/search/?api=1&query=10.7688,106.6573'),
-    ('Sân 2', 'Cung Thể thao Tiên Sơn, Hải Châu, Đà Nẵng', 80000, 16.0319, 108.2239, 'https://www.google.com/maps/search/?api=1&query=16.0319,108.2239'),
-    ('Sân 3', 'Nhà thi đấu Cầu Giấy, Hà Nội', 100000, 21.0338, 105.7941, 'https://www.google.com/maps/search/?api=1&query=21.0338,105.7941'),
-    ('Sân 4', 'Nhà thi đấu Nguyễn Du, Quận 1, TP.HCM', 100000, 10.7745, 106.6930, 'https://www.google.com/maps/search/?api=1&query=10.7745,106.6930')
-) AS v(name, location, price_per_hour, latitude, longitude, google_maps_url)
-WHERE NOT EXISTS (SELECT 1 FROM courts);
-
--- Backfill Google Maps coordinates & URLs for existing default courts on upgraded DBs
-UPDATE courts
-SET location = 'Nhà thi đấu Phú Thọ, Quận 11, TP.HCM',
-    latitude = 10.7688,
-    longitude = 106.6573,
-    google_maps_url = 'https://www.google.com/maps/search/?api=1&query=10.7688,106.6573'
-WHERE name = 'Sân 1' AND google_maps_url IS NULL;
-
-UPDATE courts
-SET location = 'Cung Thể thao Tiên Sơn, Hải Châu, Đà Nẵng',
-    latitude = 16.0319,
-    longitude = 108.2239,
-    google_maps_url = 'https://www.google.com/maps/search/?api=1&query=16.0319,108.2239'
-WHERE name = 'Sân 2' AND google_maps_url IS NULL;
-
-UPDATE courts
-SET location = 'Nhà thi đấu Cầu Giấy, Hà Nội',
-    latitude = 21.0338,
-    longitude = 105.7941,
-    google_maps_url = 'https://www.google.com/maps/search/?api=1&query=21.0338,105.7941'
-WHERE name = 'Sân 3' AND google_maps_url IS NULL;
-
-UPDATE courts
-SET location = 'Nhà thi đấu Nguyễn Du, Quận 1, TP.HCM',
-    latitude = 10.7745,
-    longitude = 106.6930,
-    google_maps_url = 'https://www.google.com/maps/search/?api=1&query=10.7745,106.6930'
-WHERE name = 'Sân 4' AND google_maps_url IS NULL;

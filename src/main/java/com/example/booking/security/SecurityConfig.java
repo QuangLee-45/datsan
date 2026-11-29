@@ -37,15 +37,16 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // GUEST (public read-only courts, maps, masked schedule, auth & docs)
-                .requestMatchers(HttpMethod.GET, "/api/courts", "/api/courts/**").permitAll()
+                // GUEST (public read-only venues, courts, maps, masked schedule, auth & docs)
+                .requestMatchers(HttpMethod.GET, "/api/venues", "/api/venues/**", "/api/courts", "/api/courts/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/link-google/start", "/api/auth/unlink-google").authenticated()
                 .requestMatchers("/api/auth/**", "/oauth2/**", "/login/**", "/health",
                         "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
                         "/", "/index.html", "/favicon.ico").permitAll()
                 // ADMIN only
-                .requestMatchers(HttpMethod.POST, "/api/courts").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/courts/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/courts/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/venues", "/api/courts").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/venues/**", "/api/courts/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/venues/**", "/api/courts/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/bookings").hasRole("ADMIN")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 // USER & ADMIN (authenticated)

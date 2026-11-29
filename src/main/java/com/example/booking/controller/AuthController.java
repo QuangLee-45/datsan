@@ -4,7 +4,9 @@ import com.example.booking.dto.AuthRequests.LoginRequest;
 import com.example.booking.dto.AuthRequests.RegisterRequest;
 import com.example.booking.dto.UserDto;
 import com.example.booking.entity.User;
+import com.example.booking.repository.UserRepository;
 import com.example.booking.security.AppUserPrincipal;
+import com.example.booking.security.CustomOidcUserService;
 import com.example.booking.security.UserAccountService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,6 +41,7 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final UserAccountService userAccountService;
+    private final UserRepository userRepo;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     @Value("${spring.security.oauth2.client.registration.google.client-id:}")
@@ -49,11 +52,17 @@ public class AuthController {
 
     @GetMapping("/me")
     public Map<String, Object> me(@AuthenticationPrincipal AppUserPrincipal principal) {
+        UserDto userDto = null;
+        if (principal != null) {
+            userDto = userRepo.findById(principal.getUserId())
+                    .map(UserDto::from)
+                    .orElseGet(() -> UserDto.from(principal));
+        }
         Map<String, Object> res = new LinkedHashMap<>();
-        res.put("authenticated", principal != null);
+        res.put("authenticated", userDto != null);
         res.put("googleOAuthConfigured", isGoogleConfigured());
         res.put("googleLoginUrl", "/oauth2/authorization/google");
-        res.put("user", principal != null ? UserDto.from(principal) : null);
+        res.put("user", userDto);
         return res;
     }
 
@@ -79,6 +88,31 @@ public class AuthController {
                 principal, null, principal.getAuthorities());
         saveSession(auth, request, response);
         return ResponseEntity.status(HttpStatus.CREATED).body(UserDto.from(created));
+    }
+
+    @PostMapping("/link-google/start")
+    public Map<String, Object> startLinkGoogle(
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            HttpServletRequest request) {
+        request.getSession(true).setAttribute(CustomOidcUserService.LINK_SESSION_KEY, principal.getUserId());
+        return Map.of(
+                "ok", true,
+                "googleOAuthConfigured", isGoogleConfigured(),
+                "redirectUrl", "/oauth2/authorization/google"
+        );
+    }
+
+    @PostMapping("/unlink-google")
+    public UserDto unlinkGoogle(
+            @AuthenticationPrincipal AppUserPrincipal principal,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        User updated = userAccountService.unlinkGoogle(principal.getUserId());
+        AppUserPrincipal refreshed = new AppUserPrincipal(updated);
+        Authentication auth = new UsernamePasswordAuthenticationToken(
+                refreshed, null, refreshed.getAuthorities());
+        saveSession(auth, request, response);
+        return UserDto.from(updated);
     }
 
     private void saveSession(Authentication auth, HttpServletRequest request, HttpServletResponse response) {
