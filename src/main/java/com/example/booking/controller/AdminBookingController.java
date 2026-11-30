@@ -3,8 +3,10 @@ package com.example.booking.controller;
 import com.example.booking.dto.BookingDetailDto;
 import com.example.booking.entity.Booking;
 import com.example.booking.entity.Court;
+import com.example.booking.entity.CourtPass;
 import com.example.booking.entity.Venue;
 import com.example.booking.repository.BookingRepository;
+import com.example.booking.repository.CourtPassRepository;
 import com.example.booking.repository.CourtRepository;
 import com.example.booking.repository.VenueRepository;
 import com.example.booking.service.BookingEventBroker;
@@ -37,6 +39,7 @@ public class AdminBookingController {
     private final BookingRepository bookingRepo;
     private final CourtRepository courtRepo;
     private final VenueRepository venueRepo;
+    private final CourtPassRepository passRepo;
     private final BookingEventBroker eventBroker;
 
     @GetMapping
@@ -117,6 +120,11 @@ public class AdminBookingController {
         }
         b.setStatus("CANCELLED");
         Booking saved = bookingRepo.save(b);
+        List<CourtPass> openPasses = passRepo.findByBookingIdAndStatus(b.getId(), "OPEN");
+        if (!openPasses.isEmpty()) {
+            openPasses.forEach(p -> p.setStatus("CANCELLED"));
+            passRepo.saveAll(openPasses);
+        }
         eventBroker.publish("BOOKING_CANCELLED", "Admin vừa huỷ một đơn đặt sân");
         return toDetail(saved);
     }

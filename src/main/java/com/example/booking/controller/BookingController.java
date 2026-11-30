@@ -4,8 +4,10 @@ import com.example.booking.dto.BookingDetailDto;
 import com.example.booking.dto.BookingRequest;
 import com.example.booking.entity.Booking;
 import com.example.booking.entity.Court;
+import com.example.booking.entity.CourtPass;
 import com.example.booking.entity.Venue;
 import com.example.booking.repository.BookingRepository;
+import com.example.booking.repository.CourtPassRepository;
 import com.example.booking.repository.CourtRepository;
 import com.example.booking.repository.VenueRepository;
 import com.example.booking.security.AppUserPrincipal;
@@ -47,6 +49,7 @@ public class BookingController {
     private final BookingRepository bookingRepo;
     private final CourtRepository courtRepo;
     private final VenueRepository venueRepo;
+    private final CourtPassRepository passRepo;
     private final BookingTimePolicy timePolicy;
     private final BookingEventBroker eventBroker;
 
@@ -116,6 +119,11 @@ public class BookingController {
 
         b.setStatus("CANCELLED");
         bookingRepo.save(b);
+        List<CourtPass> openPasses = passRepo.findByBookingIdAndStatus(b.getId(), "OPEN");
+        if (!openPasses.isEmpty()) {
+            openPasses.forEach(p -> p.setStatus("CANCELLED"));
+            passRepo.saveAll(openPasses);
+        }
         eventBroker.publish("BOOKING_CANCELLED", "Một đơn đặt sân vừa được huỷ");
         return ResponseEntity.noContent().build();
     }

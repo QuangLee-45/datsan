@@ -573,6 +573,18 @@
   .price-strike { text-decoration: line-through; color: #94A3B8; font-size: 11.5px; display: block; }
 
   .explore-empty-state { background: #fff; border: 1px solid var(--border-light); border-radius: 16px; padding: 64px 20px; text-align: center; color: #475569; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+
+  /* ================= VIEW: PASS SÂN (CENTER TAB) ================= */
+  .pass-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 1060px) { .pass-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 680px) { .pass-grid { grid-template-columns: 1fr; } }
+  .pass-card { background: #fff; border: 1px solid var(--border-light); border-radius: 16px; padding: 14px; box-shadow: 0 3px 12px rgba(15,23,42,.05); display: flex; flex-direction: column; gap: 10px; }
+  .pass-ticket-box { border: 1px solid #FCD34D; background: #FFFBEB; border-radius: 12px; padding: 11px 12px; }
+  .pass-picker-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-bottom: 12px; }
+  .pass-picker-item { text-align: left; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: all .12s; }
+  .pass-picker-item:hover { border-color: #10B981; }
+  .pass-picker-item.selected { background: #ECFDF5; border-color: #059669; box-shadow: 0 0 0 2px rgba(16,185,129,.18); }
+  .nav-center-btn.pass-active { background: #D97706; box-shadow: 0 4px 14px rgba(217, 119, 6, .45); }
 </style>
 </head>
 <body>
@@ -1069,7 +1081,6 @@
         <button class="explore-subtab" data-explore-tab="COURSE" onclick="switchExploreTab('COURSE')">📖 Khóa học</button>
         <button class="explore-subtab" data-explore-tab="ANNOUNCEMENTS" onclick="switchExploreTab('ANNOUNCEMENTS')">🔔 Thông báo</button>
         <button class="explore-subtab" data-explore-tab="DEAL" onclick="switchExploreTab('DEAL')">🎁 Ưu đãi</button>
-        <button class="explore-subtab" data-explore-tab="PASS_SAN" onclick="switchExploreTab('PASS_SAN')">🏷️ Pass sân</button>
       </div>
     </div>
   </header>
@@ -1174,8 +1185,46 @@
       </div>
     </div>
 
-    <!-- Sub-pane: Other 6 Tabs (Sự kiện, Gói hội viên, Khóa học, Thông báo, Ưu đãi, Pass sân) -->
+    <!-- Sub-pane: Other 5 Tabs (Sự kiện, Gói hội viên, Khóa học, Thông báo, Ưu đãi) -->
     <div id="explorePaneFeed" class="hidden"></div>
+  </div>
+</div>
+
+<!-- ================= VIEW 8: PASS SÂN (CHỌN LỊCH SÂN ĐÃ ĐẶT ĐỂ CHUYỂN NHƯỢNG) ================= -->
+<div id="view-pass-san" class="hidden">
+  <header class="clubs-topbar">
+    <div class="clubs-topbar-inner">
+      <div>
+        <div class="clubs-topbar-title"><span>🏷️ PASS SÂN</span></div>
+        <div style="font-size:12.5px;opacity:.92;margin-top:2px">Chọn lịch sân bạn đã đặt để pass lại hoặc nhận sân giá tốt từ người chơi khác</div>
+      </div>
+      <div class="clubs-topbar-right">
+        <div class="clubs-search-pill">
+          <span>🔍</span>
+          <input id="passSearchInput" type="text" placeholder="Tìm sân, cụm sân, mã đơn..." oninput="renderPassSan()">
+        </div>
+        <button class="btn-hero-solid" onclick="openCreatePassModal()">+ Đăng pass sân đã đặt</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="explore-wrap">
+    <div class="section-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="city-chip active" data-pass-tab="OPEN" onclick="setPassFilterTab('OPEN')">🔥 Đang mở pass (<span id="passOpenCount">0</span>)</button>
+        <button class="city-chip" data-pass-tab="MINE" onclick="setPassFilterTab('MINE')">📋 Tin pass của tôi</button>
+        <button class="city-chip" data-pass-tab="CLAIMED" onclick="setPassFilterTab('CLAIMED')">✅ Đã chuyển nhượng</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button class="city-chip active" data-pass-city="" onclick="setPassCityFilter('')">Tất cả</button>
+        <button class="city-chip" data-pass-city="Đà Nẵng" onclick="setPassCityFilter('Đà Nẵng')">Đà Nẵng</button>
+        <button class="city-chip" data-pass-city="TP.HCM" onclick="setPassCityFilter('TP.HCM')">TP.HCM</button>
+        <button class="city-chip" data-pass-city="Hà Nội" onclick="setPassCityFilter('Hà Nội')">Hà Nội</button>
+        <button class="city-chip" onclick="loadPassSan()">🔄 Làm mới</button>
+      </div>
+    </div>
+
+    <div id="passSanContent"></div>
   </div>
 </div>
 
@@ -1188,8 +1237,8 @@
     <span class="nav-ico">👥</span><span>Câu lạc bộ</span>
   </button>
   <div class="nav-center-wrap">
-    <button class="nav-center-btn" onclick="openMapsModal()" title="Xem bản đồ Google Maps các cụm sân">📍</button>
-    <span class="nav-center-label">Bản đồ</span>
+    <button class="nav-center-btn" id="tab-pass-san" onclick="switchTab('pass-san')" title="Pass sân — Nhượng lại lịch sân đã đặt hoặc nhận sân giá tốt">🏷️</button>
+    <span class="nav-center-label" id="tab-pass-san-label">Pass sân</span>
   </div>
   <button class="nav-tab" id="tab-explore" onclick="switchTab('explore')">
     <span class="nav-ico">📰</span><span>Khám phá</span>
@@ -1566,50 +1615,59 @@
   </div>
 </div>
 
-<!-- ================= MODAL: ĐĂNG BÀI PASS SÂN ================= -->
-<div id="passSanModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('passSanModal')">
+<!-- ================= MODAL: ĐĂNG PASS SÂN (CHỌN LỊCH SÂN ĐÃ ĐẶT) ================= -->
+<div id="createPassModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('createPassModal')">
   <div class="modal-box">
     <div class="modal-head">
-      <h3>🏷️ Đăng tin Pass sân / Nhượng sân</h3>
-      <button class="modal-close" onclick="closeModal('passSanModal')">×</button>
+      <h3>🏷️ Chọn sân đã đặt để Pass lại</h3>
+      <button class="modal-close" onclick="closeModal('createPassModal')">×</button>
+    </div>
+    <input type="hidden" id="passSelectedBookingId">
+    <div style="font-size:12.5px;color:#475569;margin-bottom:8px;font-weight:600">
+      1. Chọn khung giờ sân bạn đang sở hữu (chưa qua giờ chơi):
+    </div>
+    <div id="passEligibleList" class="pass-picker-list"></div>
+    <div id="passCreateFormFields" class="hidden">
+      <div style="font-size:12.5px;color:#475569;margin-bottom:8px;font-weight:600">
+        2. Nhập giá nhượng lại &amp; thông tin liên hệ:
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="form-group">
+          <label for="createPassPrice">Giá pass lại (VNĐ) *</label>
+          <input id="createPassPrice" type="number" class="form-control" min="0" step="5000">
+        </div>
+        <div class="form-group">
+          <label for="createPassPhone">Số điện thoại liên hệ</label>
+          <input id="createPassPhone" type="tel" class="form-control" placeholder="0901234567">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="createPassNote">Ghi chú thêm</label>
+        <input id="createPassNote" type="text" class="form-control" placeholder="Ví dụ: Có việc bận đột xuất, nhượng giá ưu đãi">
+      </div>
+      <button class="btn-primary-green" id="createPassSubmitBtn" onclick="submitCreatePass()">Đăng Pass sân ngay</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: XÁC NHẬN NHẬN PASS SÂN ================= -->
+<div id="claimPassModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('claimPassModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🤝 Xác nhận nhận Pass sân</h3>
+      <button class="modal-close" onclick="closeModal('claimPassModal')">×</button>
+    </div>
+    <input type="hidden" id="claimPassId">
+    <div id="claimPassSummary" class="modal-summary-list"></div>
+    <div class="form-group">
+      <label for="claimPassPhone">Số điện thoại của bạn *</label>
+      <input id="claimPassPhone" type="tel" class="form-control" placeholder="0901234567">
     </div>
     <div class="form-group">
-      <label for="passTitleInput">Tiêu đề *</label>
-      <input id="passTitleInput" class="form-control" placeholder="Ví dụ: Pass lại sân 2 Tiên Sơn tối nay 19h-21h">
+      <label for="claimPassNote">Lời nhắn (tuỳ chọn)</label>
+      <input id="claimPassNote" type="text" class="form-control" placeholder="Ví dụ: Đã chuyển khoản, cảm ơn bạn!">
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <div class="form-group">
-        <label for="passVenueInput">Tên cụm sân *</label>
-        <input id="passVenueInput" class="form-control" placeholder="Cụm sân Cầu lông Tiên Sơn">
-      </div>
-      <div class="form-group">
-        <label for="passCityInput">Khu vực</label>
-        <select id="passCityInput" class="form-control">
-          <option value="Đà Nẵng">Đà Nẵng</option>
-          <option value="TP.HCM">TP.HCM</option>
-          <option value="Hà Nội">Hà Nội</option>
-        </select>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-      <div class="form-group">
-        <label for="passStartInput">Giờ bắt đầu</label>
-        <input id="passStartInput" class="form-control" value="19:00">
-      </div>
-      <div class="form-group">
-        <label for="passEndInput">Giờ kết thúc</label>
-        <input id="passEndInput" class="form-control" value="21:00">
-      </div>
-      <div class="form-group">
-        <label for="passPriceInput">Giá pass (đ)</label>
-        <input id="passPriceInput" type="number" class="form-control" value="70000" min="0" step="5000">
-      </div>
-    </div>
-    <div class="form-group">
-      <label for="passPhoneInput">Số điện thoại liên hệ</label>
-      <input id="passPhoneInput" class="form-control" type="tel" placeholder="0901234567">
-    </div>
-    <button class="btn-primary-green" onclick="submitPassSan()">Đăng tin Pass sân</button>
+    <button class="btn-primary-green" id="claimPassSubmitBtn" onclick="submitClaimPass()">Xác nhận nhận sân này</button>
   </div>
 </div>
 
@@ -1690,7 +1748,11 @@ const state = {
     timeOfDay: "",
     priceRange: "",
     sort: "upcoming"
-  }
+  },
+  passList: [],
+  passFilterTab: "OPEN",
+  passCity: "",
+  eligiblePassBookings: []
 };
 
 const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("datsan_sync") : null;
@@ -1989,10 +2051,12 @@ function switchTab(view) {
   $("view-clubs").classList.toggle("hidden", view !== "clubs");
   $("view-my-clubs").classList.toggle("hidden", view !== "my-clubs");
   $("view-explore").classList.toggle("hidden", view !== "explore");
+  $("view-pass-san").classList.toggle("hidden", view !== "pass-san");
   $("bottomNav").classList.toggle("hidden", view === "matrix");
 
   $("tab-home").classList.toggle("active", view === "home");
   $("tab-clubs").classList.toggle("active", view === "clubs" || view === "my-clubs");
+  $("tab-pass-san").classList.toggle("pass-active", view === "pass-san");
   $("tab-explore").classList.toggle("active", view === "explore");
   $("tab-fifth").classList.toggle("active", view === "admin");
 
@@ -2001,6 +2065,7 @@ function switchTab(view) {
   if (view === "clubs") loadClubs();
   if (view === "my-clubs") loadMyClubs();
   if (view === "explore") loadExplore();
+  if (view === "pass-san") loadPassSan();
   if (view === "admin") switchAdminTab(state.adminTab);
 }
 
@@ -2035,6 +2100,7 @@ async function refreshCurrentData(options = {}) {
   if (state.view === "clubs") await loadClubs();
   if (state.view === "my-clubs" && state.user) await loadMyClubs();
   if (state.view === "explore") await loadExplore();
+  if (state.view === "pass-san") await loadPassSan();
   if (state.view === "admin" && isAdmin()) {
     if (state.adminTab === "courts") await loadAdminVenuesAndCourts();
     else if (state.adminTab === "bookings") await loadAdminBookings();
@@ -2214,6 +2280,7 @@ function requestUserLocation(autoSort = true) {
       renderHomeVenues();
       if (state.view === "clubs") renderClubs();
       if (state.view === "explore") renderExplore();
+      if (state.view === "pass-san") renderPassSan();
       if (!$("mapsModal").classList.contains("hidden")) {
         openMapsModal(state.activeMapVenueKey);
       }
@@ -2224,6 +2291,7 @@ function requestUserLocation(autoSort = true) {
       renderHomeVenues();
       if (state.view === "clubs") renderClubs();
       if (state.view === "explore") renderExplore();
+      if (state.view === "pass-san") renderPassSan();
     },
     { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
   );
@@ -2923,9 +2991,14 @@ async function loadMyBookings() {
   $("myBookingsBody").innerHTML = list.map(b => {
     let actionHtml = "-";
     if (b.status !== "CANCELLED") {
-      actionHtml = canUserCancelBooking(b)
+      const canPass = !isPastHour(b.bookingDate, b.startHour);
+      const passBtn = canPass
+        ? `<button class="btn-confirm" style="margin-right:4px" onclick="openCreatePassModal(${b.id})">🏷️ Pass sân</button>`
+        : "";
+      const cancelBtn = canUserCancelBooking(b)
         ? `<button class="btn-cancel" onclick="cancelBooking(${b.id})">Huỷ sân</button>`
         : `<span style="font-size:12px;color:#94A3B8" title="Chỉ được huỷ trước giờ chơi ít nhất 1 tiếng">Quá hạn huỷ (&lt;1h)</span>`;
+      actionHtml = `<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${passBtn}${cancelBtn}</div>`;
     }
     return `
     <tr>
@@ -4317,46 +4390,6 @@ function renderExplore() {
   }
 
   const list = state.exploreItems.filter(x => x.category === tab);
-  if (tab === "PASS_SAN") {
-    const headerBar = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-        <strong style="color:var(--green-dark)">Tin Pass sân / Nhượng suất chơi (${list.length})</strong>
-        <button class="btn-book-gold" onclick="openPassSanModal()">+ Đăng tin Pass sân</button>
-      </div>`;
-    if (!list.length) {
-      $("explorePaneFeed").innerHTML = `
-        ${headerBar}
-        <div class="explore-empty-state">
-          <div style="font-size:44px;margin-bottom:10px">📭</div>
-          <strong style="font-size:15px">Chưa có chủ sân nào gần bạn đăng bài.</strong>
-          <div style="margin-top:12px"><button class="btn-book-gold" onclick="openPassSanModal()">+ Đăng tin Pass sân đầu tiên</button></div>
-        </div>`;
-      return;
-    }
-    $("explorePaneFeed").innerHTML = `
-      ${headerBar}
-      <div class="explore-feed-grid">${list.map(it => `
-        <article class="feed-card">
-          ${renderExploreFeedCardHead(it)}
-          <div class="course-box">
-            <strong style="font-size:14px">${escapeHtml(it.title)}</strong>
-            <div style="font-size:12px;color:#475569;margin-top:4px">🕒 ${escapeHtml(it.startTime)} - ${escapeHtml(it.endTime)} · ${escapeHtml(it.courtInfo || "Sân 1")}</div>
-            <div style="font-size:12px;color:#059669;font-weight:700;margin-top:4px">👤 ${escapeHtml(it.coachOrHost || "Thành viên")} ${it.phone ? `· 📞 ${escapeHtml(it.phone)}` : ""}</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px">
-              <strong style="color:#D97706;font-size:15px">${fmtMoney(it.price)} đ</strong>
-              <div style="display:flex;gap:6px">
-                ${it.registered
-                  ? `<button class="btn-spot-book done" onclick="cancelExploreRegister(${it.id})">✅ Đã nhận (Huỷ)</button>`
-                  : `<button class="btn-primary-green" style="width:auto;padding:7px 12px;font-size:12px" onclick="openExploreRegister(${it.id})">Nhận sân này</button>`}
-                ${isAdmin() ? `<button class="btn-cancel" onclick="deleteExploreItemAdmin(${it.id})">Xoá</button>` : ""}
-              </div>
-            </div>
-          </div>
-          ${sportBannerSvg(it.sport)}
-        </article>`).join("")}</div>`;
-    return;
-  }
-
   if (tab === "EVENT") {
     $("explorePaneFeed").innerHTML = `<div class="explore-feed-grid">${list.map(it => {
       const pct = it.maxSpots > 0 ? Math.min(100, Math.round((Number(it.bookedSpots || 0) / it.maxSpots) * 100)) : 0;
@@ -4524,53 +4557,295 @@ async function cancelExploreRegister(itemId) {
   }
 }
 
-function openPassSanModal() {
+/* ================= PASS SÂN (CHỌN LỊCH ĐÃ ĐẶT ĐỂ CHUYỂN NHƯỢNG & NHẬN SÂN) ================= */
+function setPassFilterTab(tab) {
+  state.passFilterTab = tab;
+  document.querySelectorAll("[data-pass-tab]").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-pass-tab") === tab);
+  });
+  renderPassSan();
+}
+
+function setPassCityFilter(city) {
+  state.passCity = city;
+  document.querySelectorAll("[data-pass-city]").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-pass-city") === city);
+  });
+  renderPassSan();
+}
+
+async function loadPassSan() {
+  try {
+    const res = await fetch(`${API}/pass-san`, { cache: "no-store" });
+    state.passList = res.ok ? await res.json() : [];
+  } catch {
+    state.passList = [];
+  }
+  renderPassSan();
+}
+
+function renderPassSan() {
+  const openCount = state.passList.filter(p => p.status === "OPEN").length;
+  $("passOpenCount").textContent = openCount;
+
+  const q = normalizeVi($("passSearchInput").value);
+  const city = normalizeVi(state.passCity);
+  let items = state.passList.map(p => ({
+    ...p,
+    distanceKm: getExploreDistanceKm(p)
+  }));
+
+  if (state.passFilterTab === "OPEN") {
+    items = items.filter(p => p.status === "OPEN");
+  } else if (state.passFilterTab === "MINE") {
+    items = items.filter(p => p.isMine);
+  } else if (state.passFilterTab === "CLAIMED") {
+    items = items.filter(p => p.status === "CLAIMED");
+  }
+
+  if (city) {
+    items = items.filter(p => matchesCityFilter(p.address || p.venueName || "", city));
+  }
+  if (q) {
+    items = items.filter(p =>
+      normalizeVi(p.venueName).includes(q) ||
+      normalizeVi(p.courtName).includes(q) ||
+      normalizeVi(p.bookingCode).includes(q) ||
+      normalizeVi(p.address).includes(q) ||
+      normalizeVi(p.sellerName).includes(q)
+    );
+  }
+
+  if (!items.length) {
+    const emptyMsg = state.passFilterTab === "MINE"
+      ? (state.user ? "Bạn chưa đăng hoặc nhận tin pass sân nào." : "Vui lòng đăng nhập để xem tin pass sân của bạn.")
+      : (state.passFilterTab === "CLAIMED" ? "Chưa có suất sân nào được chuyển nhượng." : "Hiện chưa có lịch sân nào đang mở pass.");
+    $("passSanContent").innerHTML = `
+      <div class="explore-empty-state">
+        <div style="font-size:44px;margin-bottom:10px">🏷️</div>
+        <strong style="font-size:15.5px">${emptyMsg}</strong>
+        <p style="font-size:13px;color:#64748B;margin:8px 0 16px">Nếu bạn đã đặt sân nhưng bận đột xuất, hãy chọn lịch sân đã đặt để pass lại cho người chơi khác.</p>
+        <button class="btn-book-gold" onclick="openCreatePassModal()">+ Chọn sân đã đặt để Pass lại</button>
+      </div>`;
+    return;
+  }
+
+  $("passSanContent").innerHTML = `<div class="pass-grid">${items.map(p => {
+    const dist = formatDistance(p.distanceKm);
+    const isClaimed = p.status === "CLAIMED";
+    const orig = Number(p.originalPrice || 0);
+    const passP = Number(p.passPrice || 0);
+    const hasDiscount = orig > passP && passP > 0;
+    const statusBadge = isClaimed
+      ? `<span class="badge-status badge-cancelled">Đã chuyển nhượng</span>`
+      : `<span class="badge-status badge-confirmed">Đang mở pass</span>`;
+
+    let actionBtn = "";
+    if (isClaimed) {
+      actionBtn = `<span style="font-size:12px;color:#475569;font-weight:700">✅ Đã sang tên cho ${escapeHtml(p.buyerName || "người nhận")}</span>`;
+    } else if (p.isSeller || isAdmin()) {
+      const claimPart = (!p.isSeller && state.user)
+        ? `<button class="btn-primary-green" style="width:auto;padding:7px 12px;font-size:12px" onclick="openClaimPassModal(${p.id})">🤝 Nhận pass sân</button>`
+        : "";
+      const delPart = `<button class="btn-cancel" onclick="removePassListing(${p.id})">🗑️ Gỡ tin pass</button>`;
+      actionBtn = `<div style="display:flex;gap:6px;flex-wrap:wrap">${claimPart}${delPart}</div>`;
+    } else {
+      actionBtn = `<button class="btn-primary-green" style="width:auto;padding:7px 14px;font-size:12.5px" onclick="openClaimPassModal(${p.id})">🤝 Nhận pass sân này</button>`;
+    }
+
+    return `
+      <article class="pass-card">
+        <div class="feed-head">
+          <div class="social-mini-av">${escapeHtml((p.venueName || "PS").slice(0, 2).toUpperCase())}</div>
+          <div style="min-width:0;flex:1">
+            <strong style="font-size:14.5px;color:#111827">${escapeHtml(p.venueName)} · ${escapeHtml(p.courtName)}</strong>
+            <div style="font-size:12px;color:#475569">${dist ? `<span style="color:#059669;font-weight:700">(${dist})</span> ` : ""}${escapeHtml(p.address || "")}</div>
+          </div>
+          ${statusBadge}
+        </div>
+
+        <div class="pass-ticket-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <span style="font-weight:800;color:#92400E;font-size:13px">📅 ${escapeHtml(p.bookingDate)} · ${p.startHour}h00–${Number(p.startHour) + 1}h00</span>
+            <span class="badge-status ${statusBadgeClass(p.bookingStatus)}">${escapeHtml(statusLabel(p.bookingStatus))}</span>
+          </div>
+          <div style="font-size:12px;color:#78350F;margin-top:4px">
+            Mã đơn: <strong>${escapeHtml(p.bookingCode || "#" + p.bookingId)}</strong> · Người pass: <strong>${escapeHtml(p.sellerName)}</strong>
+            ${p.sellerPhone ? ` · 📞 ${escapeHtml(p.sellerPhone)}` : ""}
+          </div>
+          ${p.note ? `<div style="font-size:12px;color:#4B5563;margin-top:4px">📝 ${escapeHtml(p.note)}</div>` : ""}
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <strong style="font-size:16px;color:#006432">${fmtMoney(passP)} đ</strong>
+            ${hasDiscount ? `<span class="price-strike">Giá gốc: ${fmtMoney(orig)} đ</span>` : `<div style="font-size:11px;color:#64748B">Giá gốc: ${fmtMoney(orig)} đ</div>`}
+          </div>
+          ${actionBtn}
+        </div>
+      </article>`;
+  }).join("")}</div>`;
+}
+
+async function openCreatePassModal(preselectBookingId = null) {
   if (!state.user) {
-    toast("Vui lòng đăng nhập để đăng tin Pass sân", false);
+    toast("Vui lòng đăng nhập để chọn lịch sân đã đặt và pass lại", false);
     openAuthModal("login");
     return;
   }
-  $("passTitleInput").value = "";
-  $("passVenueInput").value = "";
-  $("passSanModal").classList.remove("hidden");
-}
+  $("passSelectedBookingId").value = "";
+  $("passCreateFormFields").classList.add("hidden");
+  $("passEligibleList").innerHTML = `<div style="padding:14px;text-align:center;color:#64748B">Đang tải danh sách lịch sân đã đặt của bạn...</div>`;
+  $("createPassModal").classList.remove("hidden");
 
-async function submitPassSan() {
-  const title = $("passTitleInput").value.trim();
-  const venueName = $("passVenueInput").value.trim();
-  if (!title || !venueName) return toast("Nhập tiêu đề và tên cụm sân", false);
-  const res = await fetch(`${API}/explore/pass-san`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      title,
-      venueName,
-      city: $("passCityInput").value,
-      startTime: $("passStartInput").value.trim() || "19:00",
-      endTime: $("passEndInput").value.trim() || "21:00",
-      price: Number($("passPriceInput").value) || 0,
-      phone: $("passPhoneInput").value.trim()
-    })
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    return toast(err.message || "Không thể đăng tin Pass sân", false);
+  try {
+    const res = await fetch(`${API}/pass-san/my-eligible-bookings`, { cache: "no-store" });
+    state.eligiblePassBookings = res.ok ? await res.json() : [];
+  } catch {
+    state.eligiblePassBookings = [];
   }
-  closeModal("passSanModal");
-  toast("Đã đăng tin Pass sân thành công!");
-  notifyLocalMutation("EXPLORE_UPDATED", "Có bài đăng Pass sân mới");
-  await loadExplore();
+
+  if (!state.eligiblePassBookings.length) {
+    $("passEligibleList").innerHTML = `
+      <div style="padding:18px;text-align:center;background:#F8FAFC;border-radius:10px;border:1px solid #E2E8F0">
+        <strong style="color:#334155">Bạn chưa có lịch sân nào sắp diễn ra để pass lại</strong>
+        <div style="font-size:12.5px;color:#64748B;margin:6px 0 12px">Chỉ các đơn còn hiệu lực và chưa qua giờ chơi mới có thể đăng pass sân.</div>
+        <button class="btn-book-gold" onclick="closeModal('createPassModal'); openMatrix()">🏸 Đặt sân ngay</button>
+      </div>`;
+    return;
+  }
+
+  $("passEligibleList").innerHTML = state.eligiblePassBookings.map(b => `
+    <button type="button" class="pass-picker-item" data-pick-booking="${b.bookingId}" onclick="selectPassBooking(${b.bookingId})">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <strong style="color:#005A32;font-size:13.5px">${escapeHtml(b.venueName)} · ${escapeHtml(b.courtName)}</strong>
+        <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span>
+      </div>
+      <div style="font-size:12px;color:#475569;margin-top:3px">
+        Mã: <strong>${escapeHtml(b.bookingCode || "#" + b.bookingId)}</strong> · 📅 ${escapeHtml(b.bookingDate)} (${b.startHour}h00–${b.startHour + 1}h00) · Giá: <strong>${fmtMoney(b.totalPrice)} đ</strong>
+      </div>
+    </button>`).join("");
+
+  const targetId = preselectBookingId && state.eligiblePassBookings.some(x => x.bookingId === preselectBookingId)
+    ? preselectBookingId
+    : state.eligiblePassBookings[0].bookingId;
+  selectPassBooking(targetId);
 }
 
-async function deleteExploreItemAdmin(itemId) {
-  if (!confirm("Xoá bài đăng này?")) return;
-  const res = await fetch(`${API}/explore/items/${itemId}`, { method: "DELETE" });
+function selectPassBooking(bookingId) {
+  const b = state.eligiblePassBookings.find(x => x.bookingId === bookingId);
+  if (!b) return;
+  $("passSelectedBookingId").value = String(b.bookingId);
+  document.querySelectorAll("[data-pick-booking]").forEach(el => {
+    el.classList.toggle("selected", Number(el.getAttribute("data-pick-booking")) === bookingId);
+  });
+  $("createPassPrice").value = b.totalPrice || 80000;
+  $("createPassPhone").value = b.phone || "";
+  $("createPassNote").value = "";
+  $("passCreateFormFields").classList.remove("hidden");
+}
+
+async function submitCreatePass() {
+  const bookingId = Number($("passSelectedBookingId").value);
+  const passPrice = Number($("createPassPrice").value);
+  const phone = $("createPassPhone").value.trim();
+  const note = $("createPassNote").value.trim();
+  if (!bookingId) return toast("Vui lòng chọn một lịch sân đã đặt", false);
+  if (!Number.isFinite(passPrice) || passPrice < 0) return toast("Vui lòng nhập giá pass hợp lệ", false);
+
+  const btn = $("createPassSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Đang đăng tin...";
+  try {
+    const res = await fetch(`${API}/pass-san`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ bookingId, passPrice, phone, note })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      toast(err.message || "Không thể đăng pass sân", false);
+    } else {
+      closeModal("createPassModal");
+      toast("Đã đăng Pass sân thành công!");
+      notifyLocalMutation("PASS_UPDATED", "Có tin Pass sân mới");
+      if (state.view !== "pass-san") switchTab("pass-san");
+      else await loadPassSan();
+    }
+  } catch {
+    toast("Lỗi kết nối khi đăng Pass sân", false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Đăng Pass sân ngay";
+  }
+}
+
+function openClaimPassModal(passId) {
+  if (!state.user) {
+    toast("Vui lòng đăng nhập để nhận chuyển nhượng sân", false);
+    openAuthModal("login");
+    return;
+  }
+  const p = state.passList.find(x => x.id === passId);
+  if (!p) return;
+  $("claimPassId").value = String(p.id);
+  $("claimPassSummary").innerHTML = `
+    <div><strong>Sân:</strong> ${escapeHtml(p.venueName)} · ${escapeHtml(p.courtName)}</div>
+    <div><strong>Ngày &amp; Giờ:</strong> ${escapeHtml(p.bookingDate)} (${p.startHour}h00–${Number(p.startHour) + 1}h00)</div>
+    <div><strong>Mã đơn sẽ chuyển sang bạn:</strong> ${escapeHtml(p.bookingCode || "#" + p.bookingId)}</div>
+    <div><strong>Người nhượng:</strong> ${escapeHtml(p.sellerName)} ${p.sellerPhone ? `(${escapeHtml(p.sellerPhone)})` : ""}</div>
+    <div><strong>Giá nhận sân:</strong> <strong style="color:#006432">${fmtMoney(p.passPrice)} đ</strong></div>
+  `;
+  $("claimPassPhone").value = "";
+  $("claimPassNote").value = "";
+  $("claimPassModal").classList.remove("hidden");
+}
+
+async function submitClaimPass() {
+  const id = Number($("claimPassId").value);
+  const phone = $("claimPassPhone").value.trim();
+  const note = $("claimPassNote").value.trim();
+  if (!phone || phone.length < 8) {
+    toast("Vui lòng nhập số điện thoại liên hệ hợp lệ", false);
+    $("claimPassPhone").focus();
+    return;
+  }
+  const btn = $("claimPassSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Đang chuyển nhượng...";
+  try {
+    const res = await fetch(`${API}/pass-san/${id}/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, note })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      toast(err.message || "Không thể nhận pass sân này", false);
+    } else {
+      closeModal("claimPassModal");
+      toast("Nhận pass sân thành công! Lịch sân đã được chuyển vào Lịch của tôi.");
+      notifyLocalMutation("PASS_UPDATED", "Một suất Pass sân vừa được nhận");
+      await refreshCurrentData();
+    }
+  } catch {
+    toast("Lỗi kết nối khi nhận pass sân", false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Xác nhận nhận sân này";
+  }
+}
+
+async function removePassListing(id) {
+  if (!confirm("Gỡ tin pass sân này? Lịch đặt gốc của bạn vẫn được giữ nguyên.")) return;
+  const res = await fetch(`${API}/pass-san/${id}`, { method: "DELETE" });
   if (res.status === 204) {
-    toast("Đã xoá bài đăng");
-    notifyLocalMutation("EXPLORE_UPDATED", "Admin vừa xoá bài đăng");
-    await loadExplore();
+    toast("Đã gỡ tin pass sân");
+    notifyLocalMutation("PASS_UPDATED", "Một tin Pass sân vừa được gỡ");
+    await loadPassSan();
   } else {
-    toast("Không thể xoá bài đăng", false);
+    const err = await res.json().catch(() => ({}));
+    toast(err.message || "Không thể gỡ tin pass sân", false);
   }
 }
 

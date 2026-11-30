@@ -132,3 +132,21 @@ CREATE TABLE IF NOT EXISTS explore_registrations (
     created_at TIMESTAMP    NOT NULL DEFAULT now(),
     UNIQUE (item_id, user_id)
 );
+
+CREATE TABLE IF NOT EXISTS court_passes (
+    id             BIGSERIAL PRIMARY KEY,
+    booking_id     BIGINT       NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    seller_user_id BIGINT       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    seller_name    VARCHAR(120) NOT NULL,
+    seller_email   VARCHAR(150),
+    seller_phone   VARCHAR(30),
+    buyer_user_id  BIGINT       REFERENCES users(id),
+    buyer_name     VARCHAR(120),
+    buyer_email    VARCHAR(150),
+    original_price INT,
+    pass_price     INT          NOT NULL,
+    note           VARCHAR(300),
+    status         VARCHAR(20)  NOT NULL DEFAULT 'OPEN',
+    created_at     TIMESTAMP    NOT NULL DEFAULT now(),
+    claimed_at     TIMESTAMP
+);
