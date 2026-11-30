@@ -7,6 +7,8 @@ import com.example.booking.entity.Venue;
 import com.example.booking.repository.BookingRepository;
 import com.example.booking.repository.CourtRepository;
 import com.example.booking.repository.VenueRepository;
+import com.example.booking.service.BookingEventBroker;
+import com.example.booking.service.BookingTimePolicy;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -35,6 +37,7 @@ public class AdminBookingController {
     private final BookingRepository bookingRepo;
     private final CourtRepository courtRepo;
     private final VenueRepository venueRepo;
+    private final BookingEventBroker eventBroker;
 
     @GetMapping
     public Map<String, Object> listAll(
@@ -66,9 +69,20 @@ public class AdminBookingController {
                 .mapToLong(b -> b.totalPrice() != null ? b.totalPrice() : 0L)
                 .sum();
 
-        List<BookingDetailDto> filtered = (status != null && !status.isBlank())
-                ? allForDate.stream().filter(b -> status.equalsIgnoreCase(b.status())).toList()
-                : allForDate;
+        List<BookingDetailDto> filtered;
+        if (status != null && !status.isBlank()) {
+            if ("ACTIVE".equalsIgnoreCase(status)) {
+                filtered = allForDate.stream()
+                        .filter(b -> BookingTimePolicy.ACTIVE_STATUSES.contains(b.status()))
+                        .toList();
+            } else {
+                filtered = allForDate.stream()
+                        .filter(b -> status.equalsIgnoreCase(b.status()))
+                        .toList();
+            }
+        } else {
+            filtered = allForDate;
+        }
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("bookings", filtered);
@@ -89,6 +103,7 @@ public class AdminBookingController {
         }
         b.setStatus("CONFIRMED");
         Booking saved = bookingRepo.save(b);
+        eventBroker.publish("BOOKING_CONFIRMED", "Admin vừa xác nhận đơn đặt sân");
         return toDetail(saved);
     }
 
@@ -102,6 +117,7 @@ public class AdminBookingController {
         }
         b.setStatus("CANCELLED");
         Booking saved = bookingRepo.save(b);
+        eventBroker.publish("BOOKING_CANCELLED", "Admin vừa huỷ một đơn đặt sân");
         return toDetail(saved);
     }
 

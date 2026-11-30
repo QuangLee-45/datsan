@@ -9,6 +9,7 @@ import com.example.booking.repository.BookingRepository;
 import com.example.booking.repository.CourtRepository;
 import com.example.booking.repository.VenueRepository;
 import com.example.booking.security.AppUserPrincipal;
+import com.example.booking.service.BookingEventBroker;
 import com.example.booking.service.BookingService;
 import com.example.booking.service.BookingTimePolicy;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -19,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,12 +48,15 @@ public class BookingController {
     private final CourtRepository courtRepo;
     private final VenueRepository venueRepo;
     private final BookingTimePolicy timePolicy;
+    private final BookingEventBroker eventBroker;
 
     @PostMapping
     public ResponseEntity<Booking> book(
             @Valid @RequestBody BookingRequest req,
             @AuthenticationPrincipal AppUserPrincipal principal) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.book(req, principal));
+        Booking created = bookingService.book(req, principal);
+        eventBroker.publish("BOOKING_CREATED", "Có đơn đặt sân mới");
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @GetMapping("/my")
@@ -94,6 +99,7 @@ public class BookingController {
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<Void> cancel(
             @PathVariable Long id,
             @AuthenticationPrincipal AppUserPrincipal principal) {
@@ -110,6 +116,7 @@ public class BookingController {
 
         b.setStatus("CANCELLED");
         bookingRepo.save(b);
+        eventBroker.publish("BOOKING_CANCELLED", "Một đơn đặt sân vừa được huỷ");
         return ResponseEntity.noContent().build();
     }
 }

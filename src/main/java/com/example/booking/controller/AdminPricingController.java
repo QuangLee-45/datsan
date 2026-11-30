@@ -4,6 +4,7 @@ import com.example.booking.entity.Court;
 import com.example.booking.entity.Venue;
 import com.example.booking.repository.CourtRepository;
 import com.example.booking.repository.VenueRepository;
+import com.example.booking.service.BookingEventBroker;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -33,6 +34,7 @@ public class AdminPricingController {
 
     private final VenueRepository venueRepo;
     private final CourtRepository courtRepo;
+    private final BookingEventBroker eventBroker;
 
     public record PriceUpdateRequest(Integer pricePerHour) {}
     public record BatchPriceItem(Long courtId, Integer pricePerHour) {}
@@ -84,7 +86,9 @@ public class AdminPricingController {
         Court court = courtRepo.findById(courtId)
                 .orElseThrow(() -> new NoSuchElementException("Court not found"));
         court.setPricePerHour(price);
-        return courtRepo.save(court);
+        Court saved = courtRepo.save(court);
+        eventBroker.publish("PRICING_UPDATED", "Admin vừa cập nhật bảng giá sân");
+        return saved;
     }
 
     @PutMapping("/venues/{venueId}")
@@ -98,7 +102,9 @@ public class AdminPricingController {
         for (Court c : courts) {
             c.setPricePerHour(price);
         }
-        return courtRepo.saveAll(courts);
+        List<Court> saved = courtRepo.saveAll(courts);
+        eventBroker.publish("PRICING_UPDATED", "Admin vừa cập nhật bảng giá cụm sân");
+        return saved;
     }
 
     @PutMapping("/batch")
@@ -120,6 +126,7 @@ public class AdminPricingController {
             court.setPricePerHour(item.pricePerHour());
             updated.add(courtRepo.save(court));
         }
+        eventBroker.publish("PRICING_UPDATED", "Admin vừa lưu bảng giá mới");
         Map<String, Object> resp = new LinkedHashMap<>();
         resp.put("updatedCount", updated.size());
         resp.put("courts", updated);

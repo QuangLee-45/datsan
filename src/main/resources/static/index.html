@@ -671,9 +671,9 @@
     <!-- Admin Tab 2: All Bookings -->
     <div id="admPane-bookings" class="section-card hidden">
       <div class="kpi-grid">
-        <div class="kpi-card" style="background:#FFFBEB;border-color:#FDE68A"><div class="kpi-label">Chờ xác nhận</div><div class="kpi-value" style="color:#92400E" id="kpiPending">0</div></div>
-        <div class="kpi-card"><div class="kpi-label">Đã xác nhận</div><div class="kpi-value" id="kpiConfirmed">0</div></div>
-        <div class="kpi-card" style="background:#F8FAFC;border-color:#E2E8F0"><div class="kpi-label">Đã huỷ</div><div class="kpi-value" style="color:#64748B" id="kpiCancelled">0</div></div>
+        <div class="kpi-card" style="background:#FFFBEB;border-color:#FDE68A;cursor:pointer" onclick="filterAdminByStatus('PENDING')" title="Bấm để lọc đơn chờ xác nhận"><div class="kpi-label">Chờ xác nhận</div><div class="kpi-value" style="color:#92400E" id="kpiPending">0</div></div>
+        <div class="kpi-card" style="cursor:pointer" onclick="filterAdminByStatus('CONFIRMED')" title="Bấm để lọc đơn đã xác nhận"><div class="kpi-label">Đã xác nhận</div><div class="kpi-value" id="kpiConfirmed">0</div></div>
+        <div class="kpi-card" style="background:#F8FAFC;border-color:#E2E8F0;cursor:pointer" onclick="filterAdminByStatus('CANCELLED')" title="Bấm để lọc đơn đã huỷ"><div class="kpi-label">Đã huỷ</div><div class="kpi-value" style="color:#64748B" id="kpiCancelled">0</div></div>
         <div class="kpi-card"><div class="kpi-label">Doanh thu đã xác nhận</div><div class="kpi-value" id="kpiRevenue">0 đ</div></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
@@ -681,11 +681,14 @@
         <input type="date" id="adminBookingDateFilter" class="form-control" style="width:auto" onchange="loadAdminBookings()">
         <select id="adminBookingStatusFilter" class="form-control" style="width:auto" onchange="loadAdminBookings()">
           <option value="">Tất cả trạng thái</option>
+          <option value="ACTIVE">Đang hiệu lực (Chờ duyệt + Đã xác nhận)</option>
           <option value="PENDING">Chờ xác nhận</option>
           <option value="CONFIRMED">Đã xác nhận</option>
           <option value="CANCELLED">Đã huỷ</option>
         </select>
         <button class="btn-hero-solid" style="border:1px solid #CBD5E1" onclick="$('adminBookingDateFilter').value=''; $('adminBookingStatusFilter').value=''; loadAdminBookings()">Xem tất cả</button>
+        <button class="btn-book-gold" style="padding:7px 12px" onclick="loadAdminBookings()">🔄 Làm mới</button>
+        <span id="adminLiveBadge" class="badge-status badge-confirmed">🟢 Đồng bộ trực tiếp</span>
       </div>
       <div style="overflow-x:auto">
         <table class="bookings-table">
@@ -1026,8 +1029,20 @@ const state = {
   googleOAuthConfigured: false,
   googleLoginUrl: "/oauth2/authorization/google",
   authMode: "login",
-  activeMapVenueId: null
+  activeMapVenueId: null,
+  syncVersion: 0,
+  syncing: false,
+  lastSelfActionAt: 0,
+  lastVisibilityCheckAt: Date.now()
 };
+
+const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("datsan_sync") : null;
+function notifyLocalMutation(type, message) {
+  state.lastSelfActionAt = Date.now();
+  if (syncChannel) {
+    try { syncChannel.postMessage({ type, message }); } catch {}
+  }
+}
 
 const $ = id => document.getElementById(id);
 
@@ -1116,7 +1131,7 @@ function updateHeroDate() {
 /* ================= AUTH & GOOGLE LINKING ================= */
 async function loadMe() {
   try {
-    const res = await fetch(`${API}/auth/me`);
+    const res = await fetch(`${API}/auth/me`, { cache: "no-store" });
     const data = await res.json();
     state.user = data.authenticated ? data.user : null;
     state.googleOAuthConfigured = Boolean(data.googleOAuthConfigured);
@@ -1226,6 +1241,7 @@ async function submitAuth() {
   state.user = await res.json();
   closeModal("authModal");
   toast(`Xin chào ${state.user.name} (${state.user.role})!`);
+  notifyLocalMutation("AUTH_CHANGED", "");
   renderAuthUI();
   await refreshCurrentData();
 }
@@ -1234,6 +1250,7 @@ async function logout() {
   await fetch(`${API}/auth/logout`, { method: "POST" });
   state.user = null;
   toast("Đã đăng xuất");
+  notifyLocalMutation("AUTH_CHANGED", "");
   renderAuthUI();
   await refreshCurrentData();
 }
@@ -1345,13 +1362,22 @@ async function switchMatrixVenue(venueId) {
 }
 
 /* ================= DATA LOADING ================= */
-async function refreshCurrentData() {
+async function refreshCurrentData(options = {}) {
+  const skipPricingInputs = Boolean(options.skipPricingInputs);
   await loadVenues(state.date);
   if (state.view === "matrix" && state.activeVenueId) {
     await loadVenueSchedule(state.activeVenueId, state.date);
   }
   if (state.view === "my-bookings" && state.user) await loadMyBookings();
-  if (state.view === "admin" && isAdmin()) switchAdminTab(state.adminTab);
+  if (state.view === "admin" && isAdmin()) {
+    if (state.adminTab === "courts") await loadAdminVenuesAndCourts();
+    else if (state.adminTab === "bookings") await loadAdminBookings();
+    else if (state.adminTab === "users") await loadAdminUsers();
+    else if (state.adminTab === "pricing" && !skipPricingInputs) await loadAdminPricing();
+  }
+  if (!$("pricingModal").classList.contains("hidden")) {
+    renderPricingModalContent(Boolean(state.pricingOnlyActive));
+  }
 }
 
 async function loadVenues(dateStr) {
@@ -1360,7 +1386,7 @@ async function loadVenues(dateStr) {
   $("matrixDateJump").value = dateStr;
 
   try {
-    const res = await fetch(`${API}/venues?date=${encodeURIComponent(dateStr)}`);
+    const res = await fetch(`${API}/venues?date=${encodeURIComponent(dateStr)}`, { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     state.venues = await res.json();
   } catch (e) {
@@ -1390,7 +1416,7 @@ async function loadVenueSchedule(venueId, dateStr) {
   $("matrixDateJump").value = dateStr;
 
   try {
-    const res = await fetch(`${API}/venues/${venueId}/schedule?date=${encodeURIComponent(dateStr)}`);
+    const res = await fetch(`${API}/venues/${venueId}/schedule?date=${encodeURIComponent(dateStr)}`, { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     state.venueSchedule = await res.json();
   } catch (e) {
@@ -1442,7 +1468,7 @@ function formatDistance(km) {
 
 async function loadNearbyMapVenues(lat, lng) {
   try {
-    const res = await fetch(`${API}/venues/nearby-map?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}&radiusKm=25&date=${encodeURIComponent(state.date)}`);
+    const res = await fetch(`${API}/venues/nearby-map?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}&radiusKm=25&date=${encodeURIComponent(state.date)}`, { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     state.nearbyMapVenues = await res.json();
   } catch {
@@ -2102,6 +2128,7 @@ async function submitBookings() {
       ${errorMessages.length > 0 ? `<div style="color:#B45309;margin-top:6px">${escapeHtml(errorMessages[0])}</div>` : ""}
     `;
     $("receiptModal").classList.remove("hidden");
+    notifyLocalMutation("BOOKING_CREATED", "Có đơn đặt sân mới");
   } else if (errorMessages.length > 0) {
     toast(errorMessages[0], false);
   } else if (conflictCount > 0) {
@@ -2119,7 +2146,7 @@ async function openSlotDetail(bookingId) {
     return;
   }
   try {
-    const res = await fetch(`${API}/bookings/${bookingId}`);
+    const res = await fetch(`${API}/bookings/${bookingId}`, { cache: "no-store" });
     if (res.status === 403) {
       toast("Khung giờ đã có người đặt (thông tin chi tiết được bảo mật)", false);
       return;
@@ -2178,6 +2205,7 @@ async function cancelBooking(id) {
   const res = await fetch(`${API}/bookings/${id}`, { method: "DELETE" });
   if (res.status === 204) {
     toast(`Đã huỷ đơn #${id} — khung giờ đã mở lại!`);
+    notifyLocalMutation("BOOKING_CANCELLED", "Một đơn đặt sân vừa được huỷ");
     await refreshCurrentData();
   } else {
     const err = await res.json().catch(() => ({}));
@@ -2189,6 +2217,7 @@ async function confirmBookingAdmin(id) {
   const res = await fetch(`${API}/admin/bookings/${id}/confirm`, { method: "PATCH" });
   if (res.ok) {
     toast(`Đã xác nhận đơn #${id}!`);
+    notifyLocalMutation("BOOKING_CONFIRMED", "Admin vừa xác nhận đơn đặt sân");
     await refreshCurrentData();
   } else {
     const err = await res.json().catch(() => ({}));
@@ -2200,6 +2229,7 @@ async function cancelBookingAdmin(id) {
   const res = await fetch(`${API}/admin/bookings/${id}/cancel`, { method: "PATCH" });
   if (res.ok) {
     toast(`Đã huỷ đơn #${id} — khung giờ đã mở lại!`);
+    notifyLocalMutation("BOOKING_CANCELLED", "Admin vừa huỷ một đơn đặt sân");
     await refreshCurrentData();
   } else {
     const err = await res.json().catch(() => ({}));
@@ -2210,7 +2240,7 @@ async function cancelBookingAdmin(id) {
 /* ================= MY BOOKINGS VIEW ================= */
 async function loadMyBookings() {
   if (!state.user) return;
-  const res = await fetch(`${API}/bookings/my`);
+  const res = await fetch(`${API}/bookings/my`, { cache: "no-store" });
   if (!res.ok) return toast("Không tải được lịch đặt của bạn", false);
   const list = await res.json();
 
@@ -2338,8 +2368,8 @@ function switchAdminTab(tab) {
 async function loadAdminVenuesAndCourts() {
   if (!isAdmin()) return;
   const [venuesRes, courtsRes] = await Promise.all([
-    fetch(`${API}/venues?date=${encodeURIComponent(state.date)}`),
-    fetch(`${API}/courts`)
+    fetch(`${API}/venues?date=${encodeURIComponent(state.date)}`, { cache: "no-store" }),
+    fetch(`${API}/courts`, { cache: "no-store" })
   ]);
   const venues = venuesRes.ok ? await venuesRes.json() : [];
   const courts = courtsRes.ok ? await courtsRes.json() : [];
@@ -2417,6 +2447,7 @@ async function submitVenueForm() {
   if (!res.ok) return toast("Không thể lưu cụm sân", false);
   closeModal("venueFormModal");
   toast(id ? "Đã cập nhật cụm sân!" : "Đã thêm cụm sân mới!");
+  notifyLocalMutation("CATALOG_UPDATED", "Admin vừa cập nhật cụm sân");
   await refreshCurrentData();
 }
 
@@ -2425,6 +2456,7 @@ async function deleteVenue(venueId, venueName) {
   const res = await fetch(`${API}/venues/${venueId}`, { method: "DELETE" });
   if (res.status === 204) {
     toast(`Đã xoá ${venueName}`);
+    notifyLocalMutation("CATALOG_UPDATED", "Admin vừa xoá một cụm sân");
     await refreshCurrentData();
   } else {
     const err = await res.json().catch(() => ({}));
@@ -2440,7 +2472,7 @@ async function openCourtFormModal(courtId = null, defaultVenueId = null) {
 
   let court = null;
   if (courtId) {
-    const courts = await (await fetch(`${API}/courts`)).json();
+    const courts = await (await fetch(`${API}/courts`, { cache: "no-store" })).json();
     court = courts.find(c => c.id === courtId);
   }
 
@@ -2471,6 +2503,7 @@ async function submitCourtForm() {
   if (!res.ok) return toast("Không thể lưu sân", false);
   closeModal("courtFormModal");
   toast(id ? "Đã cập nhật sân!" : "Đã thêm sân mới!");
+  notifyLocalMutation("CATALOG_UPDATED", "Admin vừa cập nhật sân");
   await refreshCurrentData();
 }
 
@@ -2479,11 +2512,18 @@ async function deleteCourt(courtId, courtName) {
   const res = await fetch(`${API}/courts/${courtId}`, { method: "DELETE" });
   if (res.status === 204) {
     toast(`Đã xoá ${courtName}`);
+    notifyLocalMutation("CATALOG_UPDATED", "Admin vừa xoá một sân");
     await refreshCurrentData();
   } else {
     const err = await res.json().catch(() => ({}));
     toast(err.message || "Không thể xoá sân", false);
   }
+}
+
+function filterAdminByStatus(status) {
+  const sel = $("adminBookingStatusFilter");
+  sel.value = sel.value === status ? "" : status;
+  loadAdminBookings();
 }
 
 async function loadAdminBookings() {
@@ -2495,7 +2535,7 @@ async function loadAdminBookings() {
   if (statusFilter) params.set("status", statusFilter);
   const qs = params.toString();
   const url = qs ? `${API}/admin/bookings?${qs}` : `${API}/admin/bookings`;
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) return toast("Không tải được danh sách đơn đặt", false);
   const data = await res.json();
 
@@ -2506,7 +2546,7 @@ async function loadAdminBookings() {
 
   const list = data.bookings || [];
   if (!list.length) {
-    $("adminBookingsBody").innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748B;padding:18px">Chưa có đơn đặt sân nào.</td></tr>`;
+    $("adminBookingsBody").innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748B;padding:18px">Chưa có đơn đặt sân nào phù hợp bộ lọc.</td></tr>`;
     return;
   }
 
@@ -2522,7 +2562,7 @@ async function loadAdminBookings() {
       actionHtml = `<button class="btn-cancel" onclick="cancelBookingAdmin(${b.id})">Huỷ sân</button>`;
     }
     return `
-    <tr>
+    <tr style="${b.status === "CANCELLED" ? "opacity:0.62" : ""}">
       <td><strong>${escapeHtml(b.bookingCode || "#" + b.id)}</strong></td>
       <td><strong>${escapeHtml(b.venueName || "-")}</strong><br><small>${escapeHtml(b.courtName)}</small></td>
       <td>${escapeHtml(b.bookingDate)}<br><small>${b.startHour}h00 – ${b.startHour + 1}h00</small></td>
@@ -2537,7 +2577,7 @@ async function loadAdminBookings() {
 
 async function loadAdminPricing() {
   if (!isAdmin()) return;
-  const res = await fetch(`${API}/admin/pricing`);
+  const res = await fetch(`${API}/admin/pricing`, { cache: "no-store" });
   if (!res.ok) return toast("Không tải được bảng giá quản trị", false);
   const venues = await res.json();
   if (!venues.length) {
@@ -2601,6 +2641,7 @@ async function saveCourtPrice(courtId) {
     return toast(err.message || "Không cập nhật được giá sân", false);
   }
   toast(`Đã cập nhật giá sân #${courtId} thành ${fmtMoney(pricePerHour)} đ/giờ!`);
+  notifyLocalMutation("PRICING_UPDATED", "Admin vừa cập nhật bảng giá");
   await refreshCurrentData();
 }
 
@@ -2620,6 +2661,7 @@ async function applyVenueUniformPrice(venueId) {
     return toast(err.message || "Không thể áp dụng đồng giá cụm sân", false);
   }
   toast(`Đã cập nhật đồng giá ${fmtMoney(pricePerHour)} đ/giờ cho toàn bộ sân trong cụm!`);
+  notifyLocalMutation("PRICING_UPDATED", "Admin vừa cập nhật bảng giá");
   await refreshCurrentData();
 }
 
@@ -2645,11 +2687,12 @@ async function saveAllAdminPrices() {
   }
   const data = await res.json();
   toast(`Đã cập nhật bảng giá cho ${data.updatedCount || items.length} sân!`);
+  notifyLocalMutation("PRICING_UPDATED", "Admin vừa lưu bảng giá mới");
   await refreshCurrentData();
 }
 
 async function loadAdminUsers() {
-  const res = await fetch(`${API}/admin/users`);
+  const res = await fetch(`${API}/admin/users`, { cache: "no-store" });
   if (!res.ok) return toast("Không tải được danh sách người dùng", false);
   const users = await res.json();
   $("adminUsersBody").innerHTML = users.map(u => {
@@ -2686,7 +2729,8 @@ async function changeUserRole(userId, role) {
 }
 
 /* ================= PRICING MODAL ================= */
-function openPricingModal(onlyActiveVenue = false) {
+function renderPricingModalContent(onlyActiveVenue = false) {
+  state.pricingOnlyActive = Boolean(onlyActiveVenue);
   $("pricingAdminActions").classList.toggle("hidden", !isAdmin());
   if (onlyActiveVenue && state.venueSchedule) {
     const v = state.venueSchedule.venue;
@@ -2715,11 +2759,123 @@ function openPricingModal(onlyActiveVenue = false) {
         </tr>`;
     }).join("");
   }
+}
+
+function openPricingModal(onlyActiveVenue = false) {
+  renderPricingModalContent(onlyActiveVenue);
   $("pricingModal").classList.remove("hidden");
 }
 
 function closeModal(id) {
   $(id).classList.add("hidden");
+}
+
+/* ================= REALTIME SYNC (SSE + VERSION POLLING + TAB/FOCUS SYNC) ================= */
+function setAdminLiveStatus(online) {
+  const el = $("adminLiveBadge");
+  if (!el) return;
+  if (online) {
+    el.className = "badge-status badge-confirmed";
+    el.textContent = "🟢 Đồng bộ trực tiếp";
+  } else {
+    el.className = "badge-status badge-pending";
+    el.textContent = "🟡 Đang kết nối lại...";
+  }
+}
+
+async function syncLiveData(eventType, message, force = false) {
+  if (state.syncing) return;
+  state.syncing = true;
+  try {
+    if (eventType === "AUTH_CHANGED") {
+      await loadMe();
+    }
+    const activeEl = document.activeElement;
+    const isEditingPrice = Boolean(
+      activeEl && (activeEl.classList?.contains("admin-court-price-input") || (activeEl.id && activeEl.id.startsWith("uniformPrice-")))
+    );
+    await refreshCurrentData({ skipPricingInputs: isEditingPrice });
+    if (!force && message && (Date.now() - state.lastSelfActionAt > 1800)) {
+      toast(`🔄 ${message}`);
+    }
+  } catch {
+    // non-fatal background sync error
+  } finally {
+    state.syncing = false;
+  }
+}
+
+async function checkRemoteVersion(forceViewRefresh = false) {
+  try {
+    const res = await fetch(`${API}/events/version`, { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const ver = Number(data.version || 0);
+    if (state.syncVersion === 0) {
+      state.syncVersion = ver;
+      if (forceViewRefresh) await syncLiveData("REFRESH", "", true);
+      return;
+    }
+    if (ver > state.syncVersion) {
+      state.syncVersion = ver;
+      await syncLiveData(data.type, data.message, false);
+    } else if (forceViewRefresh) {
+      await syncLiveData("REFRESH", "", true);
+    }
+  } catch {
+    // ignore transient poll error
+  }
+}
+
+function initRealtimeSync() {
+  if (typeof EventSource !== "undefined") {
+    const es = new EventSource(`${API}/events/stream`);
+    es.addEventListener("sync", async ev => {
+      setAdminLiveStatus(true);
+      try {
+        const data = JSON.parse(ev.data || "{}");
+        const ver = Number(data.version || 0);
+        if (state.syncVersion === 0) {
+          state.syncVersion = ver;
+          return;
+        }
+        if (ver > state.syncVersion) {
+          state.syncVersion = ver;
+          await syncLiveData(data.type, data.message, false);
+        }
+      } catch {
+        // ignore parse error
+      }
+    });
+    es.onopen = () => setAdminLiveStatus(true);
+    es.onerror = () => setAdminLiveStatus(false);
+  }
+
+  if (syncChannel) {
+    syncChannel.onmessage = async ev => {
+      const msg = ev.data || {};
+      await syncLiveData(msg.type || "TAB_SYNC", msg.message || "", msg.type === "AUTH_CHANGED");
+    };
+  }
+
+  setInterval(() => {
+    if (!document.hidden) checkRemoteVersion(false);
+  }, 5000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      const elapsed = Date.now() - state.lastVisibilityCheckAt;
+      state.lastVisibilityCheckAt = Date.now();
+      checkRemoteVersion(elapsed > 3000);
+    }
+  });
+  window.addEventListener("focus", () => {
+    const elapsed = Date.now() - state.lastVisibilityCheckAt;
+    if (elapsed > 2000) {
+      state.lastVisibilityCheckAt = Date.now();
+      checkRemoteVersion(true);
+    }
+  });
 }
 
 /* ================= INIT ================= */
@@ -2746,6 +2902,7 @@ function closeModal(id) {
 
   await loadMe();
   await loadVenues(TODAY_STR);
+  initRealtimeSync();
 
   if (navigator.permissions && navigator.permissions.query) {
     try {

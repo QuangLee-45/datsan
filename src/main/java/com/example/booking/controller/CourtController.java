@@ -3,6 +3,7 @@ package com.example.booking.controller;
 import com.example.booking.dto.CourtScheduleResponse;
 import com.example.booking.entity.Court;
 import com.example.booking.security.AppUserPrincipal;
+import com.example.booking.service.BookingEventBroker;
 import com.example.booking.service.CourtService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -30,20 +31,26 @@ import java.util.Map;
 public class CourtController {
 
     private final CourtService courtService;
+    private final BookingEventBroker eventBroker;
 
     @PostMapping
     public Court create(@RequestBody Court court) {
-        return courtService.create(court);
+        Court saved = courtService.create(court);
+        eventBroker.publish("CATALOG_UPDATED", "Admin vừa thêm sân mới");
+        return saved;
     }
 
     @PutMapping("/{id}")
     public Court update(@PathVariable Long id, @RequestBody Court court) {
-        return courtService.update(id, court);
+        Court saved = courtService.update(id, court);
+        eventBroker.publish("CATALOG_UPDATED", "Admin vừa cập nhật thông tin sân");
+        return saved;
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         courtService.delete(id);
+        eventBroker.publish("CATALOG_UPDATED", "Admin vừa xoá một sân");
         return ResponseEntity.noContent().build();
     }
 

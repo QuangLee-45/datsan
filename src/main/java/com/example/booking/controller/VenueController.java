@@ -6,6 +6,7 @@ import com.example.booking.dto.VenueScheduleResponse;
 import com.example.booking.dto.VenueSummaryDto;
 import com.example.booking.entity.Venue;
 import com.example.booking.security.AppUserPrincipal;
+import com.example.booking.service.BookingEventBroker;
 import com.example.booking.service.NearbyMapVenueService;
 import com.example.booking.service.VenueService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,6 +36,7 @@ public class VenueController {
 
     private final VenueService venueService;
     private final NearbyMapVenueService nearbyMapVenueService;
+    private final BookingEventBroker eventBroker;
 
     @GetMapping
     public List<VenueSummaryDto> list(
@@ -53,7 +55,9 @@ public class VenueController {
 
     @PostMapping("/partner-sync")
     public Venue syncPartner(@Valid @RequestBody PartnerSyncRequest req) {
-        return nearbyMapVenueService.syncPartnerVenue(req);
+        Venue synced = nearbyMapVenueService.syncPartnerVenue(req);
+        eventBroker.publish("CATALOG_UPDATED", "Đã đồng bộ cụm sân mới");
+        return synced;
     }
 
     @GetMapping("/{id}/schedule")
@@ -66,17 +70,22 @@ public class VenueController {
 
     @PostMapping
     public Venue create(@RequestBody Venue venue) {
-        return venueService.create(venue);
+        Venue saved = venueService.create(venue);
+        eventBroker.publish("CATALOG_UPDATED", "Admin vừa thêm cụm sân mới");
+        return saved;
     }
 
     @PutMapping("/{id}")
     public Venue update(@PathVariable Long id, @RequestBody Venue venue) {
-        return venueService.update(id, venue);
+        Venue saved = venueService.update(id, venue);
+        eventBroker.publish("CATALOG_UPDATED", "Admin vừa cập nhật cụm sân");
+        return saved;
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         venueService.delete(id);
+        eventBroker.publish("CATALOG_UPDATED", "Admin vừa xoá một cụm sân");
         return ResponseEntity.noContent().build();
     }
 }

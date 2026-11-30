@@ -41,7 +41,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/venues", "/api/venues/**", "/api/courts", "/api/courts/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/venues/partner-sync").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/link-google/start", "/api/auth/unlink-google").authenticated()
-                .requestMatchers("/api/auth/**", "/oauth2/**", "/login/**", "/health",
+                .requestMatchers("/api/auth/**", "/api/events/**", "/oauth2/**", "/login/**", "/health",
                         "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
                         "/", "/index.html", "/favicon.ico").permitAll()
                 // ADMIN only
