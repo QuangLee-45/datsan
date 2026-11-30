@@ -19,14 +19,18 @@ public class BookingTxService {
 
     private final BookingRepository bookingRepo;
     private final CourtRepository courtRepo;
+    private final BookingTimePolicy timePolicy;
 
     @Transactional
     public Booking createBooking(BookingRequest r, AppUserPrincipal principal) {
         Court court = courtRepo.findById(r.courtId())
                 .orElseThrow(() -> new NoSuchElementException("Court not found"));
 
-        boolean taken = bookingRepo.existsByCourtIdAndBookingDateAndStartHourAndStatus(
-                r.courtId(), r.bookingDate(), r.startHour(), "CONFIRMED");
+        boolean isAdmin = principal != null && principal.isAdmin();
+        timePolicy.validateCanBook(r.bookingDate(), r.startHour(), isAdmin);
+
+        boolean taken = bookingRepo.existsByCourtIdAndBookingDateAndStartHourAndStatusIn(
+                r.courtId(), r.bookingDate(), r.startHour(), BookingTimePolicy.ACTIVE_STATUSES);
         if (taken) {
             throw new SlotAlreadyBookedException("Khung giờ đã có người đặt");
         }
@@ -45,7 +49,7 @@ public class BookingTxService {
                 .totalPrice(court.getPricePerHour() != null ? court.getPricePerHour() : 80000)
                 .bookingDate(r.bookingDate())
                 .startHour(r.startHour())
-                .status("CONFIRMED")
+                .status(isAdmin ? "CONFIRMED" : "PENDING")
                 .build());
     }
 }

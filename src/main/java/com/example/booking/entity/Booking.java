@@ -1,5 +1,6 @@
 package com.example.booking.entity;
 
+import com.example.booking.service.BookingTimePolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -68,10 +69,10 @@ public class Booking {
             bookingCode = "DS-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         }
         if (status == null) {
-            status = "CONFIRMED";
+            status = "PENDING";
         }
         if (createdAt == null) {
-            createdAt = LocalDateTime.now();
+            createdAt = LocalDateTime.now(BookingTimePolicy.VN_ZONE);
         }
     }
 }

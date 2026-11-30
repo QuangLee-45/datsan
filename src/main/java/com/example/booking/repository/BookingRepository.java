@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
@@ -13,8 +14,14 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     boolean existsByCourtIdAndBookingDateAndStartHourAndStatus(
             Long courtId, LocalDate date, Integer startHour, String status);
 
+    boolean existsByCourtIdAndBookingDateAndStartHourAndStatusIn(
+            Long courtId, LocalDate date, Integer startHour, Collection<String> statuses);
+
     List<Booking> findByCourtIdAndBookingDateAndStatus(
             Long courtId, LocalDate date, String status);
+
+    List<Booking> findByCourtIdAndBookingDateAndStatusIn(
+            Long courtId, LocalDate date, Collection<String> statuses);
 
     List<Booking> findByCourtIdAndBookingDateOrderByStartHourAsc(
             Long courtId, LocalDate date);

@@ -33,9 +33,9 @@ public class VenueService {
     private final CourtService courtService;
 
     public List<VenueSummaryDto> listVenues(LocalDate date) {
-        LocalDate targetDate = date != null ? date : LocalDate.now();
-        LocalDate today = LocalDate.now();
-        int currentHour = LocalTime.now().getHour();
+        LocalDate targetDate = date != null ? date : LocalDate.now(BookingTimePolicy.VN_ZONE);
+        LocalDate today = LocalDate.now(BookingTimePolicy.VN_ZONE);
+        int currentHour = LocalTime.now(BookingTimePolicy.VN_ZONE).getHour();
 
         List<Venue> venues = venueRepo.findAll(Sort.by(Sort.Direction.ASC, "id"));
         List<Court> allCourts = courtRepo.findAll(Sort.by(Sort.Direction.ASC, "id"));
@@ -45,7 +45,7 @@ public class VenueService {
 
         Map<Long, Set<Integer>> bookedHoursByCourt = bookingRepo.findByBookingDateOrderByStartHourAsc(targetDate)
                 .stream()
-                .filter(b -> "CONFIRMED".equals(b.getStatus()))
+                .filter(b -> BookingTimePolicy.ACTIVE_STATUSES.contains(b.getStatus()))
                 .collect(Collectors.groupingBy(
                         Booking::getCourtId,
                         Collectors.mapping(Booking::getStartHour, Collectors.toSet())

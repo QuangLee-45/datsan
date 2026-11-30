@@ -99,7 +99,7 @@ public class NearbyMapVenueService {
     );
 
     public List<NearbyMapVenueDto> findNearby(double lat, double lng, double radiusKm, LocalDate date) {
-        LocalDate targetDate = date != null ? date : LocalDate.now();
+        LocalDate targetDate = date != null ? date : LocalDate.now(BookingTimePolicy.VN_ZONE);
         int freePer4Courts = estimateRemainingSlots(targetDate, 4);
 
         List<VenueSummaryDto> registered = venueService.listVenues(targetDate);
@@ -297,10 +297,10 @@ public class NearbyMapVenueService {
     }
 
     private static int estimateRemainingSlots(LocalDate targetDate, int courtCount) {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(BookingTimePolicy.VN_ZONE);
         if (targetDate.isBefore(today)) return 0;
         if (targetDate.isAfter(today)) return courtCount * 16;
-        int cur = LocalTime.now().getHour();
+        int cur = LocalTime.now(BookingTimePolicy.VN_ZONE).getHour();
         int freePerCourt = 0;
         for (int h = 6; h < 22; h++) {
             if (h > cur) freePerCourt++;

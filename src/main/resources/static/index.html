@@ -302,6 +302,7 @@
   .swatch { width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
   .sw-free { background: #FFFFFF; }
   .sw-booked { background: var(--slot-booked); }
+  .sw-pending { background: #F59E0B; }
   .sw-own { background: var(--slot-own); }
   .sw-locked { background: var(--slot-locked); }
   .sw-selected { background: var(--slot-selected); border: 2px solid #111827; }
@@ -326,6 +327,8 @@
   .slot-cell.free:hover { background: #ECFDF5; }
   .slot-cell.selected { background: var(--slot-selected); box-shadow: inset 0 0 0 2px #111827; color: #064E3B; }
   .slot-cell.booked { background: var(--slot-booked); color: #FFFFFF; }
+  .slot-cell.pending-booked { background: #F59E0B; color: #FFFFFF; }
+  .slot-cell.pending-own { background: #F59E0B; color: #FFFFFF; box-shadow: inset 0 0 0 2px #0284C7; }
   .slot-cell.own-booked { background: var(--slot-own); color: #FFFFFF; }
   .slot-cell.past-booked { background: var(--slot-past-booked); color: #FEE2E2; }
   .slot-cell.locked { background: var(--slot-locked); color: #F1F5F9; cursor: not-allowed; }
@@ -353,16 +356,20 @@
   .bookings-table th, .bookings-table td { padding: 10px 8px; border-bottom: 1px solid #F1F5F9; text-align: left; font-size: 13px; }
   .bookings-table th { color: var(--green-dark); font-weight: 700; background: #F8FAFC; }
   .badge-status { display: inline-block; padding: 2px 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; }
+  .badge-pending { background: #FEF3C7; color: #92400E; }
   .badge-confirmed { background: #DCFCE7; color: #166534; }
   .badge-cancelled { background: #F1F5F9; color: #64748B; }
+  .btn-confirm { background: #DCFCE7; color: #166534; font-weight: 700; font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid #86EFAC; }
+  .btn-confirm:hover { background: #BBF7D0; }
   .btn-cancel { background: #FEE2E2; color: #991B1B; font-weight: 700; font-size: 12px; padding: 6px 10px; border-radius: 6px; }
   .btn-cancel:hover { background: #FECACA; }
 
   .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .admin-tab { background: #FFFFFF; color: var(--green-dark); border: 1px solid #CBD5E1; padding: 9px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 700; }
   .admin-tab.active { background: var(--green-dark); color: #FFFFFF; border-color: var(--green-dark); }
-  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
-  @media (max-width: 640px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
   .kpi-card { background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 12px; padding: 12px 14px; }
   .kpi-label { font-size: 12px; color: #4B5563; font-weight: 600; }
   .kpi-value { font-size: 20px; font-weight: 800; color: var(--green-dark); margin-top: 2px; }
@@ -553,9 +560,10 @@
 
       <div class="legend-bar">
         <span class="legend-item"><span class="swatch sw-free"></span> Trống</span>
-        <span class="legend-item"><span class="swatch sw-booked"></span> Đã đặt</span>
+        <span class="legend-item"><span class="swatch sw-pending"></span> Chờ xác nhận</span>
+        <span class="legend-item"><span class="swatch sw-booked"></span> Đã xác nhận</span>
         <span class="legend-item"><span class="swatch sw-own"></span> Của bạn</span>
-        <span class="legend-item"><span class="swatch sw-locked"></span> Khoá</span>
+        <span class="legend-item"><span class="swatch sw-locked"></span> Khoá (&lt;1h / qua giờ)</span>
         <span class="legend-item"><span class="swatch sw-selected"></span> Đang chọn</span>
         <button class="pricing-link" onclick="openPricingModal(true)">Xem sân &amp; bảng giá cụm này</button>
       </div>
@@ -563,7 +571,7 @@
   </div>
 
   <div class="notice-strip">
-    <strong>Lưu ý:</strong> Bảng lịch dưới đây chỉ thuộc <strong id="noticeVenueName">cụm sân đang chọn</strong> · Mỗi cụm sân có danh sách sân &amp; khung giờ hoàn toàn riêng biệt
+    <strong>Lưu ý:</strong> Bảng lịch dưới đây chỉ thuộc <strong id="noticeVenueName">cụm sân đang chọn</strong> · Người chơi chỉ được <strong>đặt sân &amp; huỷ sân trước giờ hoạt động ít nhất 1 tiếng</strong> · Đơn đặt mới sẽ ở trạng thái <strong>Chờ Admin xác nhận</strong>
   </div>
 
   <div id="matrixWrap" class="matrix-wrap">
@@ -611,6 +619,9 @@
         <strong style="color:var(--green-dark)">Các lượt đặt của bạn</strong>
         <button class="btn-book-gold" onclick="loadMyBookings()">Làm mới</button>
       </div>
+      <div style="font-size:12.5px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;padding:8px 12px;border-radius:8px;margin-bottom:10px">
+        ⏰ <strong>Quy định:</strong> Người chơi chỉ được đặt sân và huỷ sân trước giờ hoạt động ít nhất <strong>1 tiếng</strong>. Đơn mới tạo sẽ chờ Admin xác nhận.
+      </div>
       <div style="overflow-x:auto">
         <table class="bookings-table">
           <thead>
@@ -644,6 +655,7 @@
     <div class="admin-tabs">
       <button class="admin-tab active" id="admTab-courts" onclick="switchAdminTab('courts')">🏸 Quản lý cụm sân &amp; sân con</button>
       <button class="admin-tab" id="admTab-bookings" onclick="switchAdminTab('bookings')">🧾 Tất cả đơn đặt</button>
+      <button class="admin-tab" id="admTab-pricing" onclick="switchAdminTab('pricing')">💰 Cập nhật bảng giá</button>
       <button class="admin-tab" id="admTab-users" onclick="switchAdminTab('users')">👥 Phân quyền tài khoản</button>
     </div>
 
@@ -659,14 +671,21 @@
     <!-- Admin Tab 2: All Bookings -->
     <div id="admPane-bookings" class="section-card hidden">
       <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">Đơn xác nhận</div><div class="kpi-value" id="kpiConfirmed">0</div></div>
-        <div class="kpi-card"><div class="kpi-label">Đơn đã huỷ</div><div class="kpi-value" id="kpiCancelled">0</div></div>
-        <div class="kpi-card"><div class="kpi-label">Tổng doanh thu dự kiến</div><div class="kpi-value" id="kpiRevenue">0 đ</div></div>
+        <div class="kpi-card" style="background:#FFFBEB;border-color:#FDE68A"><div class="kpi-label">Chờ xác nhận</div><div class="kpi-value" style="color:#92400E" id="kpiPending">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Đã xác nhận</div><div class="kpi-value" id="kpiConfirmed">0</div></div>
+        <div class="kpi-card" style="background:#F8FAFC;border-color:#E2E8F0"><div class="kpi-label">Đã huỷ</div><div class="kpi-value" style="color:#64748B" id="kpiCancelled">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Doanh thu đã xác nhận</div><div class="kpi-value" id="kpiRevenue">0 đ</div></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
         <label style="font-size:13px;font-weight:700">Lọc theo ngày:</label>
         <input type="date" id="adminBookingDateFilter" class="form-control" style="width:auto" onchange="loadAdminBookings()">
-        <button class="btn-hero-solid" style="border:1px solid #CBD5E1" onclick="$('adminBookingDateFilter').value=''; loadAdminBookings()">Xem tất cả</button>
+        <select id="adminBookingStatusFilter" class="form-control" style="width:auto" onchange="loadAdminBookings()">
+          <option value="">Tất cả trạng thái</option>
+          <option value="PENDING">Chờ xác nhận</option>
+          <option value="CONFIRMED">Đã xác nhận</option>
+          <option value="CANCELLED">Đã huỷ</option>
+        </select>
+        <button class="btn-hero-solid" style="border:1px solid #CBD5E1" onclick="$('adminBookingDateFilter').value=''; $('adminBookingStatusFilter').value=''; loadAdminBookings()">Xem tất cả</button>
       </div>
       <div style="overflow-x:auto">
         <table class="bookings-table">
@@ -678,7 +697,19 @@
       </div>
     </div>
 
-    <!-- Admin Tab 3: User Roles -->
+    <!-- Admin Tab 3: Pricing Management -->
+    <div id="admPane-pricing" class="section-card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div>
+          <strong style="color:var(--green-dark)">Cập nhật bảng giá sân theo cụm sân &amp; từng sân con</strong>
+          <div style="font-size:12.5px;color:#4B5563">Giá hợp lệ từ 10.000đ/giờ trở lên — thay đổi áp dụng ngay trên Trang chủ, Bảng đặt lịch và Bảng giá</div>
+        </div>
+        <button class="btn-book-gold" onclick="saveAllAdminPrices()">💾 Lưu tất cả thay đổi</button>
+      </div>
+      <div id="adminPricingContainer"></div>
+    </div>
+
+    <!-- Admin Tab 4: User Roles -->
     <div id="admPane-users" class="section-card hidden">
       <strong style="color:var(--green-dark)">Danh sách tài khoản, Liên kết Gmail &amp; Phân quyền (GUEST / USER / ADMIN)</strong>
       <div style="overflow-x:auto">
@@ -925,7 +956,9 @@
       <button class="modal-close" onclick="closeModal('slotDetailModal')">×</button>
     </div>
     <div id="slotDetailContent" class="modal-summary-list"></div>
+    <div id="slotDetailRuleHint" class="hidden" style="font-size:12.5px;color:#B45309;margin-bottom:10px"></div>
     <div style="display:flex;gap:10px">
+      <button class="btn-confirm hidden" id="slotDetailConfirmBtn" style="flex:1;padding:11px;font-size:14px">✓ Xác nhận sân</button>
       <button class="btn-cancel hidden" id="slotDetailCancelBtn" style="flex:1;padding:11px;font-size:14px">Huỷ booking này</button>
       <button class="btn-primary-green" style="flex:1;background:#64748B" onclick="closeModal('slotDetailModal')">Đóng</button>
     </div>
@@ -945,6 +978,9 @@
       </thead>
       <tbody id="pricingTableBody"></tbody>
     </table>
+    <div id="pricingAdminActions" class="hidden" style="margin-top:12px;display:flex;justify-content:flex-end">
+      <button class="btn-book-gold" onclick="closeModal('pricingModal'); switchTab('admin'); switchAdminTab('pricing')">✏️ Cập nhật bảng giá (ADMIN)</button>
+    </div>
   </div>
 </div>
 
@@ -1016,6 +1052,22 @@ function toast(msg, ok = true) {
   t._timer = setTimeout(() => { t.style.display = "none"; }, 3800);
 }
 
+const BOOKING_STATUS_LABELS = {
+  PENDING: "Chờ xác nhận",
+  CONFIRMED: "Đã xác nhận",
+  CANCELLED: "Đã huỷ"
+};
+
+function statusLabel(status) {
+  return BOOKING_STATUS_LABELS[status] || status || "-";
+}
+
+function statusBadgeClass(status) {
+  if (status === "CONFIRMED") return "badge-confirmed";
+  if (status === "PENDING") return "badge-pending";
+  return "badge-cancelled";
+}
+
 function isAdmin() {
   return state.user && state.user.role === "ADMIN";
 }
@@ -1024,8 +1076,34 @@ function isOwnBooking(b) {
   return state.user && b.userId != null && b.userId === state.user.id;
 }
 
+function getSlotStartDate(dateStr, hour) {
+  const [y, m, d] = (dateStr || TODAY_STR).split("-").map(Number);
+  return new Date(y, m - 1, d, Number(hour), 0, 0, 0);
+}
+
+function isPastHour(dateStr, hour) {
+  return Date.now() > getSlotStartDate(dateStr, hour).getTime();
+}
+
+function isWithinOneHourOrPast(dateStr, hour) {
+  return Date.now() > getSlotStartDate(dateStr, hour).getTime() - 3600000;
+}
+
+function isSlotBlockedForBooking(dateStr, hour) {
+  if (isAdmin()) {
+    return Date.now() > getSlotStartDate(dateStr, hour).getTime() + 3600000;
+  }
+  return isWithinOneHourOrPast(dateStr, hour);
+}
+
+function canUserCancelBooking(b) {
+  if (!state.user || !b || b.status === "CANCELLED") return false;
+  if (isAdmin()) return true;
+  return isOwnBooking(b) && !isWithinOneHourOrPast(b.bookingDate, b.startHour);
+}
+
 function canInspectOrCancel(b) {
-  return Boolean(state.user && b.status === "CONFIRMED" && (isAdmin() || isOwnBooking(b)));
+  return Boolean(state.user && (b.status === "PENDING" || b.status === "CONFIRMED") && (isAdmin() || isOwnBooking(b)));
 }
 
 function updateHeroDate() {
@@ -1329,7 +1407,7 @@ async function loadVenueSchedule(venueId, dateStr) {
   const courts = state.venueSchedule.courts || [];
   for (const [k, item] of state.selected.entries()) {
     const entry = courts.find(s => s.court.id === item.courtId);
-    if (!entry || !entry.slots[item.hour] || isPastHour(state.date, item.hour)) {
+    if (!entry || !entry.slots[item.hour] || isSlotBlockedForBooking(state.date, item.hour)) {
       state.selected.delete(k);
     }
   }
@@ -1338,12 +1416,6 @@ async function loadVenueSchedule(venueId, dateStr) {
   renderMatrix();
   renderFooterSummary();
   syncSliderRange();
-}
-
-function isPastHour(dateStr, hour) {
-  if (dateStr < TODAY_STR) return true;
-  if (dateStr > TODAY_STR) return false;
-  return hour <= new Date().getHours();
 }
 
 /* ================= HOME: GEOLOCATION & NEARBY SEARCH ================= */
@@ -1773,38 +1845,59 @@ function renderMatrix() {
 
   const rows = courts.map(item => {
     const c = item.court;
-    const confirmedByHour = new Map();
+    const activeByHour = new Map();
     for (const b of (item.bookings || [])) {
-      if (b.status === "CONFIRMED") confirmedByHour.set(b.startHour, b);
+      if (b.status === "PENDING" || b.status === "CONFIRMED") {
+        activeByHour.set(b.startHour, b);
+      }
     }
 
     const cells = HOURS.map(h => {
       const key = `${c.id}:${h}`;
       const free = Boolean(item.slots[h]);
       const past = isPastHour(state.date, h);
-      const booking = confirmedByHour.get(h);
+      const blocked = isSlotBlockedForBooking(state.date, h);
+      const booking = activeByHour.get(h);
 
       let cls = "free";
       let label = "";
       let onclick = `toggleSlot(${c.id}, ${h})`;
+      let cellTitle = `${c.name} · ${h}h00–${h + 1}h00`;
 
       if (!free) {
         const own = booking && isOwnBooking(booking);
-        if (past) cls = "past-booked";
-        else if (own) cls = "own-booked";
-        else cls = "booked";
+        const isPending = booking && booking.status === "PENDING";
+        if (past) {
+          cls = "past-booked";
+        } else if (isPending) {
+          cls = own ? "pending-own" : "pending-booked";
+        } else if (own) {
+          cls = "own-booked";
+        } else {
+          cls = "booked";
+        }
 
-        label = own ? "Của bạn" : (booking && isAdmin() ? escapeHtml(booking.userName) : "Đã đặt");
+        if (isPending) {
+          label = own ? "Chờ duyệt" : (booking && isAdmin() ? `⏳ ${escapeHtml(booking.userName)}` : "Chờ duyệt");
+        } else {
+          label = own ? "Của bạn" : (booking && isAdmin() ? escapeHtml(booking.userName) : "Đã đặt");
+        }
         onclick = booking ? `openSlotDetail(${booking.id})` : "";
-      } else if (past) {
+      } else if (blocked) {
         cls = "locked";
-        onclick = "";
+        if (!past && !isAdmin()) {
+          label = "<1h";
+          cellTitle += " (Chỉ đặt trước giờ hoạt động ít nhất 1 tiếng)";
+          onclick = `toast('Người chơi chỉ được đặt sân trước giờ hoạt động ít nhất 1 tiếng', false)`;
+        } else {
+          onclick = "";
+        }
       } else if (state.selected.has(key)) {
         cls = "selected";
         label = `${h}h`;
       }
 
-      return `<td class="slot-cell ${cls}" ${onclick ? `onclick="${onclick}"` : ""} title="${escapeHtml(c.name)} · ${h}h00–${h + 1}h00">
+      return `<td class="slot-cell ${cls}" ${onclick ? `onclick="${onclick}"` : ""} title="${escapeHtml(cellTitle)}">
         ${label ? `<span class="cell-label">${label}</span>` : ""}
       </td>`;
     }).join("");
@@ -1823,6 +1916,12 @@ function renderMatrix() {
 }
 
 function toggleSlot(courtId, hour) {
+  if (isSlotBlockedForBooking(state.date, hour)) {
+    toast(isAdmin()
+      ? "Khung giờ này đã kết thúc trong quá khứ"
+      : "Người chơi chỉ được đặt sân trước giờ hoạt động ít nhất 1 tiếng", false);
+    return;
+  }
   const courts = state.venueSchedule?.courts || [];
   const key = `${courtId}:${hour}`;
   if (state.selected.has(key)) {
@@ -1945,6 +2044,7 @@ async function submitBookings() {
 
   const items = [...state.selected.values()];
   const createdBookings = [];
+  const errorMessages = [];
   let conflictCount = 0;
 
   for (const item of items) {
@@ -1973,6 +2073,9 @@ async function submitBookings() {
         btn.disabled = false;
         btn.textContent = "Xác nhận đặt sân";
         return;
+      } else {
+        const err = await res.json().catch(() => ({}));
+        if (err.message) errorMessages.push(err.message);
       }
     } catch {
       // handled below
@@ -1990,14 +2093,17 @@ async function submitBookings() {
       <div style="margin:6px 0"><strong>Danh sách khung giờ đã đặt (${createdBookings.length}):</strong></div>
       ${createdBookings.map(b => `
         <div style="padding:6px 8px;background:#fff;border-radius:8px;border:1px solid #BBF7D0;margin-bottom:6px">
-          <div>Mã đơn: <strong style="color:#006432">${escapeHtml(b.bookingCode || "#" + b.id)}</strong> · ${escapeHtml(b.venueName)} — ${escapeHtml(b.courtName)} (${b.startHour}h00–${b.startHour + 1}h00, ${escapeHtml(b.bookingDate)})</div>
+          <div>Mã đơn: <strong style="color:#006432">${escapeHtml(b.bookingCode || "#" + b.id)}</strong> · ${escapeHtml(b.venueName)} — ${escapeHtml(b.courtName)} (${b.startHour}h00–${b.startHour + 1}h00, ${escapeHtml(b.bookingDate)}) · <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span></div>
           <div style="font-size:12px;color:#4B5563">Tiền sân: <strong>${fmtMoney(b.totalPrice)} đ</strong> · <a href="${escapeHtml(b.googleMapsUrl)}" target="_blank" rel="noopener" style="color:#0284C7;font-weight:700">Chỉ đường Google Maps ↗</a></div>
         </div>
       `).join("")}
       <div><strong>Tổng cộng:</strong> <span style="color:#006432;font-weight:800">${fmtMoney(total)} đ</span></div>
       ${conflictCount > 0 ? `<div style="color:#DC2626;margin-top:6px">Lưu ý: ${conflictCount} khung giờ vừa có người đặt trước bạn.</div>` : ""}
+      ${errorMessages.length > 0 ? `<div style="color:#B45309;margin-top:6px">${escapeHtml(errorMessages[0])}</div>` : ""}
     `;
     $("receiptModal").classList.remove("hidden");
+  } else if (errorMessages.length > 0) {
+    toast(errorMessages[0], false);
   } else if (conflictCount > 0) {
     toast("Khung giờ bạn chọn vừa có người đặt trước!", false);
   } else {
@@ -2029,17 +2135,38 @@ async function openSlotDetail(bookingId) {
       ${b.phone ? `<div><strong>Số điện thoại:</strong> ${escapeHtml(b.phone)}</div>` : ""}
       ${b.note ? `<div><strong>Ghi chú:</strong> ${escapeHtml(b.note)}</div>` : ""}
       <div><strong>Tiền sân:</strong> ${fmtMoney(b.totalPrice)} đ</div>
-      <div><strong>Trạng thái:</strong> ${escapeHtml(b.status)}</div>
+      <div><strong>Trạng thái:</strong> <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span></div>
     `;
-    const cancelBtn = $("slotDetailCancelBtn");
-    if (canInspectOrCancel(b)) {
-      cancelBtn.classList.remove("hidden");
-      cancelBtn.onclick = async () => {
-        await cancelBooking(b.id);
+
+    const confirmBtn = $("slotDetailConfirmBtn");
+    if (isAdmin() && b.status === "PENDING") {
+      confirmBtn.classList.remove("hidden");
+      confirmBtn.onclick = async () => {
+        await confirmBookingAdmin(b.id);
         closeModal("slotDetailModal");
       };
     } else {
+      confirmBtn.classList.add("hidden");
+    }
+
+    const cancelBtn = $("slotDetailCancelBtn");
+    const ruleHint = $("slotDetailRuleHint");
+    if (canUserCancelBooking(b)) {
+      cancelBtn.classList.remove("hidden");
+      cancelBtn.onclick = async () => {
+        if (isAdmin()) await cancelBookingAdmin(b.id);
+        else await cancelBooking(b.id);
+        closeModal("slotDetailModal");
+      };
+      ruleHint.classList.add("hidden");
+    } else {
       cancelBtn.classList.add("hidden");
+      if (b.status !== "CANCELLED" && !isAdmin() && isOwnBooking(b) && isWithinOneHourOrPast(b.bookingDate, b.startHour)) {
+        ruleHint.textContent = "⏰ Đã quá hạn huỷ sân (người chơi chỉ được huỷ trước giờ hoạt động ít nhất 1 tiếng).";
+        ruleHint.classList.remove("hidden");
+      } else {
+        ruleHint.classList.add("hidden");
+      }
     }
     $("slotDetailModal").classList.remove("hidden");
   } catch {
@@ -2054,7 +2181,29 @@ async function cancelBooking(id) {
     await refreshCurrentData();
   } else {
     const err = await res.json().catch(() => ({}));
-    toast(err.message || `Không có quyền huỷ đơn #${id}`, false);
+    toast(err.message || `Không thể huỷ đơn #${id}`, false);
+  }
+}
+
+async function confirmBookingAdmin(id) {
+  const res = await fetch(`${API}/admin/bookings/${id}/confirm`, { method: "PATCH" });
+  if (res.ok) {
+    toast(`Đã xác nhận đơn #${id}!`);
+    await refreshCurrentData();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    toast(err.message || `Không thể xác nhận đơn #${id}`, false);
+  }
+}
+
+async function cancelBookingAdmin(id) {
+  const res = await fetch(`${API}/admin/bookings/${id}/cancel`, { method: "PATCH" });
+  if (res.ok) {
+    toast(`Đã huỷ đơn #${id} — khung giờ đã mở lại!`);
+    await refreshCurrentData();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    toast(err.message || `Không thể huỷ đơn #${id}`, false);
   }
 }
 
@@ -2070,7 +2219,14 @@ async function loadMyBookings() {
     return;
   }
 
-  $("myBookingsBody").innerHTML = list.map(b => `
+  $("myBookingsBody").innerHTML = list.map(b => {
+    let actionHtml = "-";
+    if (b.status !== "CANCELLED") {
+      actionHtml = canUserCancelBooking(b)
+        ? `<button class="btn-cancel" onclick="cancelBooking(${b.id})">Huỷ sân</button>`
+        : `<span style="font-size:12px;color:#94A3B8" title="Chỉ được huỷ trước giờ chơi ít nhất 1 tiếng">Quá hạn huỷ (&lt;1h)</span>`;
+    }
+    return `
     <tr>
       <td><strong>${escapeHtml(b.bookingCode || "#" + b.id)}</strong></td>
       <td>
@@ -2080,10 +2236,10 @@ async function loadMyBookings() {
       <td>${escapeHtml(b.bookingDate)}<br><small>${b.startHour}h00 – ${b.startHour + 1}h00</small></td>
       <td>${escapeHtml(b.phone || "-")}${b.note ? `<br><small style="color:#64748B">${escapeHtml(b.note)}</small>` : ""}</td>
       <td><strong>${fmtMoney(b.totalPrice)} đ</strong></td>
-      <td><span class="badge-status ${b.status === "CONFIRMED" ? "badge-confirmed" : "badge-cancelled"}">${escapeHtml(b.status)}</span></td>
-      <td>${b.status === "CONFIRMED" ? `<button class="btn-cancel" onclick="cancelBooking(${b.id})">Huỷ sân</button>` : "-"}</td>
-    </tr>
-  `).join("");
+      <td><span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span></td>
+      <td>${actionHtml}</td>
+    </tr>`;
+  }).join("");
 }
 
 /* ================= GOOGLE MAPS EXPLORER (BY VENUE) ================= */
@@ -2166,15 +2322,16 @@ function selectMapVenue(key) {
   };
 }
 
-/* ================= ADMIN PANEL (VENUES + COURTS + BOOKINGS + USERS) ================= */
+/* ================= ADMIN PANEL (VENUES + COURTS + BOOKINGS + PRICING + USERS) ================= */
 function switchAdminTab(tab) {
   state.adminTab = tab;
-  ["courts", "bookings", "users"].forEach(t => {
+  ["courts", "bookings", "pricing", "users"].forEach(t => {
     $(`admTab-${t}`).classList.toggle("active", t === tab);
     $(`admPane-${t}`).classList.toggle("hidden", t !== tab);
   });
   if (tab === "courts") loadAdminVenuesAndCourts();
   if (tab === "bookings") loadAdminBookings();
+  if (tab === "pricing") loadAdminPricing();
   if (tab === "users") loadAdminUsers();
 }
 
@@ -2332,11 +2489,17 @@ async function deleteCourt(courtId, courtName) {
 async function loadAdminBookings() {
   if (!isAdmin()) return;
   const dateFilter = $("adminBookingDateFilter").value;
-  const url = dateFilter ? `${API}/admin/bookings?date=${encodeURIComponent(dateFilter)}` : `${API}/admin/bookings`;
+  const statusFilter = $("adminBookingStatusFilter").value;
+  const params = new URLSearchParams();
+  if (dateFilter) params.set("date", dateFilter);
+  if (statusFilter) params.set("status", statusFilter);
+  const qs = params.toString();
+  const url = qs ? `${API}/admin/bookings?${qs}` : `${API}/admin/bookings`;
   const res = await fetch(url);
   if (!res.ok) return toast("Không tải được danh sách đơn đặt", false);
   const data = await res.json();
 
+  $("kpiPending").textContent = data.pendingCount ?? 0;
   $("kpiConfirmed").textContent = data.confirmedCount ?? 0;
   $("kpiCancelled").textContent = data.cancelledCount ?? 0;
   $("kpiRevenue").textContent = fmtMoney(data.totalRevenue || 0) + " đ";
@@ -2347,7 +2510,18 @@ async function loadAdminBookings() {
     return;
   }
 
-  $("adminBookingsBody").innerHTML = list.map(b => `
+  $("adminBookingsBody").innerHTML = list.map(b => {
+    let actionHtml = "-";
+    if (b.status === "PENDING") {
+      actionHtml = `
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn-confirm" onclick="confirmBookingAdmin(${b.id})">✓ Xác nhận</button>
+          <button class="btn-cancel" onclick="cancelBookingAdmin(${b.id})">Huỷ sân</button>
+        </div>`;
+    } else if (b.status === "CONFIRMED") {
+      actionHtml = `<button class="btn-cancel" onclick="cancelBookingAdmin(${b.id})">Huỷ sân</button>`;
+    }
+    return `
     <tr>
       <td><strong>${escapeHtml(b.bookingCode || "#" + b.id)}</strong></td>
       <td><strong>${escapeHtml(b.venueName || "-")}</strong><br><small>${escapeHtml(b.courtName)}</small></td>
@@ -2355,10 +2529,123 @@ async function loadAdminBookings() {
       <td>${escapeHtml(b.userName)}${b.userEmail ? `<br><small style="color:#64748B">${escapeHtml(b.userEmail)}</small>` : ""}</td>
       <td>${escapeHtml(b.phone || "-")}${b.note ? `<br><small style="color:#64748B">${escapeHtml(b.note)}</small>` : ""}</td>
       <td><strong>${fmtMoney(b.totalPrice)} đ</strong></td>
-      <td><span class="badge-status ${b.status === "CONFIRMED" ? "badge-confirmed" : "badge-cancelled"}">${escapeHtml(b.status)}</span></td>
-      <td>${b.status === "CONFIRMED" ? `<button class="btn-cancel" onclick="cancelBooking(${b.id})">Huỷ đơn</button>` : "-"}</td>
-    </tr>
-  `).join("");
+      <td><span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span></td>
+      <td>${actionHtml}</td>
+    </tr>`;
+  }).join("");
+}
+
+async function loadAdminPricing() {
+  if (!isAdmin()) return;
+  const res = await fetch(`${API}/admin/pricing`);
+  if (!res.ok) return toast("Không tải được bảng giá quản trị", false);
+  const venues = await res.json();
+  if (!venues.length) {
+    $("adminPricingContainer").innerHTML = `<div style="text-align:center;color:#64748B;padding:16px">Chưa có cụm sân nào.</div>`;
+    return;
+  }
+
+  $("adminPricingContainer").innerHTML = venues.map(v => {
+    const courts = v.courts || [];
+    const rangeLabel = courts.length
+      ? (v.minPrice === v.maxPrice ? `${fmtMoney(v.minPrice)}đ/h` : `${fmtMoney(v.minPrice)}đ – ${fmtMoney(v.maxPrice)}đ/h`)
+      : "Chưa có sân";
+    return `
+      <div class="venue-admin-box">
+        <div class="venue-admin-head">
+          <div>
+            <strong style="color:#005A32;font-size:15px">${escapeHtml(v.venueName)}</strong>
+            <div style="font-size:12.5px;color:#4B5563">📍 ${escapeHtml(v.address || "-")} · Hiện tại: <strong>${rangeLabel}</strong></div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <input type="number" id="uniformPrice-${v.venueId}" class="form-control" style="width:140px;padding:6px 10px" placeholder="Đồng giá (đ/h)" min="10000" step="5000" value="${v.minPrice || 80000}">
+            <button class="btn-book-gold" style="padding:7px 12px" onclick="applyVenueUniformPrice(${v.venueId})">Áp dụng cả cụm</button>
+          </div>
+        </div>
+        <table class="bookings-table" style="background:#fff;border-radius:8px;overflow:hidden">
+          <thead><tr><th>ID</th><th>Tên sân con</th><th>Giá hiện tại</th><th>Giá mới (VNĐ/giờ)</th><th>Cập nhật</th></tr></thead>
+          <tbody>
+            ${courts.length ? courts.map(c => `
+              <tr>
+                <td>#${c.id}</td>
+                <td><strong>${escapeHtml(c.name)}</strong></td>
+                <td style="color:#006432;font-weight:700">${fmtMoney(c.pricePerHour)} đ</td>
+                <td>
+                  <input type="number" class="form-control admin-court-price-input" data-court-id="${c.id}" id="priceInput-${c.id}"
+                         style="width:150px;padding:6px 10px" min="10000" max="5000000" step="5000" value="${c.pricePerHour || 80000}">
+                </td>
+                <td>
+                  <button class="btn-confirm" onclick="saveCourtPrice(${c.id})">💾 Lưu giá</button>
+                </td>
+              </tr>
+            `).join("") : `<tr><td colspan="5" style="color:#64748B;text-align:center">Chưa có sân con</td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+  }).join("");
+}
+
+async function saveCourtPrice(courtId) {
+  const input = $(`priceInput-${courtId}`);
+  const pricePerHour = Number(input ? input.value : 0);
+  if (!Number.isFinite(pricePerHour) || pricePerHour < 10000) {
+    return toast("Giá sân phải từ 10.000đ/giờ trở lên", false);
+  }
+  const res = await fetch(`${API}/admin/pricing/courts/${courtId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pricePerHour })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return toast(err.message || "Không cập nhật được giá sân", false);
+  }
+  toast(`Đã cập nhật giá sân #${courtId} thành ${fmtMoney(pricePerHour)} đ/giờ!`);
+  await refreshCurrentData();
+}
+
+async function applyVenueUniformPrice(venueId) {
+  const input = $(`uniformPrice-${venueId}`);
+  const pricePerHour = Number(input ? input.value : 0);
+  if (!Number.isFinite(pricePerHour) || pricePerHour < 10000) {
+    return toast("Giá đồng loạt phải từ 10.000đ/giờ trở lên", false);
+  }
+  const res = await fetch(`${API}/admin/pricing/venues/${venueId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pricePerHour })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return toast(err.message || "Không thể áp dụng đồng giá cụm sân", false);
+  }
+  toast(`Đã cập nhật đồng giá ${fmtMoney(pricePerHour)} đ/giờ cho toàn bộ sân trong cụm!`);
+  await refreshCurrentData();
+}
+
+async function saveAllAdminPrices() {
+  const inputs = [...document.querySelectorAll(".admin-court-price-input")];
+  if (!inputs.length) return toast("Không có sân nào để cập nhật", false);
+  const items = inputs.map(el => ({
+    courtId: Number(el.dataset.courtId),
+    pricePerHour: Number(el.value)
+  }));
+  const invalid = items.find(x => !Number.isFinite(x.pricePerHour) || x.pricePerHour < 10000);
+  if (invalid) {
+    return toast("Mỗi sân phải có giá hợp lệ từ 10.000đ/giờ trở lên", false);
+  }
+  const res = await fetch(`${API}/admin/pricing/batch`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return toast(err.message || "Không lưu được bảng giá", false);
+  }
+  const data = await res.json();
+  toast(`Đã cập nhật bảng giá cho ${data.updatedCount || items.length} sân!`);
+  await refreshCurrentData();
 }
 
 async function loadAdminUsers() {
@@ -2400,6 +2687,7 @@ async function changeUserRole(userId, role) {
 
 /* ================= PRICING MODAL ================= */
 function openPricingModal(onlyActiveVenue = false) {
+  $("pricingAdminActions").classList.toggle("hidden", !isAdmin());
   if (onlyActiveVenue && state.venueSchedule) {
     const v = state.venueSchedule.venue;
     $("pricingModalTitle").textContent = `🏸 Bảng giá · ${v.name}`;

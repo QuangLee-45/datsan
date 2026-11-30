@@ -62,6 +62,9 @@ public class CourtService {
             existing.setLocation(input.getLocation().trim());
         }
         if (input.getPricePerHour() != null) {
+            if (input.getPricePerHour() < 10000) {
+                throw new IllegalArgumentException("Giá sân phải từ 10.000đ/giờ trở lên");
+            }
             existing.setPricePerHour(input.getPricePerHour());
         }
         existing.setLatitude(input.getLatitude());
@@ -91,7 +94,7 @@ public class CourtService {
             throw new NoSuchElementException("Court not found");
         }
         Set<Integer> taken = bookingRepo
-                .findByCourtIdAndBookingDateAndStatus(courtId, date, "CONFIRMED")
+                .findByCourtIdAndBookingDateAndStatusIn(courtId, date, BookingTimePolicy.ACTIVE_STATUSES)
                 .stream()
                 .map(Booking::getStartHour)
                 .collect(Collectors.toSet());
@@ -116,12 +119,12 @@ public class CourtService {
         return courts.stream().map(court -> {
             List<Booking> rawBookings = byCourt.getOrDefault(court.getId(), List.of());
             Set<Integer> taken = rawBookings.stream()
-                    .filter(b -> "CONFIRMED".equals(b.getStatus()))
+                    .filter(b -> BookingTimePolicy.ACTIVE_STATUSES.contains(b.getStatus()))
                     .map(Booking::getStartHour)
                     .collect(Collectors.toSet());
 
             List<Booking> visibleBookings = rawBookings.stream()
-                    .filter(b -> "CONFIRMED".equals(b.getStatus()))
+                    .filter(b -> BookingTimePolicy.ACTIVE_STATUSES.contains(b.getStatus()))
                     .map(b -> sanitizeForViewer(b, isAdmin, viewerId))
                     .toList();
 

@@ -10,6 +10,7 @@ import com.example.booking.repository.CourtRepository;
 import com.example.booking.repository.VenueRepository;
 import com.example.booking.security.AppUserPrincipal;
 import com.example.booking.service.BookingService;
+import com.example.booking.service.BookingTimePolicy;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +45,7 @@ public class BookingController {
     private final BookingRepository bookingRepo;
     private final CourtRepository courtRepo;
     private final VenueRepository venueRepo;
+    private final BookingTimePolicy timePolicy;
 
     @PostMapping
     public ResponseEntity<Booking> book(
@@ -103,6 +105,8 @@ public class BookingController {
         if (!isAdmin && !isOwner) {
             throw new AccessDeniedException("Bạn chỉ có thể huỷ lịch đặt của chính mình");
         }
+
+        timePolicy.validateCanCancel(b, isAdmin);
 
         b.setStatus("CANCELLED");
         bookingRepo.save(b);

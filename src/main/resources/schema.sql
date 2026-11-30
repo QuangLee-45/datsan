@@ -65,7 +65,8 @@ ALTER TABLE bookings ADD COLUMN IF NOT EXISTS booking_code VARCHAR(32);
 DELETE FROM bookings WHERE court_id IN (SELECT id FROM courts WHERE name LIKE 'Sân test %');
 DELETE FROM courts WHERE name LIKE 'Sân test %';
 
--- Last line of defense: 1 court + 1 date + 1 hour can have at most 1 CONFIRMED booking
-CREATE UNIQUE INDEX IF NOT EXISTS uq_booking_slot_confirmed
+-- Last line of defense: 1 court + 1 date + 1 hour can have at most 1 active (PENDING or CONFIRMED) booking
+DROP INDEX IF EXISTS uq_booking_slot_confirmed;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_booking_slot_active
     ON bookings (court_id, booking_date, start_hour)
-    WHERE status = 'CONFIRMED';
+    WHERE status IN ('PENDING', 'CONFIRMED');

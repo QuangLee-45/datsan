@@ -10,7 +10,10 @@ import com.example.booking.repository.VenueRepository;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,6 +22,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -34,7 +38,8 @@ public class AdminBookingController {
 
     @GetMapping
     public Map<String, Object> listAll(
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) String status) {
         Map<Long, Court> courtMap = courtRepo.findAll().stream()
                 .collect(Collectors.toMap(Court::getId, Function.identity()));
         Map<Long, Venue> venueMap = venueRepo.findAll().stream()
@@ -45,7 +50,7 @@ public class AdminBookingController {
             raw = raw.stream().filter(b -> date.equals(b.getBookingDate())).toList();
         }
 
-        List<BookingDetailDto> dtos = raw.stream()
+        List<BookingDetailDto> allForDate = raw.stream()
                 .map(b -> {
                     Court c = courtMap.get(b.getCourtId());
                     Venue v = (c != null && c.getVenueId() != null) ? venueMap.get(c.getVenueId()) : null;
@@ -53,18 +58,56 @@ public class AdminBookingController {
                 })
                 .toList();
 
-        long confirmedCount = dtos.stream().filter(b -> "CONFIRMED".equals(b.status())).count();
-        long cancelledCount = dtos.stream().filter(b -> "CANCELLED".equals(b.status())).count();
-        long totalRevenue = dtos.stream()
+        long pendingCount = allForDate.stream().filter(b -> "PENDING".equals(b.status())).count();
+        long confirmedCount = allForDate.stream().filter(b -> "CONFIRMED".equals(b.status())).count();
+        long cancelledCount = allForDate.stream().filter(b -> "CANCELLED".equals(b.status())).count();
+        long totalRevenue = allForDate.stream()
                 .filter(b -> "CONFIRMED".equals(b.status()))
                 .mapToLong(b -> b.totalPrice() != null ? b.totalPrice() : 0L)
                 .sum();
 
+        List<BookingDetailDto> filtered = (status != null && !status.isBlank())
+                ? allForDate.stream().filter(b -> status.equalsIgnoreCase(b.status())).toList()
+                : allForDate;
+
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("bookings", dtos);
+        result.put("bookings", filtered);
+        result.put("pendingCount", pendingCount);
         result.put("confirmedCount", confirmedCount);
         result.put("cancelledCount", cancelledCount);
         result.put("totalRevenue", totalRevenue);
         return result;
+    }
+
+    @PatchMapping("/{id}/confirm")
+    @Transactional
+    public BookingDetailDto confirm(@PathVariable Long id) {
+        Booking b = bookingRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Booking not found"));
+        if ("CANCELLED".equals(b.getStatus())) {
+            throw new IllegalStateException("Không thể xác nhận đơn đã bị huỷ");
+        }
+        b.setStatus("CONFIRMED");
+        Booking saved = bookingRepo.save(b);
+        return toDetail(saved);
+    }
+
+    @PatchMapping("/{id}/cancel")
+    @Transactional
+    public BookingDetailDto cancel(@PathVariable Long id) {
+        Booking b = bookingRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Booking not found"));
+        if ("CANCELLED".equals(b.getStatus())) {
+            throw new IllegalStateException("Đơn đặt sân này đã bị huỷ trước đó");
+        }
+        b.setStatus("CANCELLED");
+        Booking saved = bookingRepo.save(b);
+        return toDetail(saved);
+    }
+
+    private BookingDetailDto toDetail(Booking b) {
+        Court c = courtRepo.findById(b.getCourtId()).orElse(null);
+        Venue v = (c != null && c.getVenueId() != null) ? venueRepo.findById(c.getVenueId()).orElse(null) : null;
+        return BookingDetailDto.from(b, c, v);
     }
 }
