@@ -2,12 +2,15 @@ package com.example.booking.config;
 
 import com.example.booking.entity.Club;
 import com.example.booking.entity.Court;
+import com.example.booking.entity.ExploreItem;
 import com.example.booking.entity.User;
 import com.example.booking.entity.Venue;
 import com.example.booking.repository.ClubRepository;
 import com.example.booking.repository.CourtRepository;
+import com.example.booking.repository.ExploreItemRepository;
 import com.example.booking.repository.UserRepository;
 import com.example.booking.repository.VenueRepository;
+import com.example.booking.service.BookingTimePolicy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -17,6 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -30,6 +34,7 @@ public class DataSeeder implements ApplicationRunner {
     private final VenueRepository venueRepo;
     private final CourtRepository courtRepo;
     private final ClubRepository clubRepo;
+    private final ExploreItemRepository exploreItemRepo;
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -46,7 +51,9 @@ public class DataSeeder implements ApplicationRunner {
         ensureVenueCourts(venues.get(2), new int[]{90000, 100000, 110000});
         ensureVenueCourts(venues.get(3), new int[]{100000, 100000, 120000});
         ensureClubs();
-        log.info("DataSeeder completed ({} venues, {} clubs)", venues.size(), clubRepo.count());
+        ensureExploreItems(venues);
+        log.info("DataSeeder completed ({} venues, {} clubs, {} explore items)",
+                venues.size(), clubRepo.count(), exploreItemRepo.count());
     }
 
     private void ensureClubs() {
@@ -270,6 +277,176 @@ public class DataSeeder implements ApplicationRunner {
                         .baseMembers(26)
                         .featured(true)
                         .build()
+        ));
+    }
+
+    private void ensureExploreItems(List<Venue> venues) {
+        if (exploreItemRepo.count() > 0) {
+            return;
+        }
+        LocalDate today = LocalDate.now(BookingTimePolicy.VN_ZONE);
+        LocalDate tomorrow = today.plusDays(1);
+        Venue phuTho = venues.get(0);
+        Venue tienSon = venues.size() > 1 ? venues.get(1) : phuTho;
+        Venue cauGiay = venues.size() > 2 ? venues.get(2) : phuTho;
+
+        exploreItemRepo.saveAll(List.of(
+                // 6 SOCIAL
+                ExploreItem.builder()
+                        .category("SOCIAL").title("SOCIAL CẦU LÔNG TỐI HÒA PHƯỚC")
+                        .venueName("T&T Badminton").address("534 Phạm Hùng, Hòa Vang, Đà Nẵng").city("Đà Nẵng")
+                        .latitude(15.9835).longitude(108.2136).sport("Cầu lông")
+                        .tagLabel("Social").skillLevel("Mọi trình độ").courtInfo("Sân 1 - 2")
+                        .eventDate(today).startTime("18:00").endTime("21:00").timeOfDay("Tối")
+                        .price(60000).priceUnit("vé").maxSpots(16).baseBooked(6)
+                        .perks("Đã bao gồm cầu & nước suối").coachOrHost("Host Minh Quân").build(),
+                ExploreItem.builder()
+                        .category("SOCIAL").title("XÉ VÉ CHIỀU HÒA XUÂN")
+                        .venueName("Sân cầu lông Eleven").address("184 Phan Triêm, Cẩm Lệ, Đà Nẵng").city("Đà Nẵng")
+                        .latitude(16.0031).longitude(108.2225).sport("Cầu lông")
+                        .tagLabel("Xé vé").skillLevel("TB+").courtInfo("Sân 1 - 2 - 3")
+                        .eventDate(today).startTime("17:00").endTime("20:00").timeOfDay("Chiều")
+                        .price(70000).priceUnit("vé").maxSpots(24).baseBooked(9)
+                        .perks("Có Host chia cặp đều trình").coachOrHost("Host Thanh Hải").build(),
+                ExploreItem.builder()
+                        .category("SOCIAL").title("Social Pickleball 2.0 - 3.0")
+                        .venueName("An Bình Pickleball Đà Nẵng").address("Hải Châu, Đà Nẵng").city("Đà Nẵng")
+                        .latitude(16.0462).longitude(108.2116).sport("Pickleball")
+                        .tagLabel("Social").skillLevel("2.0 -> 3.0").courtInfo("Sân 1")
+                        .eventDate(today).startTime("16:00").endTime("20:00").timeOfDay("Chiều")
+                        .price(55000).priceUnit("vé").maxSpots(12).baseBooked(4)
+                        .perks("Cho mượn vợt cho người mới").coachOrHost("Host Bảo Châu").build(),
+                ExploreItem.builder()
+                        .category("SOCIAL").title("XÉ VÉ CẦU LÔNG PHÚ THỌ")
+                        .venueId(phuTho.getId()).venueName(phuTho.getName()).address(phuTho.getAddress()).city("TP.HCM")
+                        .latitude(phuTho.getLatitude()).longitude(phuTho.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Xé vé").skillLevel("Trung bình").courtInfo("Sân 1 - 2")
+                        .eventDate(today).startTime("19:00").endTime("22:00").timeOfDay("Tối")
+                        .price(80000).priceUnit("vé").maxSpots(16).baseBooked(10)
+                        .perks("Cầu thi đấu Yonex AS50").coachOrHost("Host Thành Đạt").build(),
+                ExploreItem.builder()
+                        .category("SOCIAL").title("Social Cầu Lông Sáng Cầu Giấy")
+                        .venueId(cauGiay.getId()).venueName(cauGiay.getName()).address(cauGiay.getAddress()).city("Hà Nội")
+                        .latitude(cauGiay.getLatitude()).longitude(cauGiay.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Social").skillLevel("1.5 -> 3.5").courtInfo("Sân 2 - 3")
+                        .eventDate(tomorrow).startTime("07:00").endTime("10:00").timeOfDay("Sáng")
+                        .price(75000).priceUnit("vé").maxSpots(16).baseBooked(5)
+                        .perks("Miễn phí gửi xe & trà đá").coachOrHost("Host Tuấn Anh").build(),
+                ExploreItem.builder()
+                        .category("SOCIAL").title("Social Giao Lưu Tiên Sơn")
+                        .venueId(tienSon.getId()).venueName(tienSon.getName()).address(tienSon.getAddress()).city("Đà Nẵng")
+                        .latitude(tienSon.getLatitude()).longitude(tienSon.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Social").skillLevel("Mọi trình độ").courtInfo("Sân 1 - 3")
+                        .eventDate(tomorrow).startTime("18:30").endTime("21:30").timeOfDay("Tối")
+                        .price(65000).priceUnit("vé").maxSpots(18).baseBooked(7)
+                        .perks("Đánh xoay vòng liên tục không chờ lâu").coachOrHost("Host Hoàng Nam").build(),
+
+                // 3 EVENT
+                ExploreItem.builder()
+                        .category("EVENT").title("Xé vé 18h00-22h00 · #sukiensocial")
+                        .subtitle("Sự kiện giao lưu đánh đôi cuối tuần")
+                        .venueId(tienSon.getId()).venueName(tienSon.getName()).address(tienSon.getAddress()).city("Đà Nẵng")
+                        .latitude(tienSon.getLatitude()).longitude(tienSon.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Xé vé").skillLevel("Mọi trình độ").courtInfo("Sân 1 - 2 - 3")
+                        .eventDate(today).startTime("18:00").endTime("22:00").timeOfDay("Tối")
+                        .price(60000).priceUnit("vé").maxSpots(16).baseBooked(10)
+                        .perks("Mỗi vé free 1 nước suối").coachOrHost("Anh Linh và 9 người khác").build(),
+                ExploreItem.builder()
+                        .category("EVENT").title("Social sáng · Giao hữu Cầu lông")
+                        .subtitle("Sự kiện mới #sukiensocial")
+                        .venueId(phuTho.getId()).venueName(phuTho.getName()).address(phuTho.getAddress()).city("TP.HCM")
+                        .latitude(phuTho.getLatitude()).longitude(phuTho.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Social").skillLevel("2.0 -> 3.0").courtInfo("Sân 3 - 4")
+                        .eventDate(tomorrow).startTime("08:00").endTime("12:00").timeOfDay("Sáng")
+                        .price(75000).priceUnit("vé").maxSpots(24).baseBooked(8)
+                        .perks("Chia bảng đánh vòng tròn vui vẻ").coachOrHost("CLB Phú Thọ").build(),
+                ExploreItem.builder()
+                        .category("EVENT").title("Drill & Social Newbie")
+                        .subtitle("Luyện tập kỹ thuật cơ bản & ghép trận")
+                        .venueId(cauGiay.getId()).venueName(cauGiay.getName()).address(cauGiay.getAddress()).city("Hà Nội")
+                        .latitude(cauGiay.getLatitude()).longitude(cauGiay.getLongitude()).sport("Pickleball")
+                        .tagLabel("Social").skillLevel("1.0 -> 2.5").courtInfo("Pickleball 1 - 2")
+                        .eventDate(tomorrow).startTime("13:00").endTime("17:00").timeOfDay("Chiều")
+                        .price(50000).priceUnit("vé").maxSpots(16).baseBooked(10)
+                        .perks("Có HLV hướng dẫn 30 phút đầu").coachOrHost("Loan và 9 người khác").build(),
+
+                // 3 MEMBERSHIP
+                ExploreItem.builder()
+                        .category("MEMBERSHIP").title("Morning Class 500K (6h-12h)")
+                        .subtitle("Ưu đãi gói hội viên mới #uudaigoihovien")
+                        .venueId(tienSon.getId()).venueName(tienSon.getName()).address(tienSon.getAddress()).city("Đà Nẵng")
+                        .latitude(tienSon.getLatitude()).longitude(tienSon.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Thẻ hội viên").durationText("1 Tháng").salePeriod("Không giới hạn")
+                        .price(500000).priceUnit("gói").maxSpots(100).baseBooked(12)
+                        .perks("Giảm 20% tiền sân khung giờ sáng").build(),
+                ExploreItem.builder()
+                        .category("MEMBERSHIP").title("Membership 3 tháng liên tiếp")
+                        .subtitle("Trở thành hội viên thân thiết với giá ưu đãi")
+                        .venueId(phuTho.getId()).venueName(phuTho.getName()).address(phuTho.getAddress()).city("TP.HCM")
+                        .latitude(phuTho.getLatitude()).longitude(phuTho.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Thẻ hội viên").durationText("3 Tháng").salePeriod("Không giới hạn")
+                        .price(1500000).priceUnit("gói").maxSpots(80).baseBooked(18)
+                        .perks("Tặng 2 giờ đặt sân miễn phí & giữ tủ đồ").build(),
+                ExploreItem.builder()
+                        .category("MEMBERSHIP").title("Thẻ Social Sáng & Trưa")
+                        .subtitle("Ưu đãi gói hội viên mới #uudaigoihovien")
+                        .venueId(cauGiay.getId()).venueName(cauGiay.getName()).address(cauGiay.getAddress()).city("Hà Nội")
+                        .latitude(cauGiay.getLatitude()).longitude(cauGiay.getLongitude()).sport("Pickleball")
+                        .tagLabel("Thẻ Social").durationText("1 Tháng").salePeriod("06:00 - 14:00")
+                        .price(750000).priceUnit("gói").maxSpots(50).baseBooked(9)
+                        .perks("Vào tất cả buổi Social sáng miễn phí").build(),
+
+                // 3 COURSE
+                ExploreItem.builder()
+                        .category("COURSE").title("Lớp học Cầu lông Cơ bản – Nâng cao")
+                        .subtitle("Tham gia khóa học cùng huấn luyện viên #academy")
+                        .venueId(tienSon.getId()).venueName(tienSon.getName()).address(tienSon.getAddress()).city("Đà Nẵng")
+                        .latitude(tienSon.getLatitude()).longitude(tienSon.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Khóa học").eventDate(today).startTime("19:30").endTime("21:00")
+                        .durationText("T2, T4, T6").price(900000).priceUnit("Tháng").maxSpots(12).baseBooked(6)
+                        .coachOrHost("HLV Minh Tiến (cấp Quốc gia)").phone("0905 123 456").build(),
+                ExploreItem.builder()
+                        .category("COURSE").title("Lớp học Cầu lông Kèm 1:1")
+                        .subtitle("Huấn luyện viên chuyên nghiệp tại sân")
+                        .venueId(phuTho.getId()).venueName(phuTho.getName()).address(phuTho.getAddress()).city("TP.HCM")
+                        .latitude(phuTho.getLatitude()).longitude(phuTho.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Khóa học").eventDate(today).startTime("17:30").endTime("19:00")
+                        .durationText("T2, T3, T4, T5, T6, T7").price(300000).priceUnit("Buổi").maxSpots(6).baseBooked(2)
+                        .coachOrHost("Thầy Thái - Phú Thọ Badminton").phone("0909 764 665").build(),
+                ExploreItem.builder()
+                        .category("COURSE").title("Lớp học Pickleball Newbie")
+                        .subtitle("Chỉnh kỹ thuật di chuyển & dinking bài bản")
+                        .venueName("T-SMASH Club").address("Hải Châu, Đà Nẵng").city("Đà Nẵng")
+                        .latitude(16.0715).longitude(108.2185).sport("Pickleball")
+                        .tagLabel("Khóa học").eventDate(today).startTime("09:00").endTime("10:30")
+                        .durationText("T2 -> T6").price(350000).priceUnit("Buổi").maxSpots(10).baseBooked(4)
+                        .coachOrHost("HLV Tuấn Anh").phone("0912 553 615").build(),
+
+                // 3 DEAL
+                ExploreItem.builder()
+                        .category("DEAL").title("Ưu đãi sân trống khung giờ vàng")
+                        .subtitle("Ưu đãi sân trống trong hôm nay #uudaisantrong")
+                        .venueId(tienSon.getId()).venueName(tienSon.getName()).address(tienSon.getAddress()).city("Đà Nẵng")
+                        .latitude(tienSon.getLatitude()).longitude(tienSon.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Ưu đãi").courtInfo("Sân 1 · 19:00 - 21:00").eventDate(today)
+                        .startTime("19:00").endTime("21:00").price(65000).originalPrice(80000).priceUnit("giờ")
+                        .maxSpots(4).baseBooked(0).build(),
+                ExploreItem.builder()
+                        .category("DEAL").title("Giảm giá đặc biệt buổi trưa & tối")
+                        .subtitle("Ưu đãi sân trống trong hôm nay #uudaisantrong")
+                        .venueId(phuTho.getId()).venueName(phuTho.getName()).address(phuTho.getAddress()).city("TP.HCM")
+                        .latitude(phuTho.getLatitude()).longitude(phuTho.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Ưu đãi").courtInfo("Sân 2 · 20:00 - 22:00").eventDate(today)
+                        .startTime("20:00").endTime("22:00").price(70000).originalPrice(90000).priceUnit("giờ")
+                        .maxSpots(4).baseBooked(0).build(),
+                ExploreItem.builder()
+                        .category("DEAL").title("Flash Sale sân Cầu Giấy hôm nay")
+                        .subtitle("Ưu đãi sân trống trong hôm nay #uudaisantrong")
+                        .venueId(cauGiay.getId()).venueName(cauGiay.getName()).address(cauGiay.getAddress()).city("Hà Nội")
+                        .latitude(cauGiay.getLatitude()).longitude(cauGiay.getLongitude()).sport("Cầu lông")
+                        .tagLabel("Ưu đãi").courtInfo("Sân 1 · 18:00 - 20:00").eventDate(today)
+                        .startTime("18:00").endTime("20:00").price(80000).originalPrice(100000).priceUnit("giờ")
+                        .maxSpots(4).baseBooked(0).build()
         ));
     }
 

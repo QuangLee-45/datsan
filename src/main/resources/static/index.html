@@ -502,6 +502,77 @@
   .my-clubs-panel { background: #fff; border: 1px solid var(--border-light); border-radius: 14px; padding: 20px; min-height: 290px; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
   .my-clubs-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 42px 16px; color: #475569; }
   .my-clubs-empty-ico { width: 64px; height: 64px; border-radius: 50%; background: #F0FDF4; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 12px; border: 1px solid #BBF7D0; }
+
+  /* ================= VIEW: KHÁM PHÁ (SOCIAL · SỰ KIỆN · GÓI HỘI VIÊN · KHÓA HỌC · THÔNG BÁO · ƯU ĐÃI · PASS SÂN) ================= */
+  .explore-topbar { background: linear-gradient(135deg, var(--green-hero-start), var(--green-hero-end)); color: #fff; padding: 12px 16px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .explore-topbar-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .explore-brand { font-size: 19px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; }
+  .explore-subtabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; }
+  .explore-subtab { background: rgba(0, 62, 31, .45); color: #ECFDF5; border: 1px solid rgba(255,255,255,.22); border-radius: 9px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: all .12s; }
+  .explore-subtab:hover { background: rgba(255,255,255,.18); }
+  .explore-subtab.active { background: #fff; color: var(--green-dark); border-color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+
+  .explore-wrap { max-width: 1280px; margin: 16px auto 96px; padding: 0 16px; }
+  .explore-social-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .explore-social-layout { grid-template-columns: 1fr; } }
+  .explore-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0 12px; border-bottom: 1px solid #F1F5F9; margin-bottom: 12px; font-size: 12.5px; font-weight: 700; color: #334155; }
+  .explore-toggle { position: relative; width: 38px; height: 21px; appearance: none; background: #CBD5E1; border-radius: 9999px; cursor: pointer; transition: background .15s; outline: none; }
+  .explore-toggle:checked { background: #10B981; }
+  .explore-toggle::after { content: ""; position: absolute; left: 2px; top: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .explore-toggle:checked::after { transform: translateX(17px); }
+
+  .explore-date-card { background: #fff; border: 1px solid var(--border-light); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+  .explore-date-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: #334155; flex-wrap: wrap; gap: 8px; }
+  .explore-day-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+  .explore-day-pill { min-width: 64px; padding: 7px 6px; border-radius: 10px; border: 1px solid #E2E8F0; background: #fff; color: #334155; text-align: center; flex-shrink: 0; font-size: 11px; font-weight: 600; }
+  .explore-day-pill strong { display: block; font-size: 14px; font-weight: 800; margin-top: 2px; }
+  .explore-day-pill.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+
+  .explore-subhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
+  .explore-view-toggle { display: inline-flex; background: #fff; border: 1px solid #CBD5E1; border-radius: 10px; overflow: hidden; }
+  .explore-vbtn { background: transparent; padding: 6px 11px; font-size: 12px; font-weight: 700; color: #475569; }
+  .explore-vbtn.active { background: #ECFDF5; color: var(--green-dark); }
+
+  .social-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 1000px) { .social-grid { grid-template-columns: 1fr; } }
+  .social-card { background: #fff; border: 1px solid var(--border-light); border-radius: 14px; padding: 12px; box-shadow: 0 3px 12px rgba(15,23,42,.05); }
+  .social-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .social-mini-av { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #064E3B, #10B981); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .social-slot-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .social-slot-chip { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 700; color: #334155; }
+  .social-slot-chip.active { background: #DCFCE7; border-color: #10B981; color: var(--green-dark); }
+  .social-ticket { display: flex; border: 1px solid #FBCFE8; border-radius: 12px; overflow: hidden; background: #fff; }
+  .social-ticket-stub { width: 76px; background: #FFF1F2; border-right: 2px dashed #FDA4AF; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 4px; flex-shrink: 0; }
+  .social-live-pill { background: #DC2626; color: #fff; font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 9999px; display: inline-block; margin: 0 auto; }
+  .social-ticket-main { padding: 10px 12px; flex: 1; min-width: 0; }
+  .pill-tag-purple { background: #F3E8FF; color: #7E22CE; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; }
+  .pill-tag-blue { background: #DBEAFE; color: #1D4ED8; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; }
+  .btn-spot-book { background: #F0FDF4; color: var(--green-dark); border: 1px solid #86EFAC; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 8px; }
+  .btn-spot-book:hover { background: #DCFCE7; }
+  .btn-spot-book.done { background: #DCFCE7; border-color: #10B981; }
+
+  .explore-feed-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 1060px) { .explore-feed-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 680px) { .explore-feed-grid { grid-template-columns: 1fr; } }
+  .feed-card { background: #fff; border: 1px solid var(--border-light); border-radius: 14px; padding: 14px; box-shadow: 0 3px 12px rgba(15,23,42,.05); display: flex; flex-direction: column; gap: 10px; }
+  .feed-head { display: flex; gap: 10px; align-items: flex-start; }
+  .feed-hashtag { font-size: 11.5px; color: #059669; font-weight: 700; }
+
+  .event-ticket { display: flex; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; background: #F8FAFC; }
+  .event-stub { width: 88px; background: #EFF6FF; border-right: 2px dashed #BFDBFE; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 3px; flex-shrink: 0; }
+  .event-body { padding: 10px; flex: 1; min-width: 0; }
+
+  .membership-box { border: 1px solid #86EFAC; border-radius: 12px; background: #F0FDF4; overflow: hidden; }
+  .membership-ribbon { background: var(--green-dark); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 10px; display: inline-block; border-radius: 0 0 10px 0; }
+  .membership-inner { padding: 10px 12px; }
+  .membership-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; font-size: 11px; background: #fff; padding: 7px 8px; border-radius: 8px; border: 1px solid #DCFCE7; }
+
+  .course-box { border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px; background: #F8FAFC; }
+  .announce-box { border: 1px solid #BBF7D0; border-radius: 12px; padding: 10px 12px; background: #F0FDF4; font-size: 12px; line-height: 1.55; }
+  .deal-row { border: 1px solid #FDE68A; background: #FFFBEB; border-radius: 10px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .price-strike { text-decoration: line-through; color: #94A3B8; font-size: 11.5px; display: block; }
+
+  .explore-empty-state { background: #fff; border: 1px solid var(--border-light); border-radius: 16px; padding: 64px 20px; text-align: center; color: #475569; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
 </style>
 </head>
 <body>
@@ -986,6 +1057,128 @@
   </div>
 </div>
 
+<!-- ================= VIEW 7: KHÁM PHÁ (7 SUB-TABS) ================= -->
+<div id="view-explore" class="hidden">
+  <header class="explore-topbar">
+    <div class="explore-topbar-inner">
+      <div class="explore-brand">KHÁM PHÁ</div>
+      <div class="explore-subtabs">
+        <button class="explore-subtab active" data-explore-tab="SOCIAL" onclick="switchExploreTab('SOCIAL')">🏸 Social</button>
+        <button class="explore-subtab" data-explore-tab="EVENT" onclick="switchExploreTab('EVENT')">🎫 Sự kiện</button>
+        <button class="explore-subtab" data-explore-tab="MEMBERSHIP" onclick="switchExploreTab('MEMBERSHIP')">👑 Gói hội viên</button>
+        <button class="explore-subtab" data-explore-tab="COURSE" onclick="switchExploreTab('COURSE')">📖 Khóa học</button>
+        <button class="explore-subtab" data-explore-tab="ANNOUNCEMENTS" onclick="switchExploreTab('ANNOUNCEMENTS')">🔔 Thông báo</button>
+        <button class="explore-subtab" data-explore-tab="DEAL" onclick="switchExploreTab('DEAL')">🎁 Ưu đãi</button>
+        <button class="explore-subtab" data-explore-tab="PASS_SAN" onclick="switchExploreTab('PASS_SAN')">🏷️ Pass sân</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="explore-wrap">
+    <!-- Sub-pane: SOCIAL (Filter Sidebar + Date Strip + Venue/Timeline Toggle) -->
+    <div id="explorePaneSocial" class="explore-social-layout">
+      <aside class="clubs-filter-card">
+        <div class="filter-head-row">
+          <div class="filter-head-title"><span>☰</span> <span>Bộ lọc</span></div>
+          <div class="filter-top-actions">
+            <button class="filter-mini-btn" onclick="exploreUseMyLocation()">🎯 Gần tôi</button>
+            <button class="filter-mini-btn reset" onclick="resetExploreFilters()">↺ Đặt lại</button>
+          </div>
+        </div>
+
+        <label class="explore-switch-row">
+          <span>Chỉ hiện buổi còn chỗ</span>
+          <input type="checkbox" id="exploreOnlyAvailToggle" class="explore-toggle" onchange="state.exploreFilters.onlyAvailable=this.checked; renderExplore()">
+        </label>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Khu vực</div>
+          <div class="filter-seg-tabs">
+            <button id="expAreaSegRadius" class="filter-seg-btn active" onclick="setExploreAreaMode('radius')">🎯 Theo bán kính</button>
+            <button id="expAreaSegCity" class="filter-seg-btn" onclick="setExploreAreaMode('city')">🏢 Theo tỉnh/thành</button>
+          </div>
+          <div id="expRadiusChips" class="filter-chips-wrap">
+            <button class="filter-chip" data-exp-radius="5" onclick="setExploreRadius(5)">Trong 5 km</button>
+            <button class="filter-chip" data-exp-radius="10" onclick="setExploreRadius(10)">Trong 10 km</button>
+            <button class="filter-chip" data-exp-radius="20" onclick="setExploreRadius(20)">Trong 20 km</button>
+            <button class="filter-chip" data-exp-radius="30" onclick="setExploreRadius(30)">Trong 30 km</button>
+            <button class="filter-chip active" data-exp-radius="0" onclick="setExploreRadius(0)">Tất cả</button>
+          </div>
+          <div id="expCityChips" class="filter-chips-wrap hidden">
+            <button class="filter-chip active" data-exp-city="" onclick="toggleExploreFilter('city', '')">Tất cả</button>
+            <button class="filter-chip" data-exp-city="Đà Nẵng" onclick="toggleExploreFilter('city', 'Đà Nẵng')">Đà Nẵng</button>
+            <button class="filter-chip" data-exp-city="TP.HCM" onclick="toggleExploreFilter('city', 'TP.HCM')">TP.HCM</button>
+            <button class="filter-chip" data-exp-city="Hà Nội" onclick="toggleExploreFilter('city', 'Hà Nội')">Hà Nội</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Môn thể thao</div>
+          <div class="filter-chips-wrap">
+            <button class="filter-chip active" data-exp-sport="" onclick="toggleExploreFilter('sport', '')">⊞ Tất cả môn</button>
+            <button class="filter-chip" data-exp-sport="Cầu lông" onclick="toggleExploreFilter('sport', 'Cầu lông')">🏸 Cầu lông</button>
+            <button class="filter-chip" data-exp-sport="Pickleball" onclick="toggleExploreFilter('sport', 'Pickleball')">🎾 Pickleball</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Buổi chơi</div>
+          <div class="filter-chips-wrap">
+            <button class="filter-chip active" data-exp-time="" onclick="toggleExploreFilter('timeOfDay', '')">Cả ngày</button>
+            <button class="filter-chip" data-exp-time="Sáng" onclick="toggleExploreFilter('timeOfDay', 'Sáng')">Sáng</button>
+            <button class="filter-chip" data-exp-time="Chiều" onclick="toggleExploreFilter('timeOfDay', 'Chiều')">Chiều</button>
+            <button class="filter-chip" data-exp-time="Tối" onclick="toggleExploreFilter('timeOfDay', 'Tối')">Tối</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Khoảng giá</div>
+          <div class="filter-chips-wrap">
+            <button class="filter-chip active" data-exp-price="" onclick="toggleExploreFilter('priceRange', '')">Tất cả mức giá</button>
+            <button class="filter-chip" data-exp-price="free" onclick="toggleExploreFilter('priceRange', 'free')">Miễn phí</button>
+            <button class="filter-chip" data-exp-price="under100" onclick="toggleExploreFilter('priceRange', 'under100')">Dưới 100.000đ</button>
+            <button class="filter-chip" data-exp-price="100to200" onclick="toggleExploreFilter('priceRange', '100to200')">100.000đ - 200.000đ</button>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Sắp xếp</div>
+          <div class="filter-chips-wrap">
+            <button class="filter-chip active" data-exp-sort="upcoming" onclick="toggleExploreFilter('sort', 'upcoming')">Sắp diễn ra</button>
+            <button class="filter-chip" data-exp-sort="nearest" onclick="toggleExploreFilter('sort', 'nearest')">Gần nhất</button>
+            <button class="filter-chip" data-exp-sort="cheapest" onclick="toggleExploreFilter('sort', 'cheapest')">Giá thấp nhất</button>
+            <button class="filter-chip" data-exp-sort="mostSpots" onclick="toggleExploreFilter('sort', 'mostSpots')">Còn nhiều chỗ nhất</button>
+            <button class="filter-chip" data-exp-sort="popular" onclick="toggleExploreFilter('sort', 'popular')">Đông người chơi nhất</button>
+          </div>
+        </div>
+      </aside>
+
+      <div>
+        <div class="explore-date-card">
+          <div class="explore-date-head">
+            <span>Ngày tổ chức</span>
+            <span id="exploreDateRangeBadge" style="font-size:12px;color:#059669;background:#ECFDF5;padding:3px 10px;border-radius:9999px;border:1px solid #BBF7D0">Hôm nay · Tất cả ngày</span>
+          </div>
+          <div id="exploreDayStrip" class="explore-day-strip"></div>
+        </div>
+
+        <div class="explore-subhead">
+          <strong id="exploreSocialSummary" style="color:var(--text-dark);font-size:14px">0 sân · 0 buổi chơi</strong>
+          <div class="explore-view-toggle">
+            <button id="expViewVenueBtn" class="explore-vbtn active" onclick="setExploreSocialView('venue')">🏸 Theo sân</button>
+            <button id="expViewTimeBtn" class="explore-vbtn" onclick="setExploreSocialView('timeline')">🕒 Theo khung giờ</button>
+          </div>
+        </div>
+
+        <div id="exploreSocialContent"></div>
+      </div>
+    </div>
+
+    <!-- Sub-pane: Other 6 Tabs (Sự kiện, Gói hội viên, Khóa học, Thông báo, Ưu đãi, Pass sân) -->
+    <div id="explorePaneFeed" class="hidden"></div>
+  </div>
+</div>
+
 <!-- ================= FIXED 5-TAB BOTTOM NAV ================= -->
 <nav id="bottomNav" class="bottom-nav">
   <button class="nav-tab active" id="tab-home" onclick="switchTab('home')">
@@ -998,8 +1191,8 @@
     <button class="nav-center-btn" onclick="openMapsModal()" title="Xem bản đồ Google Maps các cụm sân">📍</button>
     <span class="nav-center-label">Bản đồ</span>
   </div>
-  <button class="nav-tab" id="tab-my-bookings" onclick="openMyBookingsTab()">
-    <span class="nav-ico">📋</span><span>Lịch của tôi</span>
+  <button class="nav-tab" id="tab-explore" onclick="switchTab('explore')">
+    <span class="nav-ico">📰</span><span>Khám phá</span>
   </button>
   <button class="nav-tab" id="tab-fifth" onclick="handleFifthTab()">
     <span class="nav-ico" id="fifthTabIco">💎</span><span id="fifthTabLabel">Bảng giá</span>
@@ -1352,6 +1545,74 @@
   </div>
 </div>
 
+<!-- ================= MODAL: ĐĂNG KÝ BUỔI CHƠI / SỰ KIỆN / GÓI HỘI VIÊN / KHÓA HỌC ================= -->
+<div id="exploreRegisterModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('exploreRegisterModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="exploreRegModalTitle">Đặt chỗ / Đăng ký</h3>
+      <button class="modal-close" onclick="closeModal('exploreRegisterModal')">×</button>
+    </div>
+    <input type="hidden" id="exploreRegItemId">
+    <div id="exploreRegSummary" class="modal-summary-list"></div>
+    <div class="form-group">
+      <label for="exploreRegPhone">Số điện thoại liên hệ *</label>
+      <input id="exploreRegPhone" class="form-control" type="tel" placeholder="Ví dụ: 0901234567">
+    </div>
+    <div class="form-group">
+      <label for="exploreRegNote">Ghi chú (trình độ / yêu cầu thêm)</label>
+      <input id="exploreRegNote" class="form-control" type="text" placeholder="Ví dụ: Đi cùng 1 bạn, cần mượn vợt">
+    </div>
+    <button class="btn-primary-green" id="exploreRegSubmitBtn" onclick="submitExploreRegister()">Xác nhận đăng ký</button>
+  </div>
+</div>
+
+<!-- ================= MODAL: ĐĂNG BÀI PASS SÂN ================= -->
+<div id="passSanModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('passSanModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🏷️ Đăng tin Pass sân / Nhượng sân</h3>
+      <button class="modal-close" onclick="closeModal('passSanModal')">×</button>
+    </div>
+    <div class="form-group">
+      <label for="passTitleInput">Tiêu đề *</label>
+      <input id="passTitleInput" class="form-control" placeholder="Ví dụ: Pass lại sân 2 Tiên Sơn tối nay 19h-21h">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="form-group">
+        <label for="passVenueInput">Tên cụm sân *</label>
+        <input id="passVenueInput" class="form-control" placeholder="Cụm sân Cầu lông Tiên Sơn">
+      </div>
+      <div class="form-group">
+        <label for="passCityInput">Khu vực</label>
+        <select id="passCityInput" class="form-control">
+          <option value="Đà Nẵng">Đà Nẵng</option>
+          <option value="TP.HCM">TP.HCM</option>
+          <option value="Hà Nội">Hà Nội</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <div class="form-group">
+        <label for="passStartInput">Giờ bắt đầu</label>
+        <input id="passStartInput" class="form-control" value="19:00">
+      </div>
+      <div class="form-group">
+        <label for="passEndInput">Giờ kết thúc</label>
+        <input id="passEndInput" class="form-control" value="21:00">
+      </div>
+      <div class="form-group">
+        <label for="passPriceInput">Giá pass (đ)</label>
+        <input id="passPriceInput" type="number" class="form-control" value="70000" min="0" step="5000">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="passPhoneInput">Số điện thoại liên hệ</label>
+      <input id="passPhoneInput" class="form-control" type="tel" placeholder="0901234567">
+    </div>
+    <button class="btn-primary-green" onclick="submitPassSan()">Đăng tin Pass sân</button>
+  </div>
+</div>
+
 <script>
 const API = "/api";
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6);
@@ -1414,7 +1675,22 @@ const state = {
     sort: "recommended",
     featuredOnly: false
   },
-  activeClub: null
+  activeClub: null,
+  exploreItems: [],
+  exploreAnnouncements: [],
+  exploreTab: "SOCIAL",
+  exploreSocialView: "venue",
+  exploreDate: "",
+  exploreFilters: {
+    onlyAvailable: false,
+    areaMode: "radius",
+    radiusKm: 0,
+    city: "",
+    sport: "",
+    timeOfDay: "",
+    priceRange: "",
+    sort: "upcoming"
+  }
 };
 
 const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("datsan_sync") : null;
@@ -1712,17 +1988,19 @@ function switchTab(view) {
   $("view-admin").classList.toggle("hidden", view !== "admin");
   $("view-clubs").classList.toggle("hidden", view !== "clubs");
   $("view-my-clubs").classList.toggle("hidden", view !== "my-clubs");
+  $("view-explore").classList.toggle("hidden", view !== "explore");
   $("bottomNav").classList.toggle("hidden", view === "matrix");
 
   $("tab-home").classList.toggle("active", view === "home");
   $("tab-clubs").classList.toggle("active", view === "clubs" || view === "my-clubs");
-  $("tab-my-bookings").classList.toggle("active", view === "my-bookings");
+  $("tab-explore").classList.toggle("active", view === "explore");
   $("tab-fifth").classList.toggle("active", view === "admin");
 
   if (view === "matrix") syncSliderRange();
   if (view === "my-bookings") loadMyBookings();
   if (view === "clubs") loadClubs();
   if (view === "my-clubs") loadMyClubs();
+  if (view === "explore") loadExplore();
   if (view === "admin") switchAdminTab(state.adminTab);
 }
 
@@ -1756,6 +2034,7 @@ async function refreshCurrentData(options = {}) {
   if (state.view === "my-bookings" && state.user) await loadMyBookings();
   if (state.view === "clubs") await loadClubs();
   if (state.view === "my-clubs" && state.user) await loadMyClubs();
+  if (state.view === "explore") await loadExplore();
   if (state.view === "admin" && isAdmin()) {
     if (state.adminTab === "courts") await loadAdminVenuesAndCourts();
     else if (state.adminTab === "bookings") await loadAdminBookings();
@@ -1934,6 +2213,7 @@ function requestUserLocation(autoSort = true) {
       renderSearchDropdown();
       renderHomeVenues();
       if (state.view === "clubs") renderClubs();
+      if (state.view === "explore") renderExplore();
       if (!$("mapsModal").classList.contains("hidden")) {
         openMapsModal(state.activeMapVenueKey);
       }
@@ -1943,6 +2223,7 @@ function requestUserLocation(autoSort = true) {
       renderSearchDropdown();
       renderHomeVenues();
       if (state.view === "clubs") renderClubs();
+      if (state.view === "explore") renderExplore();
     },
     { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
   );
@@ -3669,6 +3950,627 @@ async function deleteAdminClub(clubId, name) {
     await refreshCurrentData();
   } else {
     toast("Không thể xoá CLB", false);
+  }
+}
+
+/* ================= KHÁM PHÁ (7 SUB-TABS: SOCIAL · SỰ KIỆN · GÓI HỘI VIÊN · KHÓA HỌC · THÔNG BÁO · ƯU ĐÃI · PASS SÂN) ================= */
+const EXPLORE_FILTER_ATTR_MAP = {
+  city: ["data-exp-city", "city"],
+  sport: ["data-exp-sport", "sport"],
+  timeOfDay: ["data-exp-time", "timeOfDay"],
+  priceRange: ["data-exp-price", "priceRange"],
+  sort: ["data-exp-sort", "sort"]
+};
+
+function sportBannerSvg(sport) {
+  const isPickle = normalizeVi(sport).includes("pickleball");
+  if (isPickle) {
+    return `
+      <svg viewBox="0 0 360 72" style="width:100%;height:72px;border-radius:10px;display:block">
+        <defs><linearGradient id="pkBg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs>
+        <rect width="360" height="72" rx="10" fill="url(#pkBg)"/>
+        <circle cx="52" cy="36" r="22" fill="#1E293B" stroke="#fff" stroke-width="2"/>
+        <circle cx="305" cy="36" r="14" fill="#FACC15"/>
+        <text x="180" y="42" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="18" letter-spacing="1">PICKLEBALL</text>
+      </svg>`;
+  }
+  return `
+    <svg viewBox="0 0 360 72" style="width:100%;height:72px;border-radius:10px;display:block">
+      <defs><linearGradient id="bdBg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#065F46"/><stop offset="100%" stop-color="#16A34A"/></linearGradient></defs>
+      <rect width="360" height="72" rx="10" fill="url(#bdBg)"/>
+      <circle cx="48" cy="36" r="20" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2"/>
+      <line x1="18" y1="36" x2="342" y2="36" stroke="rgba(255,255,255,.18)" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="180" y="42" text-anchor="middle" fill="#FACC15" font-weight="800" font-size="18" letter-spacing="1">CẦU LÔNG</text>
+    </svg>`;
+}
+
+function syncExploreFilterChips() {
+  const f = state.exploreFilters;
+  $("expAreaSegRadius").classList.toggle("active", f.areaMode === "radius");
+  $("expAreaSegCity").classList.toggle("active", f.areaMode === "city");
+  $("expRadiusChips").classList.toggle("hidden", f.areaMode !== "radius");
+  $("expCityChips").classList.toggle("hidden", f.areaMode !== "city");
+  $("exploreOnlyAvailToggle").checked = Boolean(f.onlyAvailable);
+  $("expViewVenueBtn").classList.toggle("active", state.exploreSocialView === "venue");
+  $("expViewTimeBtn").classList.toggle("active", state.exploreSocialView === "timeline");
+
+  document.querySelectorAll("[data-exp-radius]").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.getAttribute("data-exp-radius")) === Number(f.radiusKm));
+  });
+  Object.values(EXPLORE_FILTER_ATTR_MAP).forEach(([attr, key]) => {
+    document.querySelectorAll(`[${attr}]`).forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute(attr) === String(f[key] ?? ""));
+    });
+  });
+}
+
+function switchExploreTab(tab) {
+  state.exploreTab = tab;
+  document.querySelectorAll(".explore-subtab[data-explore-tab]").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-explore-tab") === tab);
+  });
+  renderExplore();
+}
+
+function setExploreSocialView(mode) {
+  state.exploreSocialView = mode;
+  syncExploreFilterChips();
+  renderExplore();
+}
+
+function setExploreAreaMode(mode) {
+  state.exploreFilters.areaMode = mode;
+  if (mode === "radius") state.exploreFilters.city = "";
+  else state.exploreFilters.radiusKm = 0;
+  syncExploreFilterChips();
+  renderExplore();
+}
+
+function setExploreRadius(km) {
+  state.exploreFilters.areaMode = "radius";
+  state.exploreFilters.radiusKm = Number(km);
+  if (Number(km) > 0 && !state.userLocation) requestUserLocation(false);
+  syncExploreFilterChips();
+  renderExplore();
+}
+
+function toggleExploreFilter(key, val) {
+  state.exploreFilters[key] = val;
+  if (key === "sort" && val === "nearest" && !state.userLocation) requestUserLocation(false);
+  syncExploreFilterChips();
+  renderExplore();
+}
+
+function exploreUseMyLocation() {
+  state.exploreFilters.areaMode = "radius";
+  state.exploreFilters.radiusKm = 20;
+  state.exploreFilters.sort = "nearest";
+  syncExploreFilterChips();
+  if (!state.userLocation) requestUserLocation(false);
+  renderExplore();
+}
+
+function resetExploreFilters() {
+  state.exploreDate = "";
+  state.exploreFilters = {
+    onlyAvailable: false,
+    areaMode: "radius",
+    radiusKm: 0,
+    city: "",
+    sport: "",
+    timeOfDay: "",
+    priceRange: "",
+    sort: "upcoming"
+  };
+  syncExploreFilterChips();
+  renderExploreDayStrip();
+  renderExplore();
+}
+
+function setExploreDate(iso) {
+  state.exploreDate = state.exploreDate === iso ? "" : iso;
+  renderExploreDayStrip();
+  renderExplore();
+}
+
+function renderExploreDayStrip() {
+  const base = new Date();
+  const pills = [`
+    <button class="explore-day-pill ${state.exploreDate === "" ? "active" : ""}" onclick="setExploreDate('')">
+      <span>Tất cả</span><strong>14 ngày</strong>
+    </button>`];
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+    const iso = toLocalISODate(d);
+    const dowText = i === 0 ? "Hôm nay" : DOW_LABELS[d.getDay()];
+    const dayNum = String(d.getDate()).padStart(2, "0");
+    pills.push(`
+      <button class="explore-day-pill ${state.exploreDate === iso ? "active" : ""}" onclick="setExploreDate('${iso}')">
+        <span>${dowText}</span><strong>${dayNum}</strong>
+      </button>`);
+  }
+  $("exploreDayStrip").innerHTML = pills.join("");
+  $("exploreDateRangeBadge").textContent = state.exploreDate ? `Ngày ${state.exploreDate}` : "Tất cả ngày sắp tới";
+}
+
+async function loadExplore() {
+  try {
+    const [itemsRes, annRes] = await Promise.all([
+      fetch(`${API}/explore`, { cache: "no-store" }),
+      fetch(`${API}/explore/announcements`, { cache: "no-store" })
+    ]);
+    state.exploreItems = itemsRes.ok ? await itemsRes.json() : [];
+    state.exploreAnnouncements = annRes.ok ? await annRes.json() : [];
+  } catch (e) {
+    toast("Không tải được dữ liệu Khám phá: " + e.message, false);
+  }
+  syncExploreFilterChips();
+  renderExploreDayStrip();
+  renderExplore();
+}
+
+function getExploreDistanceKm(item) {
+  if (!state.userLocation || item.latitude == null || item.longitude == null) return null;
+  return haversineKm(state.userLocation.lat, state.userLocation.lng, item.latitude, item.longitude);
+}
+
+function getFilteredSocialItems() {
+  const f = state.exploreFilters;
+  const city = normalizeVi(f.city);
+  let list = state.exploreItems
+    .filter(x => x.category === "SOCIAL")
+    .map(x => ({ ...x, distanceKm: getExploreDistanceKm(x) }));
+
+  if (state.exploreDate) {
+    list = list.filter(x => !x.eventDate || x.eventDate === state.exploreDate);
+  }
+  if (f.onlyAvailable) {
+    list = list.filter(x => Number(x.remainingSpots || 0) > 0);
+  }
+  if (f.areaMode === "city" && city) {
+    list = list.filter(x => matchesCityFilter(`${x.city || ""} ${x.address || ""}`, city));
+  } else if (f.areaMode === "radius" && f.radiusKm > 0 && state.userLocation && !city) {
+    list = list.filter(x => x.distanceKm != null && x.distanceKm <= f.radiusKm);
+  }
+  if (f.sport) {
+    list = list.filter(x => normalizeVi(x.sport) === normalizeVi(f.sport));
+  }
+  if (f.timeOfDay) {
+    list = list.filter(x => normalizeVi(x.timeOfDay) === normalizeVi(f.timeOfDay));
+  }
+  if (f.priceRange === "free") list = list.filter(x => Number(x.price || 0) === 0);
+  else if (f.priceRange === "under100") list = list.filter(x => Number(x.price || 0) > 0 && Number(x.price || 0) < 100000);
+  else if (f.priceRange === "100to200") list = list.filter(x => Number(x.price || 0) >= 100000 && Number(x.price || 0) <= 200000);
+
+  if (f.sort === "nearest" && state.userLocation) {
+    list.sort((a, b) => (a.distanceKm ?? 999999) - (b.distanceKm ?? 999999));
+  } else if (f.sort === "cheapest") {
+    list.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+  } else if (f.sort === "mostSpots") {
+    list.sort((a, b) => Number(b.remainingSpots || 0) - Number(a.remainingSpots || 0));
+  } else if (f.sort === "popular") {
+    list.sort((a, b) => Number(b.bookedSpots || 0) - Number(a.bookedSpots || 0));
+  } else {
+    list.sort((a, b) => String(a.eventDate || "").localeCompare(String(b.eventDate || "")) || String(a.startTime || "").localeCompare(String(b.startTime || "")));
+  }
+  return list;
+}
+
+function renderSocialTicketHtml(it) {
+  const pct = it.maxSpots > 0 ? Math.min(100, Math.round((Number(it.bookedSpots || 0) / it.maxSpots) * 100)) : 0;
+  const dist = formatDistance(it.distanceKm);
+  const full = it.maxSpots > 0 && Number(it.remainingSpots || 0) <= 0;
+  let ctaHtml = `<button class="btn-spot-book" onclick="openExploreRegister(${it.id})">+ Đặt chỗ</button>`;
+  if (it.registered) {
+    ctaHtml = `<button class="btn-spot-book done" onclick="cancelExploreRegister(${it.id})">✅ Đã đặt (Huỷ)</button>`;
+  } else if (full) {
+    ctaHtml = `<button class="btn-spot-book" disabled>Đã hết chỗ</button>`;
+  }
+
+  return `
+    <div class="social-ticket">
+      <div class="social-ticket-stub">
+        <span class="social-live-pill">● LIVE</span>
+        <strong style="color:#E11D48;font-size:13px">${escapeHtml(it.startTime || "18:00")}</strong>
+        <span style="font-size:11px;color:#64748B">|</span>
+        <span style="font-size:12px;color:#334155;font-weight:700">${escapeHtml(it.endTime || "21:00")}</span>
+      </div>
+      <div class="social-ticket-main">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <strong style="font-size:13.5px;color:#111827">${escapeHtml(it.title)}</strong>
+          <span style="font-size:11px;color:#64748B;white-space:nowrap">${escapeHtml(it.eventDate || "")}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0">
+          <span class="pill-tag-purple">🎫 ${escapeHtml(it.tagLabel || "Social")}</span>
+          ${it.skillLevel ? `<span class="pill-tag-blue">🎯 ${escapeHtml(it.skillLevel)}</span>` : ""}
+          <span style="font-size:11.5px;color:#475569;font-weight:600">🏸 ${escapeHtml(it.courtInfo || it.sport)}</span>
+        </div>
+        <div style="font-size:11.5px;color:#475569;margin-bottom:6px">
+          ${dist ? `<span style="color:#059669;font-weight:700">📍 ${dist}</span> · ` : ""}${escapeHtml(it.venueName || "")} · 👥 ${it.bookedSpots}/${it.maxSpots} chỗ
+          <div style="height:5px;background:#E2E8F0;border-radius:9999px;margin-top:4px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#10B981"></div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="color:#D97706;font-size:14px">${fmtMoney(it.price)} đ <small style="color:#64748B;font-weight:600">/ ${escapeHtml(it.priceUnit || "vé")}</small></strong>
+          ${ctaHtml}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderExploreSocial(items) {
+  const venueKeys = new Set(items.map(x => x.venueName || x.title));
+  $("exploreSocialSummary").textContent = state.exploreSocialView === "venue"
+    ? `${venueKeys.size} sân · ${items.length} buổi chơi`
+    : `${items.length} khung giờ & buổi chơi`;
+
+  if (!items.length) {
+    $("exploreSocialContent").innerHTML = `
+      <div class="explore-empty-state" style="padding:36px 16px">
+        <strong>Không tìm thấy buổi Social phù hợp bộ lọc.</strong>
+        <div style="margin-top:10px"><button class="btn-book-gold" onclick="resetExploreFilters()">↺ Đặt lại bộ lọc</button></div>
+      </div>`;
+    return;
+  }
+
+  if (state.exploreSocialView === "timeline") {
+    const byHour = new Map();
+    for (const it of items) {
+      const slot = `${it.startTime || "18:00"} – ${it.endTime || "21:00"}`;
+      if (!byHour.has(slot)) byHour.set(slot, []);
+      byHour.get(slot).push(it);
+    }
+    $("exploreSocialContent").innerHTML = [...byHour.entries()].map(([slot, list]) => `
+      <div style="margin-bottom:14px">
+        <div style="font-size:13px;font-weight:800;color:var(--green-dark);margin-bottom:8px">🕒 ${escapeHtml(slot)} · <small style="color:#64748B">${list.length} lịch</small></div>
+        <div class="social-grid">${list.map(renderSocialTicketHtml).join("")}</div>
+      </div>`).join("");
+    return;
+  }
+
+  const byVenue = new Map();
+  for (const it of items) {
+    const k = it.venueName || it.title;
+    if (!byVenue.has(k)) byVenue.set(k, []);
+    byVenue.get(k).push(it);
+  }
+
+  $("exploreSocialContent").innerHTML = `<div class="social-grid">${[...byVenue.entries()].map(([vName, list]) => {
+    const first = list[0];
+    const dist = formatDistance(first.distanceKm);
+    const av = escapeHtml(vName.slice(0, 2).toUpperCase());
+    return `
+      <div class="social-card">
+        <div class="social-card-top">
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="social-mini-av">${av}</div>
+            <div>
+              <strong style="font-size:14.5px;color:#111827">${escapeHtml(vName)}</strong>
+              <div style="font-size:12px;color:#475569">${dist ? `📍 ${dist} · ` : ""}${list.length} lịch · ${escapeHtml(first.city || "")}</div>
+            </div>
+          </div>
+          ${first.venueId ? `<button class="filter-chip" style="color:var(--green-dark)" onclick="openMatrix(${first.venueId})">Xem sân</button>` : ""}
+        </div>
+        <div class="social-slot-pills">
+          ${list.map((s, idx) => `<span class="social-slot-chip ${idx === 0 ? "active" : ""}">${escapeHtml(s.startTime)} · ${s.bookedSpots}/${s.maxSpots} chỗ</span>`).join("")}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${list.map(renderSocialTicketHtml).join("")}
+        </div>
+      </div>`;
+  }).join("")}</div>`;
+}
+
+function renderExploreFeedCardHead(it) {
+  const dist = formatDistance(getExploreDistanceKm(it));
+  const av = escapeHtml((it.venueName || it.title || "EX").slice(0, 2).toUpperCase());
+  return `
+    <div class="feed-head">
+      <div class="social-mini-av">${av}</div>
+      <div style="min-width:0;flex:1">
+        <strong style="font-size:14px;color:#111827">${escapeHtml(it.venueName || it.title)}</strong>
+        <div style="font-size:11.5px;color:#475569">${dist ? `<span style="color:#059669;font-weight:700">(${dist})</span> ` : ""}${escapeHtml(it.address || it.city || "")}</div>
+        <div style="font-size:11px;color:#64748B">${escapeHtml(it.eventDate || "")} ${it.startTime ? `· ${escapeHtml(it.startTime)}` : ""}</div>
+      </div>
+    </div>
+    ${it.subtitle ? `<div class="feed-hashtag">${escapeHtml(it.subtitle)}</div>` : ""}`;
+}
+
+function renderExplore() {
+  const tab = state.exploreTab;
+  const isSocial = tab === "SOCIAL";
+  $("explorePaneSocial").classList.toggle("hidden", !isSocial);
+  $("explorePaneFeed").classList.toggle("hidden", isSocial);
+
+  if (isSocial) {
+    renderExploreSocial(getFilteredSocialItems());
+    return;
+  }
+
+  if (tab === "ANNOUNCEMENTS") {
+    const anns = state.exploreAnnouncements || [];
+    if (!anns.length) {
+      $("explorePaneFeed").innerHTML = `<div class="explore-empty-state"><strong>Hiện chưa có thông báo sân trống hôm nay.</strong></div>`;
+      return;
+    }
+    $("explorePaneFeed").innerHTML = `<div class="explore-feed-grid">${anns.map(a => {
+      const dist = formatDistance(getExploreDistanceKm(a));
+      const av = escapeHtml((a.venueName || "TB").slice(0, 2).toUpperCase());
+      return `
+        <article class="feed-card">
+          <div class="feed-head">
+            <div class="social-mini-av">${av}</div>
+            <div>
+              <strong style="font-size:14px">${escapeHtml(a.venueName)}</strong>
+              <div style="font-size:11.5px;color:#475569">${dist ? `<span style="color:#059669;font-weight:700">(${dist})</span> ` : ""}${escapeHtml(a.address || "")}</div>
+            </div>
+          </div>
+          <div class="feed-hashtag">🔥 Sân trống trong hôm nay · #thongbaosantrong</div>
+          <div class="announce-box">
+            <div style="margin-bottom:6px"><span class="badge-status badge-confirmed">Sân trống</span> <strong>${escapeHtml(a.date)}</strong></div>
+            ${(a.courtSlots || []).map(cs => `<div><strong>${escapeHtml(cs.courtName)}:</strong> ${escapeHtml(cs.rangesText)}</div>`).join("")}
+            <button class="btn-primary-green" style="margin-top:10px;padding:8px" onclick="openMatrix(${a.venueId})">Xem chi tiết &amp; Đặt lịch</button>
+          </div>
+          ${sportBannerSvg("Cầu lông")}
+        </article>`;
+    }).join("")}</div>`;
+    return;
+  }
+
+  const list = state.exploreItems.filter(x => x.category === tab);
+  if (tab === "PASS_SAN") {
+    const headerBar = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <strong style="color:var(--green-dark)">Tin Pass sân / Nhượng suất chơi (${list.length})</strong>
+        <button class="btn-book-gold" onclick="openPassSanModal()">+ Đăng tin Pass sân</button>
+      </div>`;
+    if (!list.length) {
+      $("explorePaneFeed").innerHTML = `
+        ${headerBar}
+        <div class="explore-empty-state">
+          <div style="font-size:44px;margin-bottom:10px">📭</div>
+          <strong style="font-size:15px">Chưa có chủ sân nào gần bạn đăng bài.</strong>
+          <div style="margin-top:12px"><button class="btn-book-gold" onclick="openPassSanModal()">+ Đăng tin Pass sân đầu tiên</button></div>
+        </div>`;
+      return;
+    }
+    $("explorePaneFeed").innerHTML = `
+      ${headerBar}
+      <div class="explore-feed-grid">${list.map(it => `
+        <article class="feed-card">
+          ${renderExploreFeedCardHead(it)}
+          <div class="course-box">
+            <strong style="font-size:14px">${escapeHtml(it.title)}</strong>
+            <div style="font-size:12px;color:#475569;margin-top:4px">🕒 ${escapeHtml(it.startTime)} - ${escapeHtml(it.endTime)} · ${escapeHtml(it.courtInfo || "Sân 1")}</div>
+            <div style="font-size:12px;color:#059669;font-weight:700;margin-top:4px">👤 ${escapeHtml(it.coachOrHost || "Thành viên")} ${it.phone ? `· 📞 ${escapeHtml(it.phone)}` : ""}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px">
+              <strong style="color:#D97706;font-size:15px">${fmtMoney(it.price)} đ</strong>
+              <div style="display:flex;gap:6px">
+                ${it.registered
+                  ? `<button class="btn-spot-book done" onclick="cancelExploreRegister(${it.id})">✅ Đã nhận (Huỷ)</button>`
+                  : `<button class="btn-primary-green" style="width:auto;padding:7px 12px;font-size:12px" onclick="openExploreRegister(${it.id})">Nhận sân này</button>`}
+                ${isAdmin() ? `<button class="btn-cancel" onclick="deleteExploreItemAdmin(${it.id})">Xoá</button>` : ""}
+              </div>
+            </div>
+          </div>
+          ${sportBannerSvg(it.sport)}
+        </article>`).join("")}</div>`;
+    return;
+  }
+
+  if (tab === "EVENT") {
+    $("explorePaneFeed").innerHTML = `<div class="explore-feed-grid">${list.map(it => {
+      const pct = it.maxSpots > 0 ? Math.min(100, Math.round((Number(it.bookedSpots || 0) / it.maxSpots) * 100)) : 0;
+      return `
+        <article class="feed-card">
+          ${renderExploreFeedCardHead(it)}
+          <div class="event-ticket">
+            <div class="event-stub">
+              <strong style="color:#1D4ED8;font-size:13px">${escapeHtml(it.startTime)}</strong>
+              <span style="font-size:11px;color:#64748B">|</span>
+              <strong style="color:#1D4ED8;font-size:13px">${escapeHtml(it.endTime)}</strong>
+              <span style="font-size:10.5px;color:#475569;margin-top:4px">${escapeHtml(it.eventDate || "")}</span>
+            </div>
+            <div class="event-body">
+              <span class="pill-tag-purple">${escapeHtml(it.tagLabel || "Social")}</span>
+              <div style="font-weight:800;font-size:13.5px;margin:4px 0">${escapeHtml(it.title)}</div>
+              <div style="font-size:11.5px;color:#475569">🏸 ${escapeHtml(it.courtInfo || "")} ${it.skillLevel ? `· ${escapeHtml(it.skillLevel)}` : ""}</div>
+              <div style="font-weight:800;color:#D97706;margin-top:4px">${fmtMoney(it.price)} đ / ${escapeHtml(it.priceUnit || "vé")}</div>
+            </div>
+          </div>
+          ${it.perks ? `<div class="club-perk-bar" style="margin-top:0"><span>ℹ️ ${escapeHtml(it.perks)}</span></div>` : ""}
+          <div style="font-size:12px;color:#334155">
+            👥 ${escapeHtml(it.coachOrHost || "")} · <strong>${it.bookedSpots}/${it.maxSpots} người tham gia</strong>
+            <div style="height:5px;background:#E2E8F0;border-radius:9999px;margin-top:4px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#059669"></div></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            ${it.registered
+              ? `<button class="btn-spot-book done" onclick="cancelExploreRegister(${it.id})">✅ Đã đặt chỗ (Huỷ)</button>`
+              : `<button class="btn-spot-book" onclick="openExploreRegister(${it.id})">+ Đặt chỗ</button>`}
+          </div>
+          ${sportBannerSvg(it.sport)}
+        </article>`;
+    }).join("")}</div>`;
+    return;
+  }
+
+  if (tab === "MEMBERSHIP") {
+    $("explorePaneFeed").innerHTML = `<div class="explore-feed-grid">${list.map(it => `
+      <article class="feed-card">
+        ${renderExploreFeedCardHead(it)}
+        <div class="membership-box">
+          <span class="membership-ribbon">👑 ${escapeHtml(it.tagLabel || "Thẻ hội viên")}</span>
+          <div class="membership-inner">
+            <strong style="font-size:14.5px;color:#064E3B">${escapeHtml(it.title)}</strong>
+            <div style="font-size:11.5px;color:#475569;margin-top:3px">📅 Áp dụng: ${escapeHtml(it.salePeriod || "Không giới hạn")}</div>
+            <div class="membership-meta">
+              <div><small style="color:#64748B">Thời hạn</small><br><strong style="color:#059669">${escapeHtml(it.durationText || "1 Tháng")}</strong></div>
+              <div><small style="color:#64748B">Còn lại</small><br><strong style="color:#D97706">${it.remainingSpots} gói</strong></div>
+              <div><small style="color:#64748B">Loại sân</small><br><strong style="color:#16A34A">${escapeHtml(it.sport)}</strong></div>
+            </div>
+            ${it.perks ? `<div style="font-size:11.5px;color:#065F46;margin-bottom:8px">🎁 ${escapeHtml(it.perks)}</div>` : ""}
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:16px;color:var(--green-dark)">${fmtMoney(it.price)} đ</strong>
+              ${it.registered
+                ? `<button class="btn-spot-book done" onclick="cancelExploreRegister(${it.id})">✅ Đã đăng ký (Huỷ)</button>`
+                : `<button class="btn-primary-green" style="width:auto;padding:7px 14px;font-size:12.5px" onclick="openExploreRegister(${it.id})">Đăng ký ›</button>`}
+            </div>
+          </div>
+        </div>
+        ${sportBannerSvg(it.sport)}
+      </article>`).join("")}</div>`;
+    return;
+  }
+
+  if (tab === "COURSE") {
+    $("explorePaneFeed").innerHTML = `<div class="explore-feed-grid">${list.map(it => `
+      <article class="feed-card">
+        ${renderExploreFeedCardHead(it)}
+        <div class="course-box">
+          <span class="badge-status" style="background:#FFE4E6;color:#9F1239;margin-bottom:6px">🏆 ${escapeHtml(it.tagLabel || "Khóa học")}</span>
+          <div style="font-weight:800;font-size:14.5px;color:#111827">${escapeHtml(it.title)}</div>
+          <div style="font-size:12px;color:#059669;font-weight:700;margin-top:4px">${escapeHtml(it.startTime)} - ${escapeHtml(it.endTime)} | ${escapeHtml(it.durationText || "")}</div>
+          <div style="font-size:13px;font-weight:800;color:#1E293B;margin-top:4px">💲 Chỉ từ ${fmtMoney(it.price)} đ/${escapeHtml(it.priceUnit || "Buổi")}</div>
+          ${it.phone ? `<div style="font-size:12px;color:#475569;margin-top:3px">📞 ${escapeHtml(it.phone)}</div>` : ""}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #E2E8F0;gap:6px">
+            <span style="font-size:12px;color:#334155">👤 <strong>${escapeHtml(it.coachOrHost || "HLV chuyên nghiệp")}</strong></span>
+            ${it.registered
+              ? `<button class="btn-spot-book done" onclick="cancelExploreRegister(${it.id})">✅ Đã đăng ký</button>`
+              : `<button class="btn-book-gold" style="padding:6px 10px;font-size:11.5px" onclick="openExploreRegister(${it.id})">Đăng ký học ›</button>`}
+          </div>
+        </div>
+        ${sportBannerSvg(it.sport)}
+      </article>`).join("")}</div>`;
+    return;
+  }
+
+  if (tab === "DEAL") {
+    $("explorePaneFeed").innerHTML = `<div class="explore-feed-grid">${list.map(it => `
+      <article class="feed-card">
+        ${renderExploreFeedCardHead(it)}
+        <div class="deal-row">
+          <div>
+            <span class="badge-status badge-pending">${escapeHtml(it.tagLabel || "Ưu đãi")}</span>
+            <div style="font-weight:800;font-size:13.5px;margin-top:4px">${escapeHtml(it.courtInfo || it.title)}</div>
+            <div style="font-size:11.5px;color:#475569">${escapeHtml(it.eventDate || TODAY_STR)}</div>
+          </div>
+          <div style="text-align:right">
+            <strong style="color:#006432;font-size:14.5px">${fmtMoney(it.price)} đ</strong>
+            ${it.originalPrice ? `<span class="price-strike">${fmtMoney(it.originalPrice)} đ</span>` : ""}
+            <button class="btn-primary-green" style="width:auto;padding:6px 12px;font-size:12px;margin-top:4px" onclick="${it.venueId ? `openMatrix(${it.venueId})` : `openExploreRegister(${it.id})`}">Đặt lịch</button>
+          </div>
+        </div>
+        ${sportBannerSvg(it.sport)}
+      </article>`).join("")}</div>`;
+  }
+}
+
+function openExploreRegister(itemId) {
+  if (!state.user) {
+    toast("Vui lòng đăng nhập để đặt chỗ / đăng ký", false);
+    openAuthModal("login");
+    return;
+  }
+  const it = state.exploreItems.find(x => x.id === itemId);
+  if (!it) return;
+  $("exploreRegItemId").value = String(it.id);
+  $("exploreRegModalTitle").textContent = `Đăng ký · ${it.title}`;
+  $("exploreRegSummary").innerHTML = `
+    <div><strong>Mục:</strong> ${escapeHtml(it.title)}</div>
+    <div><strong>Địa điểm:</strong> ${escapeHtml(it.venueName || "-")} (${escapeHtml(it.address || it.city || "")})</div>
+    ${it.startTime ? `<div><strong>Thời gian:</strong> ${escapeHtml(it.startTime)} - ${escapeHtml(it.endTime)} (${escapeHtml(it.eventDate || "")})</div>` : ""}
+    <div><strong>Phí tham gia:</strong> <strong style="color:#006432">${fmtMoney(it.price)} đ</strong> / ${escapeHtml(it.priceUnit || "suất")}</div>
+  `;
+  $("exploreRegisterModal").classList.remove("hidden");
+}
+
+async function submitExploreRegister() {
+  const itemId = Number($("exploreRegItemId").value);
+  const phone = $("exploreRegPhone").value.trim();
+  const note = $("exploreRegNote").value.trim();
+  const btn = $("exploreRegSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Đang xác nhận...";
+  try {
+    const res = await fetch(`${API}/explore/items/${itemId}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, note })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      toast(err.message || "Không thể đăng ký mục này", false);
+    } else {
+      closeModal("exploreRegisterModal");
+      toast("Đăng ký thành công!");
+      notifyLocalMutation("EXPLORE_UPDATED", "Có lượt đăng ký mới tại Khám phá");
+      await loadExplore();
+    }
+  } catch {
+    toast("Lỗi kết nối khi đăng ký", false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Xác nhận đăng ký";
+  }
+}
+
+async function cancelExploreRegister(itemId) {
+  const res = await fetch(`${API}/explore/items/${itemId}/register`, { method: "DELETE" });
+  if (res.status === 204) {
+    toast("Đã huỷ đăng ký");
+    notifyLocalMutation("EXPLORE_UPDATED", "Có lượt huỷ đăng ký tại Khám phá");
+    await loadExplore();
+  } else {
+    toast("Không thể huỷ đăng ký", false);
+  }
+}
+
+function openPassSanModal() {
+  if (!state.user) {
+    toast("Vui lòng đăng nhập để đăng tin Pass sân", false);
+    openAuthModal("login");
+    return;
+  }
+  $("passTitleInput").value = "";
+  $("passVenueInput").value = "";
+  $("passSanModal").classList.remove("hidden");
+}
+
+async function submitPassSan() {
+  const title = $("passTitleInput").value.trim();
+  const venueName = $("passVenueInput").value.trim();
+  if (!title || !venueName) return toast("Nhập tiêu đề và tên cụm sân", false);
+  const res = await fetch(`${API}/explore/pass-san`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title,
+      venueName,
+      city: $("passCityInput").value,
+      startTime: $("passStartInput").value.trim() || "19:00",
+      endTime: $("passEndInput").value.trim() || "21:00",
+      price: Number($("passPriceInput").value) || 0,
+      phone: $("passPhoneInput").value.trim()
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return toast(err.message || "Không thể đăng tin Pass sân", false);
+  }
+  closeModal("passSanModal");
+  toast("Đã đăng tin Pass sân thành công!");
+  notifyLocalMutation("EXPLORE_UPDATED", "Có bài đăng Pass sân mới");
+  await loadExplore();
+}
+
+async function deleteExploreItemAdmin(itemId) {
+  if (!confirm("Xoá bài đăng này?")) return;
+  const res = await fetch(`${API}/explore/items/${itemId}`, { method: "DELETE" });
+  if (res.status === 204) {
+    toast("Đã xoá bài đăng");
+    notifyLocalMutation("EXPLORE_UPDATED", "Admin vừa xoá bài đăng");
+    await loadExplore();
+  } else {
+    toast("Không thể xoá bài đăng", false);
   }
 }
 

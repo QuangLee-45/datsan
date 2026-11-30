@@ -88,3 +88,47 @@ CREATE TABLE IF NOT EXISTS club_memberships (
     created_at TIMESTAMP    NOT NULL DEFAULT now(),
     UNIQUE (club_id, user_id)
 );
+
+CREATE TABLE IF NOT EXISTS explore_items (
+    id             BIGSERIAL PRIMARY KEY,
+    category       VARCHAR(30)  NOT NULL,
+    title          VARCHAR(180) NOT NULL,
+    subtitle       VARCHAR(255),
+    venue_id       BIGINT,
+    venue_name     VARCHAR(160),
+    address        VARCHAR(255),
+    city           VARCHAR(80),
+    latitude       DOUBLE PRECISION,
+    longitude      DOUBLE PRECISION,
+    sport          VARCHAR(50)  NOT NULL DEFAULT 'Cầu lông',
+    tag_label      VARCHAR(60),
+    skill_level    VARCHAR(60),
+    court_info     VARCHAR(120),
+    event_date     DATE,
+    start_time     VARCHAR(10),
+    end_time       VARCHAR(10),
+    time_of_day    VARCHAR(30),
+    price          INT          NOT NULL DEFAULT 0,
+    original_price INT,
+    price_unit     VARCHAR(30),
+    max_spots      INT          NOT NULL DEFAULT 16,
+    base_booked    INT          NOT NULL DEFAULT 0,
+    perks          VARCHAR(255),
+    coach_or_host  VARCHAR(120),
+    phone          VARCHAR(40),
+    duration_text  VARCHAR(80),
+    sale_period    VARCHAR(100),
+    created_at     TIMESTAMP    NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS explore_registrations (
+    id         BIGSERIAL PRIMARY KEY,
+    item_id    BIGINT       NOT NULL REFERENCES explore_items(id) ON DELETE CASCADE,
+    user_id    BIGINT       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_name  VARCHAR(120) NOT NULL,
+    user_email VARCHAR(150),
+    phone      VARCHAR(30),
+    note       VARCHAR(300),
+    created_at TIMESTAMP    NOT NULL DEFAULT now(),
+    UNIQUE (item_id, user_id)
+);
