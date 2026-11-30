@@ -37,15 +37,30 @@ public class RenderEnvironmentPostProcessor implements EnvironmentPostProcessor 
                     .append(port)
                     .append(path != null ? path : "");
 
-            boolean needsSsl = host != null && host.endsWith(".render.com")
-                    && (query == null || !query.contains("sslmode="));
+            StringBuilder jdbcQuery = new StringBuilder();
             if (!isBlank(query)) {
-                jdbc.append('?').append(query);
-                if (needsSsl) {
-                    jdbc.append("&sslmode=require");
+                jdbcQuery.append(query);
+            }
+            if (host != null && host.endsWith(".render.com") && (query == null || !query.contains("sslmode="))) {
+                if (jdbcQuery.length() > 0) {
+                    jdbcQuery.append('&');
                 }
-            } else if (needsSsl) {
-                jdbc.append("?sslmode=require");
+                jdbcQuery.append("sslmode=require");
+            }
+            if (query == null || !query.contains("connectTimeout=")) {
+                if (jdbcQuery.length() > 0) {
+                    jdbcQuery.append('&');
+                }
+                jdbcQuery.append("connectTimeout=15");
+            }
+            if (query == null || !query.contains("socketTimeout=")) {
+                if (jdbcQuery.length() > 0) {
+                    jdbcQuery.append('&');
+                }
+                jdbcQuery.append("socketTimeout=30");
+            }
+            if (jdbcQuery.length() > 0) {
+                jdbc.append('?').append(jdbcQuery);
             }
             overrides.put("spring.datasource.url", jdbc.toString());
 

@@ -1,3 +1,6 @@
+SET lock_timeout = '5s';
+SET statement_timeout = '15s';
+
 CREATE TABLE IF NOT EXISTS users (
     id            BIGSERIAL PRIMARY KEY,
     email         VARCHAR(150) NOT NULL UNIQUE,
@@ -9,8 +12,6 @@ CREATE TABLE IF NOT EXISTS users (
     role          VARCHAR(20)  NOT NULL DEFAULT 'USER',
     created_at    TIMESTAMP    NOT NULL DEFAULT now()
 );
-
-ALTER TABLE users ADD COLUMN IF NOT EXISTS google_email VARCHAR(150);
 
 CREATE TABLE IF NOT EXISTS venues (
     id              BIGSERIAL PRIMARY KEY,
@@ -33,11 +34,6 @@ CREATE TABLE IF NOT EXISTS courts (
     google_maps_url VARCHAR(500)
 );
 
-ALTER TABLE courts ADD COLUMN IF NOT EXISTS venue_id BIGINT REFERENCES venues(id);
-ALTER TABLE courts ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
-ALTER TABLE courts ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
-ALTER TABLE courts ADD COLUMN IF NOT EXISTS google_maps_url VARCHAR(500);
-
 CREATE TABLE IF NOT EXISTS bookings (
     id           BIGSERIAL PRIMARY KEY,
     court_id     BIGINT       NOT NULL REFERENCES courts(id),
@@ -54,19 +50,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     created_at   TIMESTAMP    NOT NULL DEFAULT now()
 );
 
-ALTER TABLE bookings ADD COLUMN IF NOT EXISTS user_id BIGINT REFERENCES users(id);
-ALTER TABLE bookings ADD COLUMN IF NOT EXISTS user_email VARCHAR(150);
-ALTER TABLE bookings ADD COLUMN IF NOT EXISTS phone VARCHAR(30);
-ALTER TABLE bookings ADD COLUMN IF NOT EXISTS note VARCHAR(300);
-ALTER TABLE bookings ADD COLUMN IF NOT EXISTS total_price INT;
-ALTER TABLE bookings ADD COLUMN IF NOT EXISTS booking_code VARCHAR(32);
-
--- Clean up any leftover load-test dummy courts
-DELETE FROM bookings WHERE court_id IN (SELECT id FROM courts WHERE name LIKE 'Sân test %');
-DELETE FROM courts WHERE name LIKE 'Sân test %';
-
 -- Last line of defense: 1 court + 1 date + 1 hour can have at most 1 active (PENDING or CONFIRMED) booking
-DROP INDEX IF EXISTS uq_booking_slot_confirmed;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_booking_slot_active
     ON bookings (court_id, booking_date, start_hour)
     WHERE status IN ('PENDING', 'CONFIRMED');

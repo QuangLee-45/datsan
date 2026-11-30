@@ -7,6 +7,7 @@ import com.example.booking.repository.CourtRepository;
 import com.example.booking.repository.UserRepository;
 import com.example.booking.repository.VenueRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.data.domain.Sort;
@@ -20,6 +21,7 @@ import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class DataSeeder implements ApplicationRunner {
 
     private final UserRepository userRepo;
@@ -30,6 +32,7 @@ public class DataSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        log.info("DataSeeder starting...");
         seedUserIfAbsent("admin@datsan.vn", "Quản trị viên Sân Cầu Lông", "Admin@123", "ADMIN");
         seedUserIfAbsent("demo.user@gmail.com", "Người chơi Demo", "User@123", "USER");
 
@@ -39,6 +42,7 @@ public class DataSeeder implements ApplicationRunner {
         ensureVenueCourts(venues.get(1), new int[]{80000, 80000, 100000});
         ensureVenueCourts(venues.get(2), new int[]{90000, 100000, 110000});
         ensureVenueCourts(venues.get(3), new int[]{100000, 100000, 120000});
+        log.info("DataSeeder completed ({} venues)", venues.size());
     }
 
     private void seedUserIfAbsent(String email, String name, String rawPassword, String role) {
