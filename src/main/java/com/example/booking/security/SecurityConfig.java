@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/bookings").hasRole("ADMIN")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 // USER & ADMIN (authenticated)
+                .requestMatchers("/api/account/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/bookings", "/api/clubs/*/join", "/api/explore/items/*/register", "/api/explore/pass-san", "/api/pass-san", "/api/pass-san/*/claim").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/bookings/my", "/api/bookings/*", "/api/clubs/my", "/api/pass-san/my-eligible-bookings").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/bookings/*", "/api/clubs/*/leave", "/api/explore/items/*/register", "/api/pass-san/*").authenticated()

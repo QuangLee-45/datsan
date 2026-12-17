@@ -118,4 +118,33 @@ public class UserAccountService {
                 .build();
         return userRepo.save(user);
     }
+
+    @Transactional
+    public User updateDisplayName(Long userId, String rawName) {
+        String clean = rawName != null ? rawName.trim() : "";
+        if (clean.length() < 2 || clean.length() > 120) {
+            throw new IllegalArgumentException("Họ tên phải từ 2 đến 120 ký tự");
+        }
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException("User not found"));
+        user.setName(clean);
+        return userRepo.save(user);
+    }
+
+    @Transactional
+    public User changePassword(Long userId, String currentPassword, String newPassword) {
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new IllegalArgumentException("Mật khẩu mới phải có ít nhất 6 ký tự");
+        }
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException("User not found"));
+        if (user.getPasswordHash() != null && !user.getPasswordHash().isBlank()) {
+            if (currentPassword == null || currentPassword.isBlank()
+                    || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+                throw new IllegalArgumentException("Mật khẩu hiện tại không đúng");
+            }
+        }
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        return userRepo.save(user);
+    }
 }

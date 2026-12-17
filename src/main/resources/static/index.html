@@ -63,90 +63,140 @@
   #toast.ok { background: #16A34A; }
   #toast.err { background: #DC2626; }
 
-  /* ================= HERO HEADER ================= */
+  /* ================= HERO HEADER (ALOBO STYLE) ================= */
   .hero {
     position: relative;
-    background: linear-gradient(125deg, var(--green-hero-start) 0%, var(--green-hero-end) 100%);
+    background: linear-gradient(125deg, #00582C 0%, #058146 60%, #0B9854 100%);
     color: #fff;
-    padding: 16px 20px 44px;
+    padding: 14px 20px 40px;
     overflow: hidden;
   }
-  .hero-bg-art { position: absolute; inset: 0; opacity: .12; pointer-events: none; }
+  .hero-bg-art { position: absolute; inset: 0; opacity: .10; pointer-events: none; }
   .hero-inner {
-    position: relative; z-index: 2; max-width: 1220px; margin: 0 auto;
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+    position: relative; z-index: 2; max-width: 1380px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
   }
-  .hero-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .hero-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .brand-logo {
-    width: 48px; height: 48px; border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     background: linear-gradient(135deg, #22C55E, #065F46);
-    border: 2px solid rgba(255,255,255,.35);
+    border: 2px solid rgba(255,255,255,.45);
     display: flex; align-items: center; justify-content: center;
-    font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    font-size: 22px; box-shadow: 0 4px 12px rgba(0,0,0,.18);
   }
-  .hero-meta-date { font-size: 14px; font-weight: 600; opacity: .95; margin-bottom: 8px; }
+  .hero-profile-trigger {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: transparent; color: #fff; padding: 2px 6px 2px 0; border-radius: 9999px;
+    text-align: left; transition: opacity .12s;
+  }
+  .hero-profile-trigger:hover { opacity: .92; }
+  .hero-avatar-lg {
+    width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+    background: #EF5350; color: #FFFFFF; font-weight: 800; font-size: 18px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 2px solid rgba(255,255,255,.9); flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,.18);
+  }
+  .hero-meta-date { font-size: 12.5px; font-weight: 600; opacity: .92; margin-bottom: 2px; }
+  .hero-user-display { font-size: 15.5px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .btn-hero-solid {
     background: #FFFFFF; color: var(--green-dark); font-weight: 700; font-size: 13px;
-    padding: 8px 16px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+    padding: 7px 14px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.12);
     transition: transform .12s;
   }
   .btn-hero-solid:hover { transform: translateY(-1px); }
   .btn-hero-outline {
-    background: rgba(255,255,255,.08); color: #FFFFFF; font-weight: 600; font-size: 13px;
-    padding: 8px 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,.85);
+    background: rgba(255,255,255,.10); color: #FFFFFF; font-weight: 600; font-size: 13px;
+    padding: 7px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.85);
   }
-  .btn-hero-outline:hover { background: rgba(255,255,255,.18); }
+  .btn-hero-outline:hover { background: rgba(255,255,255,.20); }
 
   .guest-pill {
     display: inline-flex; align-items: center; gap: 6px;
     background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
-    padding: 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 600;
+    padding: 5px 11px; border-radius: 9999px; font-size: 12px; font-weight: 600;
   }
-  .user-chip {
-    display: inline-flex; align-items: center; gap: 9px;
-    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.36);
-    padding: 5px 12px 5px 6px; border-radius: 9999px; cursor: pointer;
-    transition: background .12s;
-  }
-  .user-chip:hover { background: rgba(255,255,255,.24); }
-  .user-avatar {
-    width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
-    background: #DCFCE7; color: var(--green-dark); font-weight: 800; font-size: 13px;
-    display: inline-flex; align-items: center; justify-content: center;
-  }
-  .user-meta { line-height: 1.2; text-align: left; }
-  .user-name { font-size: 13px; font-weight: 700; color: #fff; }
-  .user-email { font-size: 11px; color: rgba(255,255,255,.88); }
-  .role-pill { padding: 2px 8px; border-radius: 9999px; font-size: 10.5px; font-weight: 800; letter-spacing: .3px; }
+  .role-pill { padding: 2px 8px; border-radius: 9999px; font-size: 10px; font-weight: 800; letter-spacing: .3px; }
   .role-admin { background: #FACC15; color: #1F2937; }
-  .role-user { background: #DCFCE7; color: #065F46; }
+  .role-user { background: #DCFCE7; color: #065F46; border: 1px solid #86EFAC; }
+  .hero .role-user, .acc-hero-card .role-user { background: rgba(255,255,255,.22); color: #FFFFFF; border: 1px solid rgba(255,255,255,.35); }
   .link-pill-ok { background: #DBEAFE; color: #1E40AF; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; }
   .link-pill-no { background: #F1F5F9; color: #64748B; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; }
 
-  .hero-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hero-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hero-circle-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(0, 48, 24, .34); color: #FFFFFF;
+    border: 1px solid rgba(255,255,255,.25);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
+    transition: background .12s, transform .12s;
+  }
+  .hero-circle-btn:hover { background: rgba(255,255,255,.22); transform: translateY(-1px); }
 
-  /* ================= FLOATING SEARCH & FILTER BAR ================= */
+  /* ================= FLOATING SEARCH & FILTER BAR (ALOBO STYLE) ================= */
   .container { max-width: 1220px; margin: 0 auto; padding: 0 16px 96px; }
+  #view-home .container { max-width: 1380px; }
   .search-float {
     position: relative; z-index: 40;
-    margin: -26px auto 18px;
-    background: #FFFFFF; border-radius: 14px; padding: 10px 14px;
-    box-shadow: 0 6px 24px rgba(0, 100, 50, .10); border: 1px solid rgba(226, 232, 240, .9);
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: -24px auto 14px;
+    background: #FFFFFF; border-radius: 14px; padding: 8px 14px;
+    box-shadow: 0 6px 24px rgba(0, 100, 50, .10); border: 1px solid rgba(226, 232, 240, .95);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   }
-  .search-input-wrap { flex: 1 1 220px; display: flex; align-items: center; gap: 10px; min-width: 180px; }
+  .search-left-cluster { flex: 1 1 360px; display: flex; align-items: center; gap: 8px; min-width: 240px; }
+  .search-input-wrap { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 160px; }
   .search-mini-logo {
-    width: 30px; height: 30px; border-radius: 8px; background: #DCFCE7; color: var(--green-dark);
+    width: 32px; height: 32px; border-radius: 9px; background: #E6F7EE; color: var(--green-dark);
     display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
   }
   .search-input { border: none; outline: none; width: 100%; font-size: 14px; color: var(--text-dark); background: transparent; }
   .search-input::placeholder { color: #6B7280; }
   .icon-btn {
     width: 34px; height: 34px; border-radius: 8px; background: #F8FAFC; color: var(--green-dark);
-    display: inline-flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid #E2E8F0;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 15px; border: 1px solid #E2E8F0;
+    flex-shrink: 0;
   }
   .icon-btn.active { background: #DCFCE7; border-color: #10B981; }
+
+  .search-right-actions {
+    flex: 1 1 360px;
+    display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
+    border-left: 1px solid #E2E8F0;
+  }
+  .search-bar-action {
+    background: transparent; color: #006432; font-weight: 700; font-size: 13.5px;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 8px 10px; border-right: 1px solid #E2E8F0; border-radius: 0;
+    transition: background .12s, color .12s; white-space: nowrap;
+  }
+  .search-bar-action:last-child { border-right: none; }
+  .search-bar-action:hover { background: #F0FDF4; }
+  .search-bar-action.active { background: #DCFCE7; color: #065F46; border-radius: 8px; }
+  @media (max-width: 820px) {
+    .search-right-actions { border-left: none; border-top: 1px solid #E2E8F0; padding-top: 6px; width: 100%; }
+  }
+
+  /* Horizontal quick-filter strip below search bar */
+  .home-filter-strip {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .home-filter-pills {
+    display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 2px; flex: 1; scrollbar-width: thin;
+  }
+  .home-pill-btn {
+    background: #FFFFFF; color: #334155; border: 1px solid #CBD5E1;
+    border-radius: 9999px; padding: 6px 13px; font-size: 12.5px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0;
+    transition: all .12s;
+  }
+  .home-pill-btn:hover { border-color: #10B981; color: var(--green-dark); }
+  .home-pill-btn.active { background: #16A34A; color: #FFFFFF; border-color: #16A34A; box-shadow: 0 2px 8px rgba(22,163,74,.25); }
+  .home-pill-btn.mint { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+  .home-pill-btn.mint:hover { background: #D1FAE5; }
+  .home-meta-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .home-count-chip { font-size: 12.5px; font-weight: 700; color: var(--green-dark); background: #ECFDF5; border: 1px solid #BBF7D0; padding: 5px 10px; border-radius: 9999px; }
 
   .search-dropdown {
     position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 45;
@@ -162,7 +212,7 @@
   .search-dd-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .city-chip {
     background: #FFFFFF; color: #334155; border: 1px solid #CBD5E1;
-    padding: 3px 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 600;
+    padding: 4px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 600;
   }
   .city-chip.active { background: var(--green-dark); color: #FFFFFF; border-color: var(--green-dark); }
   .search-dd-list { max-height: 330px; overflow-y: auto; }
@@ -190,35 +240,37 @@
     width: 24px; height: 24px; border-radius: 50%; background: var(--green-mint-cta); color: #052e16;
     display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
   }
-  .quick-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .quick-link { background: transparent; color: var(--green-dark); font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 4px; }
-  .quick-link:hover { text-decoration: underline; }
 
   /* ================= DATE BAR ON HOME ================= */
-  .home-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .home-toolbar-title { font-size: 16px; font-weight: 700; color: var(--green-dark); }
-  .home-date-picker { display: flex; align-items: center; gap: 8px; background: #fff; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border-light); font-size: 13px; font-weight: 600; }
-  .home-date-picker input { border: none; outline: none; font-size: 13px; font-weight: 600; color: var(--green-dark); }
+  .home-date-picker { display: flex; align-items: center; gap: 6px; background: #fff; padding: 5px 10px; border-radius: 9999px; border: 1px solid var(--border-light); font-size: 12px; font-weight: 600; }
+  .home-date-picker input { border: none; outline: none; font-size: 12px; font-weight: 700; color: var(--green-dark); background: transparent; }
 
-  /* ================= 2-COLUMN VENUE CARDS ================= */
-  .court-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 768px) {
-    .court-grid { grid-template-columns: 1fr; }
+  /* ================= 4-COLUMN DENSE VENUE CARDS (ALOBO STYLE) ================= */
+  .court-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1200px) {
+    .court-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    .court-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .v-divider { display: none; }
+  }
+  @media (max-width: 560px) {
+    .court-grid { grid-template-columns: 1fr; }
   }
 
   .court-card {
     background: #FFFFFF; border: 1px solid var(--border-light); border-radius: 12px;
-    overflow: hidden; box-shadow: 0 2px 8px rgba(15, 23, 42, .04); transition: transform .15s, box-shadow .15s;
+    overflow: hidden; box-shadow: 0 2px 8px rgba(15, 23, 42, .05); transition: transform .15s, box-shadow .15s;
+    display: flex; flex-direction: column;
   }
-  .court-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 100, 50, .09); }
+  .court-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 100, 50, .10); }
 
-  .card-cover { position: relative; height: 118px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .card-cover { position: relative; height: 122px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .card-cover svg { width: 100%; height: 100%; display: block; }
-  .cover-badges-left { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .cover-badges-left { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; flex-wrap: wrap; max-width: 72%; }
   .pill-badge {
-    border-radius: 9999px; padding: 3px 9px; font-size: 11px; font-weight: 700; color: #fff;
-    display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 4px rgba(0,0,0,.15);
+    border-radius: 9999px; padding: 2px 7px; font-size: 10.5px; font-weight: 700; color: #fff;
+    display: inline-flex; align-items: center; gap: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.15);
   }
   .pill-star { background: #FFFFFF; color: #1F2937; }
   .pill-star span { color: #F59E0B; }
@@ -226,35 +278,43 @@
   .pill-lock { background: var(--badge-lock); }
   .pill-event { background: var(--badge-gold); }
 
-  .cover-actions-right { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+  .cover-actions-right { position: absolute; top: 8px; right: 8px; display: flex; gap: 5px; }
   .circle-action {
-    width: 32px; height: 32px; border-radius: 50%; background: #FFFFFF; color: var(--green-dark);
-    display: flex; align-items: center; justify-content: center; font-size: 15px;
+    width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.95); color: var(--green-dark);
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
     box-shadow: 0 2px 6px rgba(0,0,0,.18);
   }
   .circle-action.fav-active { color: #DC2626; }
 
-  .card-body { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .card-info-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .card-body { padding: 10px 11px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
+  .card-info-wrap { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
   .court-avatar {
-    width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
-    background: linear-gradient(135deg, #005A32, #10B981); color: #fff; font-weight: 800; font-size: 15px;
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; margin-top: 2px;
+    background: linear-gradient(135deg, #005A32, #10B981); color: #fff; font-weight: 800; font-size: 13px;
     display: flex; align-items: center; justify-content: center; border: 2px solid #DCFCE7;
   }
-  .card-details { min-width: 0; }
-  .card-title { font-size: 15px; font-weight: 800; color: #005A32; margin: 0 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .card-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .map-inline-btn { background: transparent; padding: 0; color: #0284C7; font-size: 12px; font-weight: 600; text-decoration: underline; text-align: left; }
+  .card-details { min-width: 0; flex: 1; }
+  .card-title {
+    font-size: 13.5px; font-weight: 800; color: #005A32; margin: 0 0 3px; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-sub {
+    font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .map-inline-btn { background: transparent; padding: 0; color: #475569; font-size: 11.5px; font-weight: 600; text-align: left; }
+  .map-inline-btn:hover { color: #0284C7; text-decoration: underline; }
   .price-hot { color: #E65100; font-weight: 700; }
-  .card-hours { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .free-tag { background: #DCFCE7; color: #166534; font-weight: 700; padding: 1px 7px; border-radius: 9999px; font-size: 11px; }
+  .card-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-hours { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+  .free-tag { background: #DCFCE7; color: #166534; font-weight: 700; padding: 2px 6px; border-radius: 9999px; font-size: 10.5px; white-space: nowrap; }
 
-  .card-cta-col { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
-  .promo-flag { background: var(--badge-hot); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .card-cta-col { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .promo-flag { background: var(--badge-hot); color: #fff; font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; }
   .btn-book-gold {
-    background: var(--gold-cta); color: #fff; font-weight: 800; font-size: 12px;
-    padding: 9px 14px; border-radius: 8px; text-transform: uppercase; letter-spacing: .3px;
-    box-shadow: 0 2px 6px rgba(229,169,26,.35);
+    background: var(--gold-cta); color: #fff; font-weight: 800; font-size: 11.5px;
+    padding: 8px 13px; border-radius: 8px; text-transform: uppercase; letter-spacing: .3px;
+    box-shadow: 0 2px 6px rgba(229,169,26,.35); white-space: nowrap;
   }
   .btn-book-gold:hover { background: var(--gold-cta-hover); }
 
@@ -585,76 +645,186 @@
   .pass-picker-item:hover { border-color: #10B981; }
   .pass-picker-item.selected { background: #ECFDF5; border-color: #059669; box-shadow: 0 0 0 2px rgba(16,185,129,.18); }
   .nav-center-btn.pass-active { background: #D97706; box-shadow: 0 4px 14px rgba(217, 119, 6, .45); }
+
+  /* ================= VIEW: TÀI KHOẢN (ALOBO SPLIT-PANE) ================= */
+  .account-shell {
+    max-width: 1380px; margin: 0 auto 92px; padding: 14px 16px 0;
+    display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: start;
+  }
+  @media (max-width: 920px) {
+    .account-shell { grid-template-columns: 1fr; }
+  }
+  .account-sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .acc-hero-card {
+    background: linear-gradient(135deg, #00582C 0%, #058146 65%, #0D9956 100%);
+    color: #FFFFFF; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0, 88, 44, .16);
+  }
+  .acc-hero-top { padding: 16px 16px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .acc-hero-user { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .acc-avatar-circle {
+    width: 50px; height: 50px; border-radius: 50%; object-fit: cover;
+    background: #EF5350; color: #FFFFFF; font-size: 20px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 2px solid rgba(255,255,255,.88); flex-shrink: 0;
+  }
+  .acc-edit-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,.18); color: #fff; font-size: 14px;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .acc-edit-btn:hover { background: rgba(255,255,255,.30); }
+  .acc-tier-bar {
+    width: 100%; background: rgba(0, 46, 22, .38); color: #FEF9C3;
+    padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 700; border-top: 1px solid rgba(255,255,255,.14);
+  }
+  .acc-tier-bar:hover { background: rgba(0, 46, 22, .52); }
+
+  .acc-quick-grid {
+    background: #FFFFFF; border: 1px solid var(--border-light); border-radius: 14px;
+    padding: 12px 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.04);
+  }
+  .acc-quick-item {
+    background: #FFFFFF; border-radius: 10px; padding: 8px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 700; color: #334155; text-align: center;
+    transition: background .12s, color .12s;
+  }
+  .acc-quick-item:hover, .acc-quick-item.active { background: #ECFDF5; color: var(--green-dark); }
+  .acc-quick-ico {
+    width: 40px; height: 40px; border-radius: 12px; background: #F0FDF4; border: 1px solid #DCFCE7;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+
+  .acc-group-title { font-size: 13px; font-weight: 800; color: #1E293B; padding: 2px 4px; }
+  .acc-menu-card {
+    background: #FFFFFF; border: 1px solid var(--border-light); border-radius: 14px;
+    overflow: hidden; box-shadow: 0 2px 8px rgba(15,23,42,.04);
+  }
+  .acc-menu-row {
+    width: 100%; background: #FFFFFF; color: #1E293B; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 13.5px; font-weight: 600; border-bottom: 1px solid #F1F5F9; text-align: left;
+    transition: background .12s;
+  }
+  .acc-menu-row:last-child { border-bottom: none; }
+  .acc-menu-row:hover { background: #F8FAFC; }
+  .acc-menu-row.active { background: #ECFDF5; color: var(--green-dark); font-weight: 800; }
+  .acc-menu-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .acc-menu-ico { width: 22px; text-align: center; font-size: 16px; color: #059669; flex-shrink: 0; }
+  .acc-menu-right { display: flex; align-items: center; gap: 6px; color: #64748B; font-size: 12.5px; font-weight: 700; }
+  .acc-count-pill { background: #ECFDF5; color: #006432; border: 1px solid #BBF7D0; border-radius: 9999px; padding: 1px 8px; font-size: 11.5px; font-weight: 800; }
+
+  .acc-security-card {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border: 1px solid #FCD34D; border-radius: 14px; padding: 13px 14px;
+    position: relative; box-shadow: 0 3px 10px rgba(217,119,6,.10);
+  }
+  .acc-security-close { position: absolute; top: 8px; right: 10px; background: transparent; color: #92400E; font-size: 16px; font-weight: 800; }
+  .acc-version-foot { text-align: center; font-size: 12px; color: #64748B; font-weight: 600; padding: 4px 0; }
+
+  .account-main {
+    background: #FFFFFF; border: 1px solid var(--border-light); border-radius: 16px;
+    overflow: hidden; box-shadow: 0 4px 16px rgba(15,23,42,.05); min-height: 540px;
+    display: flex; flex-direction: column;
+  }
+  .acc-main-header {
+    background: linear-gradient(125deg, #00582C 0%, #058146 100%);
+    color: #FFFFFF; padding: 14px 18px; text-align: center; font-size: 17px; font-weight: 800;
+  }
+  .acc-main-body { padding: 18px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .acc-empty-box {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 48px 16px; text-align: center; color: #64748B;
+  }
+  .acc-item-card {
+    border: 1px solid #E2E8F0; border-radius: 12px; padding: 13px 15px; background: #FFFFFF;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    box-shadow: 0 1px 4px rgba(15,23,42,.03);
+  }
+  .acc-tier-progress-track { height: 10px; border-radius: 9999px; background: #E2E8F0; overflow: hidden; margin: 10px 0; }
+  .acc-tier-progress-fill { height: 100%; background: linear-gradient(90deg, #10B981, #F59E0B); border-radius: 9999px; }
 </style>
 </head>
 <body>
 
 <div id="toast"></div>
 
-<!-- ================= VIEW 1: TRANG CHỦ (CÁC CỤM SÂN RIÊNG BIỆT) ================= -->
+<!-- ================= VIEW 1: TRANG CHỦ (ALOBO STYLE) ================= -->
 <div id="view-home">
   <header class="hero">
     <svg class="hero-bg-art" viewBox="0 0 1200 220" preserveAspectRatio="none">
-      <circle cx="960" cy="40" r="140" fill="#fff"/>
+      <circle cx="980" cy="35" r="145" fill="#fff"/>
       <path d="M780 220 L920 60 L1080 220 Z" fill="#fff"/>
       <rect x="60" y="30" width="220" height="140" fill="none" stroke="#fff" stroke-width="4"/>
       <line x1="170" y1="30" x2="170" y2="170" stroke="#fff" stroke-width="3"/>
     </svg>
     <div class="hero-inner">
       <div class="hero-left">
-        <div class="brand-logo" title="Badminton Booking">🏸</div>
-        <div>
-          <div class="hero-meta-date" id="heroDateLabel">Chủ Nhật, 29/11/2026</div>
-          <!-- GUEST -->
-          <div class="hero-actions" id="authGuestBar">
-            <button class="btn-hero-solid" onclick="openAuthModal('login')">Đăng nhập</button>
-            <button class="btn-hero-outline" onclick="openAuthModal('register')">Đăng kí</button>
-            <span class="guest-pill">👤 Khách (GUEST) · Đăng nhập để đặt sân</span>
-          </div>
-          <!-- USER / ADMIN -->
-          <div class="hero-actions hidden" id="authUserBar">
-            <button class="user-chip" onclick="openProfileModal()" title="Xem hồ sơ &amp; Liên kết tài khoản Gmail">
-              <span id="headerAvatar" class="user-avatar">U</span>
-              <div class="user-meta">
-                <div class="user-name" id="headerUserName">-</div>
-                <div class="user-email" id="headerUserEmail">-</div>
-              </div>
-              <span id="headerRoleBadge" class="role-pill role-user">USER</span>
-            </button>
-            <button class="btn-hero-outline" onclick="openProfileModal()">🔗 Liên kết Gmail</button>
-            <button class="btn-hero-solid" onclick="switchTab('my-bookings')">📋 Lịch của tôi</button>
-            <button class="btn-hero-solid admin-only hidden" style="background:#FACC15;color:#111827" onclick="switchTab('admin')">⚙️ Quản trị</button>
-            <button class="btn-hero-outline" onclick="logout()">Đăng xuất</button>
+        <!-- GUEST -->
+        <div class="hero-actions" id="authGuestBar">
+          <div class="brand-logo" title="Đặt sân cầu lông">🏸</div>
+          <div>
+            <div class="hero-meta-date" id="heroDateLabelGuest">Thứ Năm, 17/12/2026</div>
+            <div class="hero-actions" style="margin-top:4px">
+              <button class="btn-hero-solid" onclick="openAuthModal('login')">Đăng nhập</button>
+              <button class="btn-hero-outline" onclick="openAuthModal('register')">Đăng ký</button>
+              <span class="guest-pill">👤 Khách · Đăng nhập để đặt sân</span>
+            </div>
           </div>
         </div>
+        <!-- USER / ADMIN (Alobo header left: circular avatar + date + bold name) -->
+        <div class="hero-actions hidden" id="authUserBar">
+          <button class="hero-profile-trigger" onclick="openAccountSection('bookings')" title="Mở Tài khoản &amp; Lịch đặt của tôi">
+            <span id="headerAvatar" class="hero-avatar-lg">U</span>
+            <div>
+              <div class="hero-meta-date" id="heroDateLabel">Thứ Năm, 17/12/2026</div>
+              <div class="hero-user-display">
+                <span id="headerUserName">-</span>
+                <span id="headerRoleBadge" class="role-pill role-user">USER</span>
+              </div>
+            </div>
+          </button>
+          <span id="headerUserEmail" class="hidden"></span>
+        </div>
       </div>
+
+      <!-- Alobo top-right circular utility buttons + Admin quick pill -->
       <div class="hero-right">
-        <button class="hero-pill-link" onclick="openMapsModal()">📍 Bản đồ Google Maps</button>
+        <button class="hero-pill-link admin-only hidden" style="background:#FACC15;color:#111827;border-color:#FDE047;font-weight:800" onclick="switchTab('admin')">⚙️ Quản trị</button>
+        <button class="hero-circle-btn" onclick="openAccountSection('feedback')" title="Góp ý &amp; Hỗ trợ">💬</button>
+        <button class="hero-circle-btn" onclick="openPricingModal(false)" title="Bảng giá các cụm sân">💰</button>
+        <button class="hero-circle-btn" onclick="openAccountSection('notifications')" title="Thông báo &amp; Sân trống hôm nay">🔔</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Floating Search & Quick Filter Bar -->
+    <!-- Floating Search & Quick 3-Action Bar -->
     <div class="search-float" id="searchFloatBox">
-      <div class="search-input-wrap">
-        <div class="search-mini-logo">🏸</div>
-        <input id="searchInput" class="search-input" type="text"
-               placeholder="Tìm kiếm cụm sân cầu lông gần bạn, địa chỉ..."
-               onfocus="openSearchDropdown()" onclick="openSearchDropdown()" oninput="onSearchInput()">
+      <div class="search-left-cluster">
+        <div class="search-input-wrap">
+          <div class="search-mini-logo">🏸</div>
+          <input id="searchInput" class="search-input" type="text"
+                 placeholder="Tìm kiếm sân cầu lông, địa chỉ..."
+                 onfocus="openSearchDropdown()" onclick="openSearchDropdown()" oninput="onSearchInput()">
+        </div>
+        <button id="nearMeBtn" class="icon-btn" title="Tìm sân gần vị trí hiện tại" onclick="requestUserLocation(true)">🎯</button>
+        <button id="sortPriceBtn" class="icon-btn" title="Sắp xếp theo giá tăng dần" onclick="toggleSort()">🎚️</button>
       </div>
-      <button id="nearMeBtn" class="icon-btn" title="Tìm sân gần vị trí hiện tại" onclick="requestUserLocation(true)">🎯</button>
-      <button id="sortPriceBtn" class="icon-btn" title="Sắp xếp theo giá tăng dần" onclick="toggleSort()">⇅</button>
-      <div class="v-divider"></div>
-      <button class="pill-cta-green" onclick="openMatrix()">
-        <span class="pill-cta-circle">➤</span>
-        <span>Đặt lịch trực quan</span>
-      </button>
-      <div class="quick-links">
-        <button class="quick-link" onclick="switchTab('clubs')">👥 Câu lạc bộ</button>
-        <button class="quick-link" onclick="openMapsModal()">🗺️ Bản đồ</button>
-        <button class="quick-link" onclick="openMyBookingsTab()">📋 Lịch của tôi</button>
-        <button class="quick-link" onclick="openPricingModal(false)">💰 Bảng giá</button>
+
+      <div class="search-right-actions">
+        <button class="search-bar-action" onclick="openMapsModal()">
+          <span>🗺️</span><span>Bản đồ</span>
+        </button>
+        <button class="search-bar-action" onclick="openAccountSection('bookings')">
+          <span>📅</span><span>Sân đã đặt</span>
+        </button>
+        <button id="favFilterBtn" class="search-bar-action" onclick="toggleFavFilter()">
+          <span>💚</span><span>Yêu thích</span><span id="favCountBadge" class="acc-count-pill hidden">0</span>
+        </button>
       </div>
 
       <!-- Nearby Venues Suggestion Dropdown -->
@@ -673,20 +843,22 @@
       </div>
     </div>
 
-    <div class="home-toolbar">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <div class="home-toolbar-title">
-          <span id="homeSectionTitle">Các cụm sân cầu lông</span> (<span id="venueCount">0</span> sân)
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button id="modeNearbyBtn" class="city-chip" onclick="setHomeMode('nearby')">📍 Gần bạn trên Google Maps</button>
-          <button id="modeAllBtn" class="city-chip active" onclick="setHomeMode('all')">🏟️ Đã liên kết hệ thống</button>
-        </div>
+    <!-- Horizontal Filter Pills Strip (Alobo-style) -->
+    <div class="home-filter-strip">
+      <div class="home-filter-pills">
+        <button id="pillFreeSlots" class="home-pill-btn" onclick="toggleFreeSlotsFilter()">🕒 Sân trống theo giờ</button>
+        <button class="home-pill-btn mint" onclick="switchTab('explore')">🧭 Social gần đây</button>
+        <button id="modeNearbyBtn" class="home-pill-btn" onclick="setHomeMode('nearby')">📍 Cầu lông gần tôi</button>
+        <button id="modeAllBtn" class="home-pill-btn active" onclick="setHomeMode('all')">🏟️ Đã liên kết hệ thống</button>
+        <button class="home-pill-btn" onclick="switchTab('pass-san')">🏷️ Pass sân gần tôi</button>
       </div>
-      <label class="home-date-picker">
-        <span>Ngày xem lịch:</span>
-        <input type="date" id="homeDateInput">
-      </label>
+      <div class="home-meta-right">
+        <span class="home-count-chip"><span id="homeSectionTitle">Tất cả cụm sân</span> · <strong id="venueCount">0</strong> sân</span>
+        <label class="home-date-picker">
+          <span>📅</span>
+          <input type="date" id="homeDateInput">
+        </label>
+      </div>
     </div>
 
     <div id="venueGrid" class="court-grid"></div>
@@ -819,6 +991,7 @@
       <button class="admin-tab" id="admTab-pricing" onclick="switchAdminTab('pricing')">💰 Cập nhật bảng giá</button>
       <button class="admin-tab" id="admTab-clubs" onclick="switchAdminTab('clubs')">👥 Quản lý CLB</button>
       <button class="admin-tab" id="admTab-users" onclick="switchAdminTab('users')">🔐 Phân quyền tài khoản</button>
+      <button class="admin-tab" id="admTab-feedbacks" onclick="switchAdminTab('feedbacks')">💬 Góp ý &amp; Khiếu nại</button>
     </div>
 
     <!-- Admin Tab 1: Venues & Courts -->
@@ -913,6 +1086,22 @@
             <tr><th>ID</th><th>Tên</th><th>Email chính</th><th>Liên kết Google (Gmail)</th><th>Vai trò</th><th>Đổi quyền</th></tr>
           </thead>
           <tbody id="adminUsersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Admin Tab 6: Feedback & Complaints -->
+    <div id="admPane-feedbacks" class="section-card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <strong style="color:var(--green-dark)">Danh sách Góp ý &amp; Phản ánh, khiếu nại từ người chơi</strong>
+        <button class="btn-book-gold" style="padding:7px 12px" onclick="loadAdminFeedbacks()">🔄 Làm mới</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="bookings-table">
+          <thead>
+            <tr><th>ID</th><th>Loại</th><th>Người gửi</th><th>Sân liên quan</th><th>Tiêu đề &amp; Nội dung</th><th>Trạng thái</th><th>Hành động</th></tr>
+          </thead>
+          <tbody id="adminFeedbacksBody"></tbody>
         </table>
       </div>
     </div>
@@ -1228,6 +1417,144 @@
   </div>
 </div>
 
+<!-- ================= VIEW 8: TÀI KHOẢN (ALOBO SPLIT-PANE) ================= -->
+<div id="view-account" class="hidden">
+  <div class="account-shell">
+    <aside class="account-sidebar">
+      <!-- Green Profile & Membership Tier Header -->
+      <div class="acc-hero-card">
+        <div id="accHeroGuest" class="acc-hero-top">
+          <div class="acc-hero-user">
+            <span class="acc-avatar-circle" style="background:#10B981">👤</span>
+            <div style="min-width:0">
+              <div style="font-size:15px;font-weight:800">Chào bạn đến với Đặt Sân</div>
+              <div style="font-size:12px;opacity:.9;margin-top:2px">Đăng nhập để quản lý lịch đặt, hạng thành viên &amp; CLB</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+                <button class="btn-hero-solid" style="padding:5px 11px;font-size:12px" onclick="openAuthModal('login')">Đăng nhập</button>
+                <button class="btn-hero-outline" style="padding:5px 11px;font-size:12px" onclick="openAuthModal('register')">Đăng ký</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="accHeroUser" class="hidden">
+          <div class="acc-hero-top">
+            <div class="acc-hero-user">
+              <span id="accAvatar" class="acc-avatar-circle">U</span>
+              <div style="min-width:0">
+                <div style="font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="accUserName">-</div>
+                <div style="font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="accUserEmail">-</div>
+                <div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap">
+                  <span id="accRoleBadge" class="role-pill role-user">USER</span>
+                  <span id="accGmailBadge" class="link-pill-no">Chưa liên kết Gmail</span>
+                </div>
+              </div>
+            </div>
+            <button class="acc-edit-btn" onclick="openAccountSection('settings')" title="Cập nhật hồ sơ &amp; mật khẩu">✏️</button>
+          </div>
+        </div>
+        <button class="acc-tier-bar" onclick="openAccountSection('tier')">
+          <span>🏅 <span id="accTierLabel">Hạng thành viên</span></span>
+          <span>›</span>
+        </button>
+      </div>
+
+      <!-- 4-Icon Quick Shortcuts (matching Alobo) -->
+      <div class="acc-quick-grid">
+        <button class="acc-quick-item active" data-acc-sec="bookings" onclick="openAccountSection('bookings')">
+          <span class="acc-quick-ico">📅</span>
+          <span>Lịch đã đặt</span>
+        </button>
+        <button class="acc-quick-item" data-acc-sec="notifications" onclick="openAccountSection('notifications')">
+          <span class="acc-quick-ico">🔔</span>
+          <span>Thông báo</span>
+        </button>
+        <button class="acc-quick-item" data-acc-sec="courses" onclick="openAccountSection('courses')">
+          <span class="acc-quick-ico">🎓</span>
+          <span>Khoá học</span>
+        </button>
+        <button class="acc-quick-item" data-acc-sec="promos" onclick="openAccountSection('promos')">
+          <span class="acc-quick-ico">🎁</span>
+          <span>Ưu đãi</span>
+        </button>
+      </div>
+
+      <!-- Hoạt động -->
+      <div class="acc-group-title">Hoạt động</div>
+      <div class="acc-menu-card">
+        <button class="acc-menu-row" data-acc-sec="my-clubs" onclick="openAccountSection('my-clubs')">
+          <span class="acc-menu-left"><span class="acc-menu-ico">👥</span><span>CLB &amp; Hội nhóm của tôi</span></span>
+          <span class="acc-menu-right"><span id="accClubCountBadge" class="acc-count-pill">0</span><span>›</span></span>
+        </button>
+        <button class="acc-menu-row" data-acc-sec="my-groups" onclick="openAccountSection('my-groups')">
+          <span class="acc-menu-left"><span class="acc-menu-ico">🤝</span><span>Nhóm của tôi</span></span>
+          <span class="acc-menu-right"><span id="accGroupCountBadge" class="acc-count-pill hidden">0</span><span>›</span></span>
+        </button>
+        <button class="acc-menu-row" data-acc-sec="courses" onclick="openAccountSection('courses')">
+          <span class="acc-menu-left"><span class="acc-menu-ico">🎓</span><span>Danh sách lịch học</span></span>
+          <span class="acc-menu-right"><span id="accCourseCountBadge" class="acc-count-pill hidden">0</span><span>›</span></span>
+        </button>
+        <button class="acc-menu-row" data-acc-sec="memberships" onclick="openAccountSection('memberships')">
+          <span class="acc-menu-left"><span class="acc-menu-ico">👑</span><span>Gói hội viên</span></span>
+          <span class="acc-menu-right"><span id="accMembershipCountBadge" class="acc-count-pill hidden">0</span><span>›</span></span>
+        </button>
+        <button class="acc-menu-row" data-acc-sec="pricing" onclick="openAccountSection('pricing')">
+          <span class="acc-menu-left"><span class="acc-menu-ico">💰</span><span>Bảng giá sân</span></span>
+          <span class="acc-menu-right"><span>›</span></span>
+        </button>
+        <button class="acc-menu-row admin-only hidden" onclick="switchTab('admin')" style="background:#FFFBEB;color:#92400E">
+          <span class="acc-menu-left"><span class="acc-menu-ico">⚙️</span><span>Bảng điều khiển Quản trị</span></span>
+          <span class="acc-menu-right"><span class="role-pill role-admin">ADMIN</span><span>›</span></span>
+        </button>
+      </div>
+
+      <!-- Hệ thống -->
+      <div class="acc-group-title">Hệ thống</div>
+      <div class="acc-menu-card">
+        <button class="acc-menu-row" data-acc-sec="settings" onclick="openAccountSection('settings')">
+          <span class="acc-menu-left"><span class="acc-menu-ico">⚙️</span><span>Cài đặt</span></span>
+          <span class="acc-menu-right"><span>›</span></span>
+        </button>
+        <button class="acc-menu-row" data-acc-sec="version" onclick="openAccountSection('version')">
+          <span class="acc-menu-left"><span class="acc-menu-ico">ℹ️</span><span>Thông tin phiên bản</span></span>
+          <span class="acc-menu-right"><span>›</span></span>
+        </button>
+        <button class="acc-menu-row" data-acc-sec="terms" onclick="openAccountSection('terms')">
+          <span class="acc-menu-left"><span class="acc-menu-ico">🛡️</span><span>Điều khoản và chính sách</span></span>
+          <span class="acc-menu-right"><span>›</span></span>
+        </button>
+        <button class="acc-menu-row" data-acc-sec="feedback" onclick="openAccountSection('feedback')">
+          <span class="acc-menu-left"><span class="acc-menu-ico">💬</span><span>Góp ý</span></span>
+          <span class="acc-menu-right"><span>›</span></span>
+        </button>
+        <button class="acc-menu-row" data-acc-sec="complaint" onclick="openAccountSection('complaint')">
+          <span class="acc-menu-left"><span class="acc-menu-ico">⚠️</span><span>Phản ánh, khiếu nại</span></span>
+          <span class="acc-menu-right"><span>›</span></span>
+        </button>
+      </div>
+
+      <!-- Security Promo Banner -->
+      <div id="accSecurityBanner" class="acc-security-card hidden">
+        <button class="acc-security-close" onclick="dismissSecurityBanner()" title="Ẩn thông báo">×</button>
+        <div style="display:flex;gap:10px;align-items:flex-start;padding-right:14px">
+          <div style="font-size:20px;line-height:1">🔒</div>
+          <div>
+            <strong style="font-size:12.5px;color:#92400E">Tăng cường bảo mật tài khoản!</strong>
+            <div style="font-size:11.5px;color:#78350F;margin:3px 0 8px">Liên kết Gmail ngay để đăng nhập nhanh và bảo vệ tài khoản khi cần.</div>
+            <button class="demo-quick-btn" style="background:#FFFFFF;border-color:#F59E0B" onclick="startLinkGoogle()">Thiết lập ngay</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-version-foot">Thông tin phiên bản: 2.11.1</div>
+    </aside>
+
+    <section class="account-main">
+      <div class="acc-main-header" id="accMainTitle">Danh sách đặt lịch</div>
+      <div class="acc-main-body" id="accMainBody"></div>
+    </section>
+  </div>
+</div>
+
 <!-- ================= FIXED 5-TAB BOTTOM NAV ================= -->
 <nav id="bottomNav" class="bottom-nav">
   <button class="nav-tab active" id="tab-home" onclick="switchTab('home')">
@@ -1243,8 +1570,8 @@
   <button class="nav-tab" id="tab-explore" onclick="switchTab('explore')">
     <span class="nav-ico">📰</span><span>Khám phá</span>
   </button>
-  <button class="nav-tab" id="tab-fifth" onclick="handleFifthTab()">
-    <span class="nav-ico" id="fifthTabIco">💎</span><span id="fifthTabLabel">Bảng giá</span>
+  <button class="nav-tab" id="tab-account" onclick="switchTab('account')">
+    <span class="nav-ico">👤</span><span>Tài khoản</span>
   </button>
 </nav>
 
@@ -1752,7 +2079,17 @@ const state = {
   passList: [],
   passFilterTab: "OPEN",
   passCity: "",
-  eligiblePassBookings: []
+  eligiblePassBookings: [],
+  onlyFavorites: false,
+  onlyFreeSlots: false,
+  accountSection: "bookings",
+  accountBookingFilter: "ALL",
+  accountBookingDate: "",
+  accountOverview: null,
+  accountBookings: [],
+  accountRegistrations: [],
+  accountFeedbacks: [],
+  accountSecurityDismissed: localStorage.getItem("datsan_sec_banner_dismissed") === "1"
 };
 
 const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("datsan_sync") : null;
@@ -1844,7 +2181,9 @@ function updateHeroDate() {
   const now = new Date();
   const d = String(now.getDate()).padStart(2, "0");
   const m = String(now.getMonth() + 1).padStart(2, "0");
-  $("heroDateLabel").textContent = `${FULL_DOW[now.getDay()]}, ${d}/${m}/${now.getFullYear()}`;
+  const label = `${FULL_DOW[now.getDay()]}, ${d}/${m}/${now.getFullYear()}`;
+  if ($("heroDateLabel")) $("heroDateLabel").textContent = label;
+  if ($("heroDateLabelGuest")) $("heroDateLabelGuest").textContent = label;
 }
 
 /* ================= AUTH & GOOGLE LINKING ================= */
@@ -1881,22 +2220,22 @@ function renderAuthUI() {
 
     const avatarEl = $("headerAvatar");
     if (state.user.picture) {
-      avatarEl.outerHTML = `<img id="headerAvatar" class="user-avatar" src="${escapeHtml(state.user.picture)}" alt="avatar">`;
+      avatarEl.outerHTML = `<img id="headerAvatar" class="hero-avatar-lg" src="${escapeHtml(state.user.picture)}" alt="avatar">`;
     } else {
-      avatarEl.outerHTML = `<span id="headerAvatar" class="user-avatar">${escapeHtml((state.user.name || "U").slice(0, 1).toUpperCase())}</span>`;
+      avatarEl.outerHTML = `<span id="headerAvatar" class="hero-avatar-lg">${escapeHtml((state.user.name || "U").slice(0, 1).toUpperCase())}</span>`;
     }
+  } else {
+    state.accountOverview = null;
   }
 
-  if (isAdmin()) {
-    $("fifthTabIco").textContent = "⚙️";
-    $("fifthTabLabel").textContent = "Quản trị";
-  } else {
-    $("fifthTabIco").textContent = "💎";
-    $("fifthTabLabel").textContent = "Bảng giá";
-  }
+  updateFavFilterBadge();
+  renderAccountSidebar();
 
   if (state.view === "admin" && !isAdmin()) switchTab("home");
   if ((state.view === "my-bookings" || state.view === "my-clubs") && !loggedIn) switchTab("home");
+  if (state.view === "account") {
+    loadAccountOverview().then(() => loadAccountSection(state.accountSection));
+  }
   renderHomeVenues();
 }
 
@@ -2037,8 +2376,12 @@ function switchTab(view) {
     toast("Chỉ ADMIN mới truy cập được trang quản trị", false);
     return;
   }
-  if ((view === "my-bookings" || view === "my-clubs") && !state.user) {
-    toast(view === "my-clubs" ? "Vui lòng đăng nhập để xem Câu lạc bộ của bạn" : "Vui lòng đăng nhập để xem lịch đặt của bạn", false);
+  if (view === "my-bookings") {
+    openAccountSection("bookings");
+    return;
+  }
+  if (view === "my-clubs" && !state.user) {
+    toast("Vui lòng đăng nhập để xem Câu lạc bộ của bạn", false);
     openAuthModal("login");
     return;
   }
@@ -2052,25 +2395,28 @@ function switchTab(view) {
   $("view-my-clubs").classList.toggle("hidden", view !== "my-clubs");
   $("view-explore").classList.toggle("hidden", view !== "explore");
   $("view-pass-san").classList.toggle("hidden", view !== "pass-san");
+  $("view-account").classList.toggle("hidden", view !== "account");
   $("bottomNav").classList.toggle("hidden", view === "matrix");
 
   $("tab-home").classList.toggle("active", view === "home");
   $("tab-clubs").classList.toggle("active", view === "clubs" || view === "my-clubs");
   $("tab-pass-san").classList.toggle("pass-active", view === "pass-san");
   $("tab-explore").classList.toggle("active", view === "explore");
-  $("tab-fifth").classList.toggle("active", view === "admin");
+  $("tab-account").classList.toggle("active", view === "account" || view === "admin");
 
   if (view === "matrix") syncSliderRange();
-  if (view === "my-bookings") loadMyBookings();
   if (view === "clubs") loadClubs();
   if (view === "my-clubs") loadMyClubs();
   if (view === "explore") loadExplore();
   if (view === "pass-san") loadPassSan();
+  if (view === "account") {
+    updateAccountActiveNav();
+    loadAccountOverview().then(() => loadAccountSection(state.accountSection || "bookings"));
+  }
   if (view === "admin") switchAdminTab(state.adminTab);
 }
 
-function openMyBookingsTab() { switchTab("my-bookings"); }
-function handleFifthTab() { if (isAdmin()) switchTab("admin"); else openPricingModal(false); }
+function openMyBookingsTab() { openAccountSection("bookings"); }
 
 async function openMatrix(venueId = null) {
   const targetVenueId = venueId || state.activeVenueId || (state.venues[0]?.venue.id ?? null);
@@ -2096,17 +2442,21 @@ async function refreshCurrentData(options = {}) {
   if (state.view === "matrix" && state.activeVenueId) {
     await loadVenueSchedule(state.activeVenueId, state.date);
   }
-  if (state.view === "my-bookings" && state.user) await loadMyBookings();
   if (state.view === "clubs") await loadClubs();
   if (state.view === "my-clubs" && state.user) await loadMyClubs();
   if (state.view === "explore") await loadExplore();
   if (state.view === "pass-san") await loadPassSan();
+  if (state.view === "account") {
+    await loadAccountOverview();
+    await loadAccountSection(state.accountSection);
+  }
   if (state.view === "admin" && isAdmin()) {
     if (state.adminTab === "courts") await loadAdminVenuesAndCourts();
     else if (state.adminTab === "bookings") await loadAdminBookings();
     else if (state.adminTab === "pricing" && !skipPricingInputs) await loadAdminPricing();
     else if (state.adminTab === "clubs") await loadAdminClubs();
     else if (state.adminTab === "users") await loadAdminUsers();
+    else if (state.adminTab === "feedbacks") await loadAdminFeedbacks();
   }
   if (!$("pricingModal").classList.contains("hidden")) {
     renderPricingModalContent(Boolean(state.pricingOnlyActive));
@@ -2244,8 +2594,8 @@ function setHomeMode(mode) {
   $("modeNearbyBtn").classList.toggle("active", mode === "nearby");
   $("modeAllBtn").classList.toggle("active", mode === "all");
   $("homeSectionTitle").textContent = mode === "nearby"
-    ? "Sân cầu lông gần bạn trên Google Maps"
-    : "Các cụm sân cầu lông hệ thống";
+    ? "Sân gần bạn"
+    : "Tất cả cụm sân";
   if (mode === "nearby" && !state.userLocation) {
     requestUserLocation(true);
   } else {
@@ -2272,7 +2622,7 @@ function requestUserLocation(autoSort = true) {
         state.homeMode = "nearby";
         $("modeNearbyBtn").classList.add("active");
         $("modeAllBtn").classList.remove("active");
-        $("homeSectionTitle").textContent = "Sân cầu lông gần bạn trên Google Maps";
+        $("homeSectionTitle").textContent = "Sân gần bạn";
         $("sortPriceBtn").classList.remove("active");
         $("nearMeBtn").classList.add("active");
       }
@@ -2384,7 +2734,7 @@ function normalizeDisplayPool(preferNearby) {
   return registeredList;
 }
 
-function getFilteredSortedVenues(preferNearby = (state.homeMode === "nearby" || state.dropdownOpen)) {
+function getFilteredSortedVenues(preferNearby = (state.homeMode === "nearby" || state.dropdownOpen), applyHomeToggles = false) {
   const q = normalizeVi($("searchInput").value);
   const city = normalizeVi(state.cityFilter);
   let items = normalizeDisplayPool(preferNearby);
@@ -2397,17 +2747,28 @@ function getFilteredSortedVenues(preferNearby = (state.homeMode === "nearby" || 
       normalizeVi(x.address).includes(q)
     );
   }
+  if (applyHomeToggles) {
+    if (state.onlyFavorites) {
+      items = items.filter(x => {
+        const k = x.venueId ? `v:${x.venueId}` : `p:${x.name}`;
+        return state.favorites.has(k);
+      });
+    }
+    if (state.onlyFreeSlots) {
+      items = items.filter(x => Number(x.freeSlots || 0) > 0);
+    }
+  }
   if (state.sortByPrice) {
     items.sort((a, b) => (a.minPrice || 0) - (b.minPrice || 0));
   } else if (state.userLocation && (state.sortByDistance || state.dropdownOpen || preferNearby)) {
     items.sort((a, b) => (a.distanceKm ?? 999999) - (b.distanceKm ?? 999999));
   }
-  if (!q && !city && preferNearby && state.userLocation) {
+  if (!q && !city && preferNearby && state.userLocation && !(applyHomeToggles && state.onlyFavorites)) {
     const withinRadius = items.filter(x => x.distanceKm != null && x.distanceKm <= 25);
     if (withinRadius.length >= 4) {
-      return withinRadius.slice(0, 15);
+      return withinRadius.slice(0, 16);
     }
-    return items.slice(0, 10);
+    return items.slice(0, 12);
   }
   return items;
 }
@@ -2422,7 +2783,7 @@ function renderSearchDropdown() {
   if (!state.dropdownOpen) return;
   const statusEl = $("searchGeoStatusText");
   const rawQ = ($("searchInput").value || "").trim();
-  const items = getFilteredSortedVenues(true);
+  const items = getFilteredSortedVenues(true, false);
   if (rawQ || state.cityFilter) {
     statusEl.textContent = `🔍 Kết quả tìm kiếm (${items.length} sân toàn hệ thống & Google Maps)`;
   } else if (state.geoStatus === "loading") {
@@ -2480,16 +2841,47 @@ function toggleSort() {
   if (state.dropdownOpen) renderSearchDropdown();
 }
 
+function updateFavFilterBadge() {
+  const btn = $("favFilterBtn");
+  const badge = $("favCountBadge");
+  if (btn) btn.classList.toggle("active", Boolean(state.onlyFavorites));
+  if (badge) {
+    badge.textContent = state.favorites.size;
+    badge.classList.toggle("hidden", state.favorites.size === 0);
+  }
+}
+
+function toggleFavFilter() {
+  state.onlyFavorites = !state.onlyFavorites;
+  updateFavFilterBadge();
+  renderHomeVenues();
+}
+
+function toggleFreeSlotsFilter() {
+  state.onlyFreeSlots = !state.onlyFreeSlots;
+  $("pillFreeSlots")?.classList.toggle("active", state.onlyFreeSlots);
+  renderHomeVenues();
+}
+
 function toggleFav(venueKey, ev) {
   ev.stopPropagation();
   if (state.favorites.has(venueKey)) state.favorites.delete(venueKey);
   else state.favorites.add(venueKey);
   localStorage.setItem("datsan_fav_venues", JSON.stringify([...state.favorites]));
+  updateFavFilterBadge();
   renderHomeVenues();
 }
 
 function venueCoverSvg(idx) {
-  const [c1, c2] = COVER_THEMES[idx % COVER_THEMES.length];
+  const themes = [
+    ["#064E3B", "#10B981"],
+    ["#0F3D5E", "#0EA5E9"],
+    ["#14532D", "#22C55E"],
+    ["#1E293B", "#0D9488"],
+    ["#047857", "#34D399"],
+    ["#1E3A8A", "#38BDF8"]
+  ];
+  const [c1, c2] = themes[idx % themes.length];
   return `
     <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice">
       <defs>
@@ -2498,20 +2890,28 @@ function venueCoverSvg(idx) {
         </linearGradient>
       </defs>
       <rect width="400" height="120" fill="url(#cg${idx})"/>
-      <rect x="28" y="16" width="344" height="88" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
-      <line x1="200" y1="16" x2="200" y2="104" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-dasharray="4 3"/>
-      <line x1="28" y1="30" x2="372" y2="30" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/>
-      <line x1="28" y1="90" x2="372" y2="90" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/>
-      <circle cx="315" cy="60" r="24" fill="rgba(255,255,255,.10)"/>
+      <rect x="26" y="14" width="348" height="92" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="2"/>
+      <line x1="200" y1="14" x2="200" y2="106" stroke="rgba(255,255,255,.62)" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <line x1="26" y1="28" x2="374" y2="28" stroke="rgba(255,255,255,.24)" stroke-width="1.5"/>
+      <line x1="26" y1="92" x2="374" y2="92" stroke="rgba(255,255,255,.24)" stroke-width="1.5"/>
+      <line x1="140" y1="14" x2="140" y2="106" stroke="rgba(255,255,255,.20)" stroke-width="1.5"/>
+      <line x1="260" y1="14" x2="260" y2="106" stroke="rgba(255,255,255,.20)" stroke-width="1.5"/>
+      <circle cx="325" cy="56" r="28" fill="rgba(255,255,255,.10)"/>
+      <circle cx="72" cy="30" r="14" fill="rgba(255,255,255,.08)"/>
     </svg>`;
 }
 
 function renderHomeVenues() {
-  const items = getFilteredSortedVenues(state.homeMode === "nearby");
+  const items = getFilteredSortedVenues(state.homeMode === "nearby", true);
   $("venueCount").textContent = items.length;
+  updateFavFilterBadge();
+  $("pillFreeSlots")?.classList.toggle("active", Boolean(state.onlyFreeSlots));
 
   if (!items.length) {
-    $("venueGrid").innerHTML = `<div class="section-card" style="grid-column:1/-1;text-align:center;color:#64748B">Không tìm thấy cụm sân phù hợp.</div>`;
+    const emptyHint = state.onlyFavorites
+      ? "Bạn chưa có sân yêu thích nào phù hợp. Bấm ♡ trên thẻ sân để thêm vào Yêu thích."
+      : "Không tìm thấy cụm sân phù hợp.";
+    $("venueGrid").innerHTML = `<div class="section-card" style="grid-column:1/-1;text-align:center;color:#64748B;padding:34px 16px">${emptyHint}</div>`;
     return;
   }
 
@@ -2519,9 +2919,7 @@ function renderHomeVenues() {
     const key = escapeHtml(item.venueId ? `v:${item.venueId}` : `p:${item.name}`);
     const isFav = state.favorites.has(key);
     const dist = formatDistance(item.distanceKm);
-    const priceLabel = item.minPrice === item.maxPrice
-      ? `${fmtMoney(item.minPrice)}đ/giờ`
-      : `${fmtMoney(item.minPrice)}đ – ${fmtMoney(item.maxPrice)}đ/giờ`;
+    const minK = `${Math.round(Number(item.minPrice || 0) / 1000)}k`;
     const initials = escapeHtml((item.name || "C").replace(/Cụm sân\s*(Cầu lông)?\s*|Sân cầu lông\s*/i, "").slice(0, 2).toUpperCase());
 
     return `
@@ -2530,33 +2928,33 @@ function renderHomeVenues() {
           ${venueCoverSvg(idx)}
           <div class="cover-badges-left">
             <span class="pill-badge pill-star"><span>★</span> 5</span>
-            <span class="pill-badge pill-day">${item.courtCount} sân riêng</span>
-            <span class="pill-badge pill-lock">${item.source === "GOOGLE_MAPS_PARTNER" ? "Đối tác Maps" : "Đơn ngày"}</span>
-            <span class="pill-badge pill-event">Google Maps</span>
+            <span class="pill-badge pill-day">Đơn ngày</span>
+            <span class="pill-badge pill-lock">${item.source === "GOOGLE_MAPS_PARTNER" ? "Đối tác Maps" : `${item.courtCount} sân`}</span>
           </div>
           <div class="cover-actions-right">
             <button class="circle-action ${isFav ? "fav-active" : ""}" onclick="toggleFav('${key}', event)" title="Yêu thích">${isFav ? "♥" : "♡"}</button>
-            <button class="circle-action" onclick="openMapsModal('${key}'); event.stopPropagation()" title="Xem vị trí Google Maps">📍</button>
+            <button class="circle-action" onclick="openMapsModal('${key}'); event.stopPropagation()" title="Xem vị trí Google Maps">↗</button>
           </div>
         </div>
         <div class="card-body">
           <div class="card-info-wrap">
             <div class="court-avatar">${initials}</div>
             <div class="card-details">
-              <h4 class="card-title">${escapeHtml(item.name)}</h4>
+              <h4 class="card-title" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h4>
               <div class="card-sub">
-                <span class="price-hot">${dist ? `(${dist}) ` : ""}(${priceLabel})</span>
-                <button class="map-inline-btn" onclick="openMapsModal('${key}')">📍 ${escapeHtml(item.address || "Xem trên Google Maps")}</button>
-              </div>
-              <div class="card-hours">
-                <span>🕒 ${escapeHtml(item.openHours || "06:00 - 22:00")}</span>
-                <span class="free-tag">Còn ${item.freeSlots}/${item.totalSlots} slot trống</span>
+                ${dist ? `<span class="price-hot">(${dist}) </span>` : ""}
+                <button class="map-inline-btn" onclick="openMapsModal('${key}')">${escapeHtml(item.address || "Xem trên Google Maps")}</button>
               </div>
             </div>
           </div>
-          <div class="card-cta-col">
-            <span class="promo-flag">${item.courtCount} sân</span>
-            <button class="btn-book-gold" onclick="openPartnerByKey('${key}')">ĐẶT LỊCH</button>
+          <div class="card-bottom-row">
+            <div class="card-hours">
+              <span>🕒 ${escapeHtml(item.openHours || "06:00 - 22:00")}</span>
+              <span class="free-tag">${item.freeSlots} trống · từ ${minK}/h</span>
+            </div>
+            <div class="card-cta-col">
+              <button class="btn-book-gold" onclick="openPartnerByKey('${key}')">ĐẶT LỊCH</button>
+            </div>
           </div>
         </div>
       </article>`;
@@ -3099,7 +3497,7 @@ function selectMapVenue(key) {
 /* ================= ADMIN PANEL (VENUES + COURTS + BOOKINGS + PRICING + CLUBS + USERS) ================= */
 function switchAdminTab(tab) {
   state.adminTab = tab;
-  ["courts", "bookings", "pricing", "clubs", "users"].forEach(t => {
+  ["courts", "bookings", "pricing", "clubs", "users", "feedbacks"].forEach(t => {
     $(`admTab-${t}`).classList.toggle("active", t === tab);
     $(`admPane-${t}`).classList.toggle("hidden", t !== tab);
   });
@@ -3108,6 +3506,43 @@ function switchAdminTab(tab) {
   if (tab === "pricing") loadAdminPricing();
   if (tab === "clubs") loadAdminClubs();
   if (tab === "users") loadAdminUsers();
+  if (tab === "feedbacks") loadAdminFeedbacks();
+}
+
+async function loadAdminFeedbacks() {
+  if (!isAdmin()) return;
+  const res = await fetch(`${API}/admin/feedbacks`, { cache: "no-store" });
+  if (!res.ok) return toast("Không tải được danh sách góp ý / khiếu nại", false);
+  const list = await res.json();
+  if (!list.length) {
+    $("adminFeedbacksBody").innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748B;padding:20px">Chưa có góp ý hay phản ánh nào.</td></tr>`;
+    return;
+  }
+  $("adminFeedbacksBody").innerHTML = list.map(f => {
+    const isComp = f.kind === "COMPLAINT";
+    const kindBadge = isComp
+      ? `<span class="badge-status" style="background:#FEE2E2;color:#991B1B">Khiếu nại</span>`
+      : `<span class="badge-status" style="background:#DBEAFE;color:#1D4ED8">Góp ý</span>`;
+    const resolved = f.status === "RESOLVED";
+    return `
+      <tr>
+        <td>#${f.id}</td>
+        <td>${kindBadge}</td>
+        <td><strong>${escapeHtml(f.userName)}</strong><br><small style="color:#64748B">${escapeHtml(f.userEmail || "")}</small></td>
+        <td>${escapeHtml(f.venueName || "-")}</td>
+        <td><strong>${escapeHtml(f.subject)}</strong><div style="font-size:12px;color:#475569;margin-top:2px">${escapeHtml(f.content)}</div></td>
+        <td><span class="badge-status ${resolved ? "badge-confirmed" : "badge-pending"}">${resolved ? "Đã xử lý" : "Chờ xử lý"}</span></td>
+        <td>${resolved ? "<small style='color:#64748B'>Hoàn tất</small>" : `<button class="btn-confirm" onclick="resolveAdminFeedback(${f.id})">✅ Đã xử lý</button>`}</td>
+      </tr>`;
+  }).join("");
+}
+
+async function resolveAdminFeedback(id) {
+  const res = await fetch(`${API}/admin/feedbacks/${id}/resolve`, { method: "PUT" });
+  if (!res.ok) return toast("Không thể cập nhật trạng thái", false);
+  toast(`Đã đánh dấu xử lý xong #${id}`);
+  notifyLocalMutation("FEEDBACK_UPDATED", "Admin vừa xử lý một góp ý / khiếu nại");
+  await loadAdminFeedbacks();
 }
 
 async function loadAdminVenuesAndCourts() {
@@ -4889,6 +5324,704 @@ function openPricingModal(onlyActiveVenue = false) {
 
 function closeModal(id) {
   $(id).classList.add("hidden");
+}
+
+/* ================= VIEW 8: TÀI KHOẢN (ALOBO SPLIT-PANE) ================= */
+const ACCOUNT_TITLES = {
+  bookings: "Danh sách đặt lịch",
+  notifications: "Thông báo",
+  courses: "Danh sách lịch học",
+  promos: "Ưu đãi",
+  "my-clubs": "CLB & Hội nhóm của tôi",
+  "my-groups": "Nhóm của tôi",
+  memberships: "Gói hội viên",
+  tier: "Hạng thành viên",
+  pricing: "Bảng giá sân",
+  settings: "Cài đặt tài khoản",
+  version: "Thông tin phiên bản",
+  terms: "Điều khoản và chính sách",
+  feedback: "Góp ý",
+  complaint: "Phản ánh, khiếu nại"
+};
+
+const PERSONAL_ACCOUNT_SECTIONS = new Set([
+  "bookings", "my-clubs", "my-groups", "tier", "settings", "feedback", "complaint"
+]);
+
+function openAccountSection(sec = "bookings") {
+  state.accountSection = sec || "bookings";
+  if (state.view !== "account") {
+    switchTab("account");
+    return;
+  }
+  updateAccountActiveNav();
+  loadAccountOverview().then(() => loadAccountSection(state.accountSection));
+}
+
+function updateAccountActiveNav() {
+  const sec = state.accountSection || "bookings";
+  if ($("accMainTitle")) {
+    $("accMainTitle").textContent = ACCOUNT_TITLES[sec] || "Tài khoản";
+  }
+  document.querySelectorAll(".acc-quick-item[data-acc-sec], .acc-menu-row[data-acc-sec]").forEach(el => {
+    el.classList.toggle("active", el.getAttribute("data-acc-sec") === sec);
+  });
+}
+
+function dismissSecurityBanner() {
+  state.accountSecurityDismissed = true;
+  localStorage.setItem("datsan_sec_banner_dismissed", "1");
+  renderAccountSidebar();
+}
+
+function renderAccountSidebar() {
+  const loggedIn = Boolean(state.user);
+  if ($("accHeroGuest")) $("accHeroGuest").classList.toggle("hidden", loggedIn);
+  if ($("accHeroUser")) $("accHeroUser").classList.toggle("hidden", !loggedIn);
+
+  if (loggedIn) {
+    $("accUserName").textContent = state.user.name || "-";
+    $("accUserEmail").textContent = state.user.email || "";
+    const roleEl = $("accRoleBadge");
+    roleEl.textContent = state.user.role;
+    roleEl.className = `role-pill ${isAdmin() ? "role-admin" : "role-user"}`;
+
+    const gmailEl = $("accGmailBadge");
+    if (state.user.googleLinked) {
+      gmailEl.className = "link-pill-ok";
+      gmailEl.textContent = "✅ Đã liên kết Gmail";
+    } else {
+      gmailEl.className = "link-pill-no";
+      gmailEl.textContent = "Chưa liên kết Gmail";
+    }
+
+    const avEl = $("accAvatar");
+    if (avEl) {
+      if (state.user.picture) {
+        avEl.outerHTML = `<img id="accAvatar" class="acc-avatar-circle" src="${escapeHtml(state.user.picture)}" alt="avatar">`;
+      } else {
+        avEl.outerHTML = `<span id="accAvatar" class="acc-avatar-circle">${escapeHtml((state.user.name || "U").slice(0, 1).toUpperCase())}</span>`;
+      }
+    }
+  }
+
+  const ov = state.accountOverview;
+  const counts = ov?.counts || {};
+  const tierName = ov?.tier?.name || "Hạng thành viên";
+  if ($("accTierLabel")) {
+    $("accTierLabel").textContent = loggedIn ? `Hạng thành viên · ${tierName}` : "Hạng thành viên";
+  }
+  if ($("accClubCountBadge")) {
+    $("accClubCountBadge").textContent = Number(counts.totalClubsCount || 0);
+  }
+  const setOptionalBadge = (id, val) => {
+    const el = $(id);
+    if (!el) return;
+    const n = Number(val || 0);
+    el.textContent = n;
+    el.classList.toggle("hidden", n <= 0);
+  };
+  setOptionalBadge("accGroupCountBadge", Number(counts.joinedClubsCount || 0) + Number(counts.openPassesCount || 0));
+  setOptionalBadge("accCourseCountBadge", counts.coursesCount);
+  setOptionalBadge("accMembershipCountBadge", counts.membershipsCount);
+
+  if ($("accSecurityBanner")) {
+    const showSec = loggedIn && !state.user.googleLinked && !state.accountSecurityDismissed;
+    $("accSecurityBanner").classList.toggle("hidden", !showSec);
+  }
+}
+
+async function loadAccountOverview() {
+  if (!state.user) {
+    state.accountOverview = null;
+    renderAccountSidebar();
+    return null;
+  }
+  try {
+    const res = await fetch(`${API}/account/overview`, { cache: "no-store" });
+    if (res.ok) {
+      state.accountOverview = await res.json();
+    }
+  } catch {
+    // ignore transient error
+  }
+  renderAccountSidebar();
+  return state.accountOverview;
+}
+
+async function loadAccountSection(sec = state.accountSection || "bookings") {
+  state.accountSection = sec;
+  updateAccountActiveNav();
+
+  if (PERSONAL_ACCOUNT_SECTIONS.has(sec) && !state.user) {
+    renderAccountMain();
+    return;
+  }
+
+  try {
+    if (sec === "bookings") {
+      const res = await fetch(`${API}/bookings/my`, { cache: "no-store" });
+      state.accountBookings = res.ok ? await res.json() : [];
+    } else if (sec === "notifications") {
+      const reqs = [fetch(`${API}/explore/announcements`, { cache: "no-store" })];
+      if (state.user) reqs.push(fetch(`${API}/bookings/my`, { cache: "no-store" }));
+      const [annRes, bkRes] = await Promise.all(reqs);
+      state.exploreAnnouncements = annRes.ok ? await annRes.json() : [];
+      if (bkRes && bkRes.ok) state.accountBookings = await bkRes.json();
+    } else if (sec === "courses") {
+      const reqs = [fetch(`${API}/explore?category=COURSE`, { cache: "no-store" })];
+      if (state.user) reqs.push(fetch(`${API}/account/registrations?category=COURSE`, { cache: "no-store" }));
+      const [catRes, regRes] = await Promise.all(reqs);
+      state.accountCatalog = catRes.ok ? await catRes.json() : [];
+      state.accountRegistrations = (regRes && regRes.ok) ? await regRes.json() : [];
+    } else if (sec === "promos") {
+      const reqs = [fetch(`${API}/explore?category=DEAL`, { cache: "no-store" })];
+      if (state.user) reqs.push(fetch(`${API}/account/registrations?category=DEAL`, { cache: "no-store" }));
+      const [catRes, regRes] = await Promise.all(reqs);
+      state.accountCatalog = catRes.ok ? await catRes.json() : [];
+      state.accountRegistrations = (regRes && regRes.ok) ? await regRes.json() : [];
+    } else if (sec === "memberships") {
+      const reqs = [fetch(`${API}/explore?category=MEMBERSHIP`, { cache: "no-store" })];
+      if (state.user) reqs.push(fetch(`${API}/account/registrations?category=MEMBERSHIP`, { cache: "no-store" }));
+      const [catRes, regRes] = await Promise.all(reqs);
+      state.accountCatalog = catRes.ok ? await catRes.json() : [];
+      state.accountRegistrations = (regRes && regRes.ok) ? await regRes.json() : [];
+    } else if (sec === "my-clubs") {
+      const res = await fetch(`${API}/clubs/my`, { cache: "no-store" });
+      state.myClubsData = res.ok ? await res.json() : { joined: [], pending: [], joinedCount: 0, pendingCount: 0 };
+    } else if (sec === "my-groups") {
+      const [clubsRes, passRes] = await Promise.all([
+        fetch(`${API}/clubs/my`, { cache: "no-store" }),
+        fetch(`${API}/pass-san`, { cache: "no-store" })
+      ]);
+      state.myClubsData = clubsRes.ok ? await clubsRes.json() : { joined: [], pending: [], joinedCount: 0, pendingCount: 0 };
+      state.passList = passRes.ok ? await passRes.json() : [];
+    } else if (sec === "feedback" || sec === "complaint") {
+      const kind = sec === "complaint" ? "COMPLAINT" : "FEEDBACK";
+      const res = await fetch(`${API}/account/feedbacks?kind=${kind}`, { cache: "no-store" });
+      state.accountFeedbacks = res.ok ? await res.json() : [];
+    }
+  } catch {
+    // keep current state fallback
+  }
+
+  renderAccountMain();
+}
+
+function setAccountBookingFilter(status) {
+  state.accountBookingFilter = status;
+  renderAccountMain();
+}
+
+function setAccountBookingDate(val) {
+  state.accountBookingDate = val || "";
+  renderAccountMain();
+}
+
+function resetAccountBookingFilter() {
+  state.accountBookingFilter = "ALL";
+  state.accountBookingDate = "";
+  renderAccountMain();
+}
+
+function renderAccountMain() {
+  const sec = state.accountSection || "bookings";
+  const body = $("accMainBody");
+  if (!body) return;
+
+  if (PERSONAL_ACCOUNT_SECTIONS.has(sec) && !state.user) {
+    body.innerHTML = `
+      <div class="acc-empty-box">
+        <div style="font-size:48px;margin-bottom:10px">🔐</div>
+        <strong style="font-size:16px;color:#1E293B">Đăng nhập để sử dụng mục "${escapeHtml(ACCOUNT_TITLES[sec] || "")}"</strong>
+        <p style="font-size:13px;max-width:400px;margin:8px 0 16px">Đăng nhập bằng Email hoặc Google (Gmail) để xem lịch đã đặt, quản lý CLB và tích điểm thành viên.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+          <button class="btn-book-gold" onclick="openAuthModal('login')">Đăng nhập ngay</button>
+          <button class="city-chip" onclick="openAuthModal('register')">Tạo tài khoản mới</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (sec === "bookings") {
+    let list = state.accountBookings || [];
+    if (state.accountBookingFilter && state.accountBookingFilter !== "ALL") {
+      if (state.accountBookingFilter === "ACTIVE") {
+        list = list.filter(b => b.status === "PENDING" || b.status === "CONFIRMED");
+      } else {
+        list = list.filter(b => b.status === state.accountBookingFilter);
+      }
+    }
+    if (state.accountBookingDate) {
+      list = list.filter(b => b.bookingDate === state.accountBookingDate);
+    }
+
+    const filterBar = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #F1F5F9">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${[
+            ["ALL", "Tất cả"],
+            ["ACTIVE", "Sắp chơi"],
+            ["CONFIRMED", "Đã xác nhận"],
+            ["PENDING", "Chờ duyệt"],
+            ["CANCELLED", "Đã huỷ"]
+          ].map(([k, lbl]) => `
+            <button class="city-chip ${state.accountBookingFilter === k ? "active" : ""}" onclick="setAccountBookingFilter('${k}')">${lbl}</button>
+          `).join("")}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input type="date" class="form-control" style="width:auto;padding:5px 10px;font-size:12.5px" value="${escapeHtml(state.accountBookingDate)}" onchange="setAccountBookingDate(this.value)">
+          <button class="city-chip" style="border-color:#006432;color:#006432;font-weight:700" onclick="resetAccountBookingFilter()">Xem tất cả 📅</button>
+        </div>
+      </div>`;
+
+    if (!list.length) {
+      body.innerHTML = filterBar + `
+        <div class="acc-empty-box">
+          <div style="font-size:44px;margin-bottom:10px">📅</div>
+          <strong style="font-size:15px;color:#475569">Bạn chưa có lịch đặt</strong>
+          <p style="font-size:13px;margin:6px 0 16px">Chọn cụm sân gần bạn và đặt giờ chơi trực quan không lo trùng lịch.</p>
+          <button class="btn-book-gold" onclick="switchTab('home')">🏸 Tìm sân &amp; Đặt lịch ngay</button>
+        </div>`;
+      return;
+    }
+
+    body.innerHTML = filterBar + `<div style="display:flex;flex-direction:column;gap:10px">` + list.map(b => {
+      const canPass = b.status !== "CANCELLED" && !isPastHour(b.bookingDate, b.startHour);
+      const canCancel = canUserCancelBooking(b);
+      return `
+        <div class="acc-item-card">
+          <div style="min-width:220px;flex:1">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong style="color:#005A32;font-size:14.5px">${escapeHtml(b.venueName || "")} · ${escapeHtml(b.courtName)}</strong>
+              <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span>
+              <span class="city-chip">${escapeHtml(b.bookingCode || "#" + b.id)}</span>
+            </div>
+            <div style="font-size:12.5px;color:#334155;margin-top:4px">
+              📅 ${escapeHtml(b.bookingDate)} · <strong>${b.startHour}h00 – ${b.startHour + 1}h00</strong> · 💰 <strong style="color:#006432">${fmtMoney(b.totalPrice)} đ</strong>
+            </div>
+            <div style="font-size:12px;color:#64748B;margin-top:3px">
+              📞 ${escapeHtml(b.phone || "-")}${b.note ? ` · 📝 ${escapeHtml(b.note)}` : ""}
+              ${b.googleMapsUrl ? ` · <a href="${escapeHtml(b.googleMapsUrl)}" target="_blank" rel="noopener" style="color:#0284C7;font-weight:700">📍 Chỉ đường Maps</a>` : ""}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            ${canPass ? `<button class="btn-confirm" onclick="openCreatePassModal(${b.id})">🏷️ Pass sân</button>` : ""}
+            ${b.status !== "CANCELLED"
+              ? (canCancel
+                  ? `<button class="btn-cancel" onclick="cancelBooking(${b.id})">Huỷ sân</button>`
+                  : `<span style="font-size:11.5px;color:#94A3B8" title="Chỉ được huỷ trước giờ chơi ít nhất 1 tiếng">Quá hạn huỷ (&lt;1h)</span>`)
+              : ""}
+          </div>
+        </div>`;
+    }).join("") + `</div>`;
+    return;
+  }
+
+  if (sec === "notifications") {
+    const recentBks = (state.accountBookings || []).slice(0, 4);
+    const anns = state.exploreAnnouncements || [];
+    body.innerHTML = `
+      ${recentBks.length ? `
+        <div>
+          <strong style="color:var(--green-dark);font-size:14px">🔔 Cập nhật đơn đặt sân gần đây của bạn</strong>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            ${recentBks.map(b => `
+              <div class="acc-item-card" style="background:#F8FAFC">
+                <div>
+                  <strong>${escapeHtml(b.bookingCode || "#" + b.id)}</strong> · ${escapeHtml(b.venueName || "")} (${escapeHtml(b.courtName)})
+                  <div style="font-size:12px;color:#475569">${escapeHtml(b.bookingDate)} · ${b.startHour}h00–${b.startHour + 1}h00</div>
+                </div>
+                <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span>
+              </div>`).join("")}
+          </div>
+        </div>` : ""}
+      <div>
+        <strong style="color:var(--green-dark);font-size:14px">🏟️ Thông báo sân trống hôm nay theo thời gian thực</strong>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:8px">
+          ${anns.length ? anns.map(a => `
+            <div class="announce-box">
+              <strong style="color:#005A32;font-size:13.5px">${escapeHtml(a.venueName)}</strong>
+              <div style="color:#475569;font-size:11.5px;margin-bottom:6px">📍 ${escapeHtml(a.address || "")}</div>
+              ${(a.courtSlots || []).map(cs => `<div>• <strong>${escapeHtml(cs.courtName)}:</strong> ${escapeHtml(cs.rangesText)}</div>`).join("")}
+              <button class="btn-book-gold" style="margin-top:8px;width:100%" onclick="openMatrix(${a.venueId})">ĐẶT LỊCH NGAY</button>
+            </div>`).join("") : `<div style="color:#64748B;font-size:13px">Hôm nay chưa có thông báo khung giờ trống nào thêm.</div>`}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (sec === "courses" || sec === "promos" || sec === "memberships") {
+    const regs = state.accountRegistrations || [];
+    const catalog = state.accountCatalog || [];
+    const secLabel = sec === "courses" ? "khoá học" : (sec === "promos" ? "ưu đãi" : "gói hội viên");
+    body.innerHTML = `
+      <div>
+        <strong style="color:var(--green-dark);font-size:14px">✅ Đã đăng ký / đã lưu của bạn (${regs.length})</strong>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          ${regs.length ? regs.map(r => `
+            <div class="acc-item-card" style="background:#F0FDF4;border-color:#BBF7D0">
+              <div style="flex:1;min-width:200px">
+                <strong style="color:#005A32">${escapeHtml(r.title)}</strong>
+                <div style="font-size:12px;color:#475569">📍 ${escapeHtml(r.venueName || r.address || "")} · 💰 ${fmtMoney(r.price)}đ ${r.priceUnit ? "/ " + escapeHtml(r.priceUnit) : ""}</div>
+                ${r.perks ? `<div style="font-size:11.5px;color:#166534">✨ ${escapeHtml(r.perks)}</div>` : ""}
+              </div>
+              <button class="btn-cancel" onclick="accountCancelExplore(${r.itemId})">Huỷ đăng ký</button>
+            </div>`).join("") : `<div style="font-size:13px;color:#64748B;padding:8px 0">Bạn chưa đăng ký ${secLabel} nào.</div>`}
+        </div>
+      </div>
+      <div style="border-top:1px solid #F1F5F9;padding-top:12px">
+        <strong style="color:var(--green-dark);font-size:14px">🔥 Danh sách ${secLabel} đang mở (${catalog.length})</strong>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:8px">
+          ${catalog.map(it => `
+            <div class="acc-item-card" style="flex-direction:column;align-items:stretch">
+              <div>
+                <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+                  <strong style="color:#111827;font-size:13.5px">${escapeHtml(it.title)}</strong>
+                  <span class="pill-tag-purple">${escapeHtml(it.tagLabel || it.category)}</span>
+                </div>
+                <div style="font-size:12px;color:#475569;margin-top:4px">${escapeHtml(it.subtitle || "")}</div>
+                <div style="font-size:12px;color:#059669;font-weight:700;margin-top:4px">📍 ${escapeHtml(it.venueName || it.city || "")}</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #F1F5F9">
+                <strong style="color:#006432">${fmtMoney(it.price)}đ ${it.priceUnit ? "/ " + escapeHtml(it.priceUnit) : ""}</strong>
+                ${it.registered
+                  ? `<button class="btn-cancel" onclick="accountCancelExplore(${it.id})">✓ Đã đăng ký · Huỷ</button>`
+                  : `<button class="btn-confirm" onclick="accountRegisterExplore(${it.id})">+ Đăng ký ngay</button>`}
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (sec === "my-clubs") {
+    const joined = state.myClubsData?.joined || [];
+    const pending = state.myClubsData?.pending || [];
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div style="font-size:13px;color:#475569">Đã tham gia: <strong>${joined.length}</strong> · Chờ duyệt: <strong>${pending.length}</strong></div>
+        <button class="btn-book-gold" onclick="switchTab('clubs')">👥 Khám phá CLB gần đây</button>
+      </div>
+      ${(!joined.length && !pending.length)
+        ? `<div class="acc-empty-box"><div style="font-size:44px;margin-bottom:8px">👥</div><strong>Bạn chưa tham gia Câu lạc bộ nào</strong><p style="font-size:13px;margin:6px 0 14px">Tìm các CLB cầu lông phù hợp trình độ gần bạn và bấm Gia nhập.</p><button class="btn-book-gold" onclick="switchTab('clubs')">Tìm CLB ngay</button></div>`
+        : `<div style="display:flex;flex-direction:column;gap:10px">
+            ${joined.map(c => `
+              <div class="acc-item-card" style="background:#F0FDF4;border-color:#BBF7D0">
+                <div>
+                  <strong style="color:#005A32">${escapeHtml(c.name)}</strong> <span class="badge-status badge-confirmed">Đã gia nhập</span>
+                  <div style="font-size:12px;color:#475569;margin-top:3px">📍 ${escapeHtml(c.venueName || c.address || "")} · 🕒 ${escapeHtml(c.scheduleText || "")}</div>
+                </div>
+                <button class="btn-cancel" onclick="leaveOrCancelClub(${c.id}, false).then(() => loadAccountOverview()).then(() => loadAccountSection('my-clubs'))">Rời CLB</button>
+              </div>`).join("")}
+            ${pending.map(c => `
+              <div class="acc-item-card" style="background:#FFFBEB;border-color:#FDE68A">
+                <div>
+                  <strong style="color:#92400E">${escapeHtml(c.name)}</strong> <span class="badge-status badge-pending">Chờ duyệt</span>
+                  <div style="font-size:12px;color:#78350F;margin-top:3px">📍 ${escapeHtml(c.venueName || c.address || "")} · 🕒 ${escapeHtml(c.scheduleText || "")}</div>
+                </div>
+                <button class="btn-cancel" onclick="leaveOrCancelClub(${c.id}, true).then(() => loadAccountOverview()).then(() => loadAccountSection('my-clubs'))">Huỷ yêu cầu</button>
+              </div>`).join("")}
+          </div>`}`;
+    return;
+  }
+
+  if (sec === "my-groups") {
+    const joined = state.myClubsData?.joined || [];
+    const myPasses = (state.passList || []).filter(p => p.isMine);
+    body.innerHTML = `
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="color:var(--green-dark)">🤝 Hội nhóm &amp; CLB đang sinh hoạt (${joined.length})</strong>
+          <button class="city-chip" onclick="switchTab('clubs')">+ Tham gia thêm CLB</button>
+        </div>
+        ${joined.length ? joined.map(c => `
+          <div class="acc-item-card" style="margin-bottom:8px">
+            <div>
+              <strong style="color:#005A32">${escapeHtml(c.name)}</strong>
+              <div style="font-size:12px;color:#475569">${escapeHtml(c.scheduleText || "")} · ${c.memberCount || 0} thành viên</div>
+            </div>
+            <span class="badge-status badge-confirmed">${escapeHtml(c.skillLevel || "Mọi trình độ")}</span>
+          </div>`).join("") : `<div style="font-size:13px;color:#64748B">Chưa có hội nhóm đang sinh hoạt.</div>`}
+      </div>
+      <div style="border-top:1px solid #F1F5F9;padding-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="color:var(--green-dark)">🏷️ Giao dịch Pass sân của tôi (${myPasses.length})</strong>
+          <button class="city-chip" onclick="switchTab('pass-san')">Mở sàn Pass sân</button>
+        </div>
+        ${myPasses.length ? myPasses.map(p => `
+          <div class="acc-item-card" style="margin-bottom:8px">
+            <div>
+              <strong>${escapeHtml(p.venueName)} · ${escapeHtml(p.courtName)}</strong>
+              <div style="font-size:12px;color:#475569">${escapeHtml(p.bookingDate)} (${p.startHour}h00–${Number(p.startHour) + 1}h00) · Giá pass: <strong>${fmtMoney(p.passPrice)} đ</strong></div>
+            </div>
+            <span class="badge-status ${p.status === "CLAIMED" ? "badge-confirmed" : "badge-pending"}">${p.status === "CLAIMED" ? "Đã chuyển nhượng" : "Đang mở"}</span>
+          </div>`).join("") : `<div style="font-size:13px;color:#64748B">Bạn chưa đăng hoặc nhận tin Pass sân nào.</div>`}
+      </div>`;
+    return;
+  }
+
+  if (sec === "tier") {
+    const tier = state.accountOverview?.tier || { name: "Thành viên Mới", points: 0, nextTierName: "Thành viên Bạc", nextTierPoints: 250 };
+    const counts = state.accountOverview?.counts || {};
+    const pct = tier.nextTierPoints ? Math.min(100, Math.round((Number(tier.points || 0) / Number(tier.nextTierPoints)) * 100)) : 100;
+    body.innerHTML = `
+      <div style="background:linear-gradient(135deg,#00582C,#0D9956);color:#fff;border-radius:14px;padding:18px">
+        <div style="font-size:12.5px;opacity:.9">Hạng thành viên hiện tại</div>
+        <div style="font-size:22px;font-weight:800;margin-top:2px">🏅 ${escapeHtml(tier.name)}</div>
+        <div style="font-size:13px;margin-top:6px">Điểm tích luỹ: <strong>${fmtMoney(tier.points)} điểm</strong>${tier.nextTierName ? ` · Còn ${fmtMoney(Math.max(0, tier.nextTierPoints - tier.points))} điểm để lên ${escapeHtml(tier.nextTierName)}` : " · Hạng cao nhất!"}</div>
+        <div class="acc-tier-progress-track"><div class="acc-tier-progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:0">
+        <div class="kpi-card"><div class="kpi-label">Đơn đã xác nhận (+100đ/đơn)</div><div class="kpi-value">${counts.confirmedBookingsCount || 0}</div></div>
+        <div class="kpi-card"><div class="kpi-label">CLB đã tham gia (+50đ/CLB)</div><div class="kpi-value">${counts.joinedClubsCount || 0}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Khoá học &amp; Gói HV (+80đ)</div><div class="kpi-value">${Number(counts.coursesCount || 0) + Number(counts.membershipsCount || 0)}</div></div>
+      </div>
+      <div class="modal-summary-list" style="margin-bottom:0">
+        <strong>Quyền lợi theo hạng:</strong><br>
+        • <strong>Thành viên Mới (0+ điểm):</strong> Đặt sân trực quan, huỷ sân trước 1h, tham gia CLB &amp; Pass sân.<br>
+        • <strong>Thành viên Bạc (250+ điểm):</strong> Ưu tiên nhận thông báo sân trống giờ vàng.<br>
+        • <strong>Thành viên Vàng (700+ điểm):</strong> Giảm ưu đãi gói hội viên &amp; vé xé Social.<br>
+        • <strong>Thành viên Kim Cương (1.500+ điểm):</strong> Đặc quyền VIP tại các cụm sân đối tác.
+      </div>`;
+    return;
+  }
+
+  if (sec === "pricing") {
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div style="font-size:13px;color:#475569">Bảng giá niêm yết theo từng cụm sân, đồng bộ trực tiếp khi Quản trị viên cập nhật.</div>
+        ${isAdmin() ? `<button class="btn-book-gold" onclick="switchTab('admin'); switchAdminTab('pricing')">⚙️ Chỉnh sửa giá (Admin)</button>` : ""}
+      </div>
+      <div style="overflow-x:auto">
+        <table class="bookings-table">
+          <thead><tr><th>Cụm sân</th><th>Địa chỉ &amp; Google Maps</th><th>Giờ mở cửa</th><th>Giá / giờ</th><th>Đặt sân</th></tr></thead>
+          <tbody>
+            ${state.venues.map(item => {
+              const v = item.venue;
+              const priceRange = item.minPrice === item.maxPrice
+                ? `${fmtMoney(item.minPrice)} đ`
+                : `${fmtMoney(item.minPrice)} – ${fmtMoney(item.maxPrice)} đ`;
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(v.name)}</strong><br><small style="color:#64748B">${item.courtCount} sân riêng</small></td>
+                  <td>${escapeHtml(v.address || "-")}<br><button class="map-inline-btn" onclick="openMapsModal(${v.id})">📍 Xem Google Maps</button></td>
+                  <td>${escapeHtml(v.openHours || "06:00 - 22:00")}</td>
+                  <td style="color:#006432;font-weight:800">${priceRange}</td>
+                  <td><button class="btn-book-gold" style="padding:6px 10px" onclick="openMatrix(${v.id})">ĐẶT LỊCH</button></td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`;
+    return;
+  }
+
+  if (sec === "settings") {
+    const hasPwd = Boolean(state.accountOverview?.hasPassword);
+    const linked = Boolean(state.user.googleLinked);
+    body.innerHTML = `
+      <div class="acc-item-card" style="flex-direction:column;align-items:stretch;gap:10px">
+        <strong style="color:var(--green-dark)">👤 Thông tin cá nhân</strong>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="accEditNameInput">Họ và tên hiển thị</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="accEditNameInput" class="form-control" style="flex:1;min-width:200px" value="${escapeHtml(state.user.name || "")}">
+            <button class="btn-primary-green" style="width:auto;padding:10px 18px" onclick="submitAccountProfile()">💾 Lưu tên</button>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:#475569">Email tài khoản: <strong>${escapeHtml(state.user.email)}</strong> · Vai trò: <span class="role-pill ${isAdmin() ? "role-admin" : "role-user"}">${escapeHtml(state.user.role)}</span></div>
+      </div>
+
+      <div class="acc-item-card" style="flex-direction:column;align-items:stretch;gap:10px">
+        <strong style="color:var(--green-dark)">🔑 ${hasPwd ? "Đổi mật khẩu" : "Thiết lập mật khẩu đăng nhập"}</strong>
+        ${hasPwd ? `
+          <div class="form-group" style="margin-bottom:0">
+            <label for="accCurPwdInput">Mật khẩu hiện tại</label>
+            <input id="accCurPwdInput" type="password" class="form-control" placeholder="••••••">
+          </div>` : `<div style="font-size:12px;color:#475569">Tài khoản đăng nhập Google của bạn chưa có mật khẩu. Bạn có thể đặt mật khẩu để đăng nhập cả bằng Email.</div>`}
+        <div class="form-group" style="margin-bottom:0">
+          <label for="accNewPwdInput">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="accNewPwdInput" type="password" class="form-control" style="flex:1;min-width:200px" placeholder="Nhập mật khẩu mới">
+            <button class="btn-primary-green" style="width:auto;padding:10px 18px" onclick="submitAccountPassword(${hasPwd})">🔒 Cập nhật mật khẩu</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item-card" style="flex-direction:column;align-items:stretch;gap:10px">
+        <strong style="color:var(--green-dark)">🔗 Liên kết Google (Gmail)</strong>
+        <div style="font-size:13px;color:#334155">
+          ${linked
+            ? `✅ Đã liên kết với Gmail: <strong>${escapeHtml(state.user.googleEmail || state.user.email)}</strong>`
+            : `Chưa liên kết Gmail. Liên kết để đăng nhập 1 chạm và bảo vệ tài khoản.`}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${linked
+            ? `<button class="btn-cancel" onclick="unlinkGoogle()">Huỷ liên kết Google</button>`
+            : `<button class="btn-confirm" onclick="startLinkGoogle()">🔗 Liên kết Google (Gmail)</button>`}
+          <button class="btn-cancel" style="margin-left:auto" onclick="logout()">🚪 Đăng xuất</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (sec === "version") {
+    body.innerHTML = `
+      <div class="modal-summary-list">
+        <strong style="font-size:15px;color:#005A32">🏸 Đặt Sân Cầu Lông Online · Phiên bản 2.11.1</strong><br>
+        • Đặt lịch trực quan theo ma trận sân – chống đặt trùng tức thì.<br>
+        • Tìm cụm sân &amp; đối tác Google Maps gần vị trí hiện tại toàn quốc.<br>
+        • Câu lạc bộ, Khám phá (Social · Sự kiện · Gói hội viên · Khoá học · Ưu đãi) và sàn Pass sân chuyển nhượng lịch thật.<br>
+        • Đồng bộ thời gian thực (SSE + BroadcastChannel) giữa Người chơi và Quản trị viên.<br>
+        • Chính sách đặt/huỷ sân minh bạch theo giờ Việt Nam (GMT+7).
+      </div>`;
+    return;
+  }
+
+  if (sec === "terms") {
+    body.innerHTML = `
+      <div class="modal-summary-list" style="line-height:1.7">
+        <strong>1. Quy định đặt sân &amp; huỷ sân:</strong><br>
+        • Người chơi chỉ được đặt khung giờ còn ít nhất 1 tiếng trước giờ bắt đầu và chỉ được tự huỷ trước giờ chơi ít nhất 1 tiếng.<br>
+        • Quản trị viên có quyền xác nhận, huỷ đơn và cập nhật bảng giá theo từng sân.<br><br>
+        <strong>2. Quy định Pass sân:</strong><br>
+        • Chỉ chủ sở hữu đơn đặt sân đang hiệu lực (chưa qua giờ chơi) mới có thể đăng Pass sân.<br>
+        • Khi có người nhận Pass sân, hệ thống sẽ chuyển quyền sở hữu lịch đặt sang người nhận và tự động cập nhật trên lịch của cả hai bên.<br><br>
+        <strong>3. Bảo mật &amp; Quyền riêng tư:</strong><br>
+        • Email và tài khoản Google OAuth2 được sử dụng để xác thực danh tính và bảo vệ lịch sử đặt sân của bạn.
+      </div>`;
+    return;
+  }
+
+  if (sec === "feedback" || sec === "complaint") {
+    const isComp = sec === "complaint";
+    const list = state.accountFeedbacks || [];
+    body.innerHTML = `
+      <div class="acc-item-card" style="flex-direction:column;align-items:stretch;gap:10px;background:#F8FAFC">
+        <strong style="color:var(--green-dark)">${isComp ? "⚠️ Gửi phản ánh, khiếu nại" : "💬 Gửi góp ý cải thiện hệ thống"}</strong>
+        ${isComp ? `
+          <div class="form-group" style="margin-bottom:0">
+            <label for="accFbVenue">Cụm sân liên quan (tuỳ chọn)</label>
+            <select id="accFbVenue" class="form-control">
+              <option value="">-- Không chọn sân cụ thể --</option>
+              ${state.venues.map(v => `<option value="${escapeHtml(v.venue.name)}">${escapeHtml(v.venue.name)}</option>`).join("")}
+            </select>
+          </div>` : `<input type="hidden" id="accFbVenue" value="">`}
+        <div class="form-group" style="margin-bottom:0">
+          <label for="accFbSubject">Tiêu đề *</label>
+          <input id="accFbSubject" class="form-control" placeholder="${isComp ? "Ví dụ: Phản ánh chất lượng đèn/mặt sân..." : "Ví dụ: Góp ý thêm tính năng mới..."}">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="accFbContent">Nội dung chi tiết *</label>
+          <textarea id="accFbContent" class="form-control" rows="3" placeholder="Mô tả rõ sự việc hoặc đề xuất của bạn..."></textarea>
+        </div>
+        <button class="btn-primary-green" onclick="submitAccountFeedback('${isComp ? "COMPLAINT" : "FEEDBACK"}')">${isComp ? "Gửi khiếu nại" : "Gửi góp ý"}</button>
+      </div>
+      <div>
+        <strong style="color:var(--green-dark);font-size:14px">📋 Lịch sử đã gửi (${list.length})</strong>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+          ${list.length ? list.map(f => `
+            <div class="acc-item-card">
+              <div style="flex:1;min-width:200px">
+                <strong>${escapeHtml(f.subject)}</strong>
+                ${f.venueName ? `<div style="font-size:12px;color:#059669;font-weight:700">🏟️ ${escapeHtml(f.venueName)}</div>` : ""}
+                <div style="font-size:12.5px;color:#475569;margin-top:3px">${escapeHtml(f.content)}</div>
+              </div>
+              <span class="badge-status ${f.status === "RESOLVED" ? "badge-confirmed" : "badge-pending"}">${f.status === "RESOLVED" ? "Đã xử lý" : "Đang tiếp nhận"}</span>
+            </div>`).join("") : `<div style="font-size:13px;color:#64748B">Bạn chưa gửi ${isComp ? "khiếu nại" : "góp ý"} nào.</div>`}
+        </div>
+      </div>`;
+  }
+}
+
+async function accountRegisterExplore(itemId) {
+  if (!state.user) {
+    toast("Vui lòng đăng nhập để đăng ký", false);
+    openAuthModal("login");
+    return;
+  }
+  const res = await fetch(`${API}/explore/items/${itemId}/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({})
+  });
+  if (res.ok) {
+    toast("Đăng ký thành công!");
+    notifyLocalMutation("EXPLORE_UPDATED", "Có lượt đăng ký mới");
+    await loadAccountOverview();
+    await loadAccountSection(state.accountSection);
+  } else {
+    const err = await res.json().catch(() => ({}));
+    toast(err.message || "Không thể đăng ký", false);
+  }
+}
+
+async function accountCancelExplore(itemId) {
+  const res = await fetch(`${API}/explore/items/${itemId}/register`, { method: "DELETE" });
+  if (res.status === 204) {
+    toast("Đã huỷ đăng ký");
+    notifyLocalMutation("EXPLORE_UPDATED", "Có lượt huỷ đăng ký");
+    await loadAccountOverview();
+    await loadAccountSection(state.accountSection);
+  } else {
+    toast("Không thể huỷ đăng ký", false);
+  }
+}
+
+async function submitAccountProfile() {
+  const name = ($("accEditNameInput")?.value || "").trim();
+  if (name.length < 2) return toast("Họ tên phải có ít nhất 2 ký tự", false);
+  const res = await fetch(`${API}/account/profile`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return toast(err.message || "Không thể cập nhật họ tên", false);
+  }
+  state.user = await res.json();
+  toast("Đã cập nhật họ tên thành công!");
+  renderAuthUI();
+}
+
+async function submitAccountPassword(hasPwd) {
+  const currentPassword = hasPwd ? ($("accCurPwdInput")?.value || "") : "";
+  const newPassword = $("accNewPwdInput")?.value || "";
+  if (newPassword.length < 6) return toast("Mật khẩu mới phải có ít nhất 6 ký tự", false);
+  const res = await fetch(`${API}/account/change-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ currentPassword, newPassword })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return toast(err.message || "Không thể đổi mật khẩu", false);
+  }
+  toast("Cập nhật mật khẩu thành công!");
+  await loadAccountOverview();
+  renderAccountMain();
+}
+
+async function submitAccountFeedback(kind) {
+  const venueName = ($("accFbVenue")?.value || "").trim();
+  const subject = ($("accFbSubject")?.value || "").trim();
+  const content = ($("accFbContent")?.value || "").trim();
+  if (!subject || !content) return toast("Vui lòng nhập đầy đủ tiêu đề và nội dung", false);
+  const res = await fetch(`${API}/account/feedbacks`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind, venueName, subject, content })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    return toast(err.message || "Không thể gửi thông tin", false);
+  }
+  toast(kind === "COMPLAINT" ? "Đã gửi phản ánh, khiếu nại!" : "Cảm ơn bạn đã góp ý!");
+  notifyLocalMutation("FEEDBACK_UPDATED", "Có phản hồi mới từ người dùng");
+  await loadAccountOverview();
+  await loadAccountSection(state.accountSection);
 }
 
 /* ================= REALTIME SYNC (SSE + VERSION POLLING + TAB/FOCUS SYNC) ================= */

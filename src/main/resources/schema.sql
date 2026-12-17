@@ -150,3 +150,16 @@ CREATE TABLE IF NOT EXISTS court_passes (
     created_at     TIMESTAMP    NOT NULL DEFAULT now(),
     claimed_at     TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS user_feedbacks (
+    id         BIGSERIAL PRIMARY KEY,
+    user_id    BIGINT        REFERENCES users(id) ON DELETE SET NULL,
+    user_name  VARCHAR(120)  NOT NULL,
+    user_email VARCHAR(150),
+    kind       VARCHAR(30)   NOT NULL DEFAULT 'FEEDBACK',
+    venue_name VARCHAR(160),
+    subject    VARCHAR(180)  NOT NULL,
+    content    VARCHAR(1000) NOT NULL,
+    status     VARCHAR(20)   NOT NULL DEFAULT 'OPEN',
+    created_at TIMESTAMP     NOT NULL DEFAULT now()
+);
