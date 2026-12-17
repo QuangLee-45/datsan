@@ -746,6 +746,62 @@
   }
   .acc-tier-progress-track { height: 10px; border-radius: 9999px; background: #E2E8F0; overflow: hidden; margin: 10px 0; }
   .acc-tier-progress-fill { height: 100%; background: linear-gradient(90deg, #10B981, #F59E0B); border-radius: 9999px; }
+
+  /* ================= PAYMENT CHECKOUT & WAITING ADMIN APPROVAL ================= */
+  .pay-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+  .pay-step {
+    background: #F1F5F9; color: #64748B; border-radius: 9px; padding: 7px 6px; text-align: center;
+    font-size: 11px; font-weight: 700; border: 1px solid #E2E8F0;
+  }
+  .pay-step.done { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+  .pay-step.active { background: #006432; color: #FFFFFF; border-color: #006432; }
+  .pay-method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 520px) { .pay-method-grid { grid-template-columns: 1fr; } }
+  .pay-method-card {
+    border: 1.5px solid #CBD5E1; border-radius: 10px; padding: 9px 10px; background: #FFFFFF;
+    text-align: center; cursor: pointer; font-size: 12.5px; font-weight: 700; color: #334155; transition: all .12s;
+  }
+  .pay-method-card:hover { border-color: #10B981; }
+  .pay-method-card.active { background: #ECFDF5; border-color: #059669; color: #005A32; box-shadow: 0 0 0 2px rgba(16,185,129,.18); }
+
+  .pay-qr-box {
+    display: grid; grid-template-columns: 175px 1fr; gap: 14px; align-items: center;
+    background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  @media (max-width: 540px) { .pay-qr-box { grid-template-columns: 1fr; } }
+  .pay-qr-img-wrap {
+    background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .pay-qr-img-wrap img { width: 155px; height: 155px; object-fit: contain; display: block; }
+  .pay-bank-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px dashed #E2E8F0; font-size: 12.5px; }
+  .pay-bank-row:last-child { border-bottom: none; }
+  .copy-mini-btn {
+    background: #ECFDF5; color: #006432; border: 1px solid #86EFAC; border-radius: 6px;
+    padding: 2px 8px; font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .copy-mini-btn:hover { background: #DCFCE7; }
+
+  .pay-badge-unpaid { background: #FEF3C7; color: #92400E; }
+  .pay-badge-waiting { background: #DBEAFE; color: #1D4ED8; }
+  .pay-badge-verified { background: #DCFCE7; color: #166534; }
+  .pay-badge-refund { background: #F1F5F9; color: #475569; }
+
+  .wait-admin-banner {
+    border-radius: 12px; padding: 14px; margin-bottom: 12px; text-align: center;
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+    border: 1.5px solid #93C5FD; color: #1E3A8A;
+  }
+  .wait-admin-banner.approved {
+    background: linear-gradient(135deg, #ECFDF5 0%, #DCFCE7 100%);
+    border-color: #4ADE80; color: #065F46;
+  }
+  .wait-admin-banner.rejected {
+    background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+    border-color: #FCA5A5; color: #991B1B;
+  }
+  @keyframes waitPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: .78; } }
+  .wait-admin-pulse { display: inline-block; font-size: 34px; animation: waitPulse 1.6s infinite; margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -1016,11 +1072,13 @@
         <input type="date" id="adminBookingDateFilter" class="form-control" style="width:auto" onchange="loadAdminBookings()">
         <select id="adminBookingStatusFilter" class="form-control" style="width:auto" onchange="loadAdminBookings()">
           <option value="">Tất cả trạng thái</option>
+          <option value="PAID_WAITING">💳 Đã thanh toán · Chờ Admin duyệt</option>
           <option value="ACTIVE">Đang hiệu lực (Chờ duyệt + Đã xác nhận)</option>
           <option value="PENDING">Chờ xác nhận</option>
           <option value="CONFIRMED">Đã xác nhận</option>
           <option value="CANCELLED">Đã huỷ</option>
         </select>
+        <button class="city-chip" style="background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8;font-weight:700" onclick="filterAdminByStatus('PAID_WAITING')">💳 Chờ duyệt thanh toán (<span id="kpiPaidWaiting">0</span>)</button>
         <button class="btn-hero-solid" style="border:1px solid #CBD5E1" onclick="$('adminBookingDateFilter').value=''; $('adminBookingStatusFilter').value=''; loadAdminBookings()">Xem tất cả</button>
         <button class="btn-book-gold" style="padding:7px 12px" onclick="loadAdminBookings()">🔄 Làm mới</button>
         <span id="adminLiveBadge" class="badge-status badge-confirmed">🟢 Đồng bộ trực tiếp</span>
@@ -1028,7 +1086,7 @@
       <div style="overflow-x:auto">
         <table class="bookings-table">
           <thead>
-            <tr><th>Mã đơn</th><th>Cụm sân · Sân</th><th>Ngày &amp; Giờ</th><th>Khách hàng</th><th>SĐT / Ghi chú</th><th>Tiền</th><th>Trạng thái</th><th>Hành động</th></tr>
+            <tr><th>Mã đơn</th><th>Cụm sân · Sân</th><th>Ngày &amp; Giờ</th><th>Khách hàng</th><th>SĐT / Ghi chú</th><th>Tiền &amp; Thanh toán</th><th>Trạng thái</th><th>Hành động</th></tr>
           </thead>
           <tbody id="adminBookingsBody"></tbody>
         </table>
@@ -1743,7 +1801,7 @@
 <div id="confirmModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('confirmModal')">
   <div class="modal-box">
     <div class="modal-head">
-      <h3>Xác nhận đặt sân</h3>
+      <h3>Xác nhận đặt sân &amp; Chọn thanh toán</h3>
       <button class="modal-close" onclick="closeModal('confirmModal')">×</button>
     </div>
     <div id="confirmSummary" class="modal-summary-list"></div>
@@ -1759,7 +1817,127 @@
       <label for="bookingNote">Ghi chú cho chủ sân (tuỳ chọn)</label>
       <input id="bookingNote" class="form-control" type="text" placeholder="Ví dụ: Thuê thêm 2 vợt, đặt nước suối">
     </div>
-    <button class="btn-primary-green" id="confirmSubmitBtn" onclick="submitBookings()">Xác nhận đặt sân</button>
+    <div id="confirmPaymentChoiceGroup" class="form-group">
+      <label>Phương thức thanh toán</label>
+      <div class="pay-method-grid">
+        <button type="button" class="pay-method-card active" data-confirm-pay="VIETQR" onclick="selectConfirmPayMethod('VIETQR')">🏦 Chuyển khoản<br><small style="font-weight:500;color:#64748B">VietQR 24/7</small></button>
+        <button type="button" class="pay-method-card" data-confirm-pay="MOMO" onclick="selectConfirmPayMethod('MOMO')">📱 Ví MoMo<br><small style="font-weight:500;color:#64748B">Quét mã nhanh</small></button>
+        <button type="button" class="pay-method-card" data-confirm-pay="CASH" onclick="selectConfirmPayMethod('CASH')">💵 Tại sân<br><small style="font-weight:500;color:#64748B">Trả khi đến chơi</small></button>
+      </div>
+    </div>
+    <button class="btn-primary-green" id="confirmSubmitBtn" onclick="submitBookings()">Tiếp tục thanh toán →</button>
+  </div>
+</div>
+
+<!-- ================= MODAL: THANH TOÁN ĐẶT SÂN ================= -->
+<div id="paymentModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('paymentModal')">
+  <div class="modal-box wide" style="max-width:640px">
+    <div class="modal-head">
+      <h3>💳 Thanh toán &amp; Gửi Admin duyệt sân</h3>
+      <button class="modal-close" onclick="closeModal('paymentModal')">×</button>
+    </div>
+
+    <div class="pay-steps">
+      <div class="pay-step done">1. Chọn sân ✓</div>
+      <div class="pay-step active">2. Thanh toán</div>
+      <div class="pay-step">3. Chờ Admin duyệt</div>
+      <div class="pay-step">4. Hoàn tất</div>
+    </div>
+
+    <div id="paymentBookingsSummary" class="modal-summary-list"></div>
+
+    <div class="pay-method-grid">
+      <button type="button" class="pay-method-card active" data-pay-tab="VIETQR" onclick="switchPaymentMethod('VIETQR')">🏦 VietQR Ngân hàng</button>
+      <button type="button" class="pay-method-card" data-pay-tab="MOMO" onclick="switchPaymentMethod('MOMO')">📱 Ví MoMo</button>
+      <button type="button" class="pay-method-card" data-pay-tab="CASH" onclick="switchPaymentMethod('CASH')">💵 Trả tại sân</button>
+    </div>
+
+    <div id="paymentQrSection">
+      <div class="pay-qr-box">
+        <div class="pay-qr-img-wrap">
+          <img id="paymentQrImg" src="" alt="Mã QR thanh toán" onerror="renderFallbackQrSvg(this)">
+          <div id="paymentQrFallback" class="hidden"></div>
+          <small style="color:#475569;font-size:11px;margin-top:5px;text-align:center">Quét bằng app Ngân hàng / MoMo</small>
+        </div>
+        <div>
+          <div class="pay-bank-row"><span>Ngân hàng / Ví:</span><strong id="payBankLabel">MB Bank (VietQR)</strong></div>
+          <div class="pay-bank-row">
+            <span>Số tài khoản:</span>
+            <span style="display:flex;align-items:center;gap:6px">
+              <strong id="payAccountNo">0392608146</strong>
+              <button type="button" class="copy-mini-btn" onclick="copyTextValue('payAccountNo')">Copy</button>
+            </span>
+          </div>
+          <div class="pay-bank-row"><span>Chủ tài khoản:</span><strong>HE THONG DAT SAN CAU LONG</strong></div>
+          <div class="pay-bank-row">
+            <span>Số tiền:</span>
+            <span style="display:flex;align-items:center;gap:6px">
+              <strong id="payAmountLabel" style="color:#DC2626">0 đ</strong>
+              <button type="button" class="copy-mini-btn" onclick="copyPayAmount()">Copy</button>
+            </span>
+          </div>
+          <div class="pay-bank-row">
+            <span>Nội dung CK:</span>
+            <span style="display:flex;align-items:center;gap:6px">
+              <strong id="payTransferCodeLabel" style="color:#006432">DATSAN</strong>
+              <button type="button" class="copy-mini-btn" onclick="copyTextValue('payTransferCodeLabel')">Copy</button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="payProofRef">Mã giao dịch / Ảnh chụp biên lai / Ghi chú (tuỳ chọn)</label>
+        <input id="payProofRef" class="form-control" type="text" placeholder="Ví dụ: FT2635109928 hoặc Đã CK qua MB Bank lúc 18:10">
+      </div>
+    </div>
+
+    <div id="paymentCashSection" class="hidden">
+      <div class="modal-summary-list" style="background:#FFFBEB;border-color:#FDE68A;color:#78350F">
+        <strong>💵 Thanh toán trực tiếp tại quầy lễ tân cụm sân:</strong><br>
+        • Đơn của bạn sẽ được gửi ngay sang hàng chờ của <strong>Admin / Chủ sân</strong>.<br>
+        • Sau khi Admin chấp nhận giữ sân, vui lòng thanh toán tiền mặt/QR tại sân trước khi vào chơi.
+      </div>
+      <div class="form-group">
+        <label for="payCashNote">Lời nhắn cho Admin (tuỳ chọn)</label>
+        <input id="payCashNote" class="form-control" type="text" placeholder="Ví dụ: Tôi sẽ đến sớm 15 phút để thanh toán tại quầy">
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-primary-green" style="flex:2" id="submitPaymentBtn" onclick="submitPaymentCheckout()">✅ Tôi đã chuyển khoản — Gửi Admin duyệt</button>
+      <button class="btn-hero-solid" style="flex:1;border:1px solid #CBD5E1" onclick="closeModal('paymentModal'); openAccountSection('bookings')">Thanh toán sau</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: ĐỢI ADMIN CHẤP NHẬN SÂN (REALTIME) ================= -->
+<div id="waitingAdminModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('waitingAdminModal')">
+  <div class="modal-box wide" style="max-width:600px">
+    <div class="modal-head">
+      <h3 id="waitAdminModalTitle">⏳ Đang đợi Admin chấp nhận sân</h3>
+      <button class="modal-close" onclick="closeModal('waitingAdminModal')">×</button>
+    </div>
+
+    <div class="pay-steps">
+      <div class="pay-step done">1. Chọn sân ✓</div>
+      <div class="pay-step done">2. Thanh toán ✓</div>
+      <div class="pay-step" id="waitStep3">3. Chờ Admin duyệt</div>
+      <div class="pay-step" id="waitStep4">4. Hoàn tất</div>
+    </div>
+
+    <div id="waitAdminBanner" class="wait-admin-banner">
+      <div class="wait-admin-pulse">⏳</div>
+      <div style="font-size:15.5px;font-weight:800">Đã gửi thanh toán · Đang đợi Admin kiểm tra &amp; chấp nhận sân</div>
+      <div style="font-size:12.5px;margin-top:4px;opacity:.92">Trạng thái sẽ tự động cập nhật ngay lập tức khi Admin bấm chấp nhận sân (không cần tải lại trang).</div>
+    </div>
+
+    <div id="waitAdminBookingList" class="modal-summary-list" style="background:#FFFFFF;border-color:#CBD5E1"></div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-primary-green" style="flex:1" onclick="closeModal('waitingAdminModal'); openAccountSection('bookings')">📋 Xem trong Lịch đã đặt</button>
+      <button class="btn-book-gold" style="flex:1;padding:11px" onclick="refreshWaitingAdminModal(true)">🔄 Kiểm tra ngay</button>
+    </div>
   </div>
 </div>
 
@@ -2089,7 +2267,10 @@ const state = {
   accountBookings: [],
   accountRegistrations: [],
   accountFeedbacks: [],
-  accountSecurityDismissed: localStorage.getItem("datsan_sec_banner_dismissed") === "1"
+  accountSecurityDismissed: localStorage.getItem("datsan_sec_banner_dismissed") === "1",
+  paymentMethod: "VIETQR",
+  pendingPaymentBookings: [],
+  waitingBookingIds: []
 };
 
 const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("datsan_sync") : null;
@@ -2137,6 +2318,30 @@ function statusBadgeClass(status) {
   if (status === "CONFIRMED") return "badge-confirmed";
   if (status === "PENDING") return "badge-pending";
   return "badge-cancelled";
+}
+
+function paymentMethodLabel(method) {
+  if (method === "MOMO") return "Ví MoMo";
+  if (method === "CASH") return "Trả tại sân";
+  return "Chuyển khoản VietQR";
+}
+
+function paymentStatusLabel(paymentStatus) {
+  switch (paymentStatus) {
+    case "PAID_WAITING_ADMIN": return "💳 Đã thanh toán · Chờ Admin duyệt";
+    case "PAY_AT_VENUE_PENDING": return "💵 Trả tại sân · Chờ Admin duyệt";
+    case "VERIFIED": return "✅ Đã xác nhận thanh toán";
+    case "REFUNDED": return "↩️ Hoàn tiền";
+    case "REJECTED": return "❌ Đã huỷ / Từ chối";
+    default: return "⚠️ Chưa thanh toán";
+  }
+}
+
+function paymentStatusBadgeClass(paymentStatus) {
+  if (paymentStatus === "VERIFIED") return "pay-badge-verified";
+  if (paymentStatus === "PAID_WAITING_ADMIN" || paymentStatus === "PAY_AT_VENUE_PENDING") return "pay-badge-waiting";
+  if (paymentStatus === "REFUNDED" || paymentStatus === "REJECTED") return "pay-badge-refund";
+  return "pay-badge-unpaid";
 }
 
 function isAdmin() {
@@ -2460,6 +2665,9 @@ async function refreshCurrentData(options = {}) {
   }
   if (!$("pricingModal").classList.contains("hidden")) {
     renderPricingModalContent(Boolean(state.pricingOnlyActive));
+  }
+  if ($("waitingAdminModal") && !$("waitingAdminModal").classList.contains("hidden")) {
+    await refreshWaitingAdminModal(false);
   }
 }
 
@@ -3170,6 +3378,13 @@ $("matrixWrap").addEventListener("scroll", () => {
 window.addEventListener("resize", syncSliderRange);
 
 /* ================= REAL BOOKING CHECKOUT & RECEIPT ================= */
+function selectConfirmPayMethod(method) {
+  state.paymentMethod = method;
+  document.querySelectorAll("[data-confirm-pay]").forEach(el => {
+    el.classList.toggle("active", el.getAttribute("data-confirm-pay") === method);
+  });
+}
+
 function openConfirmModal() {
   if (!state.selected.size) return;
   if (!state.user) {
@@ -3186,6 +3401,9 @@ function openConfirmModal() {
     <div style="margin-top:6px"><strong>Tổng tiền sân:</strong> <span style="color:#006432;font-weight:800">${fmtMoney(totalPrice)} đ</span></div>
   `;
   $("bookingUserName").value = state.user.name || "";
+  $("confirmPaymentChoiceGroup")?.classList.toggle("hidden", isAdmin());
+  selectConfirmPayMethod(state.paymentMethod || "VIETQR");
+  $("confirmSubmitBtn").textContent = isAdmin() ? "Xác nhận đặt sân" : "Tiếp tục thanh toán →";
   $("confirmModal").classList.remove("hidden");
 }
 
@@ -3203,7 +3421,7 @@ async function submitBookings() {
 
   const btn = $("confirmSubmitBtn");
   btn.disabled = true;
-  btn.textContent = "Đang xác nhận đặt sân...";
+  btn.textContent = "Đang tạo đơn giữ chỗ...";
 
   const items = [...state.selected.values()];
   const createdBookings = [];
@@ -3234,7 +3452,7 @@ async function submitBookings() {
         closeModal("confirmModal");
         openAuthModal("login");
         btn.disabled = false;
-        btn.textContent = "Xác nhận đặt sân";
+        btn.textContent = isAdmin() ? "Xác nhận đặt sân" : "Tiếp tục thanh toán →";
         return;
       } else {
         const err = await res.json().catch(() => ({}));
@@ -3246,26 +3464,33 @@ async function submitBookings() {
   }
 
   btn.disabled = false;
-  btn.textContent = "Xác nhận đặt sân";
+  btn.textContent = isAdmin() ? "Xác nhận đặt sân" : "Tiếp tục thanh toán →";
   closeModal("confirmModal");
 
   if (createdBookings.length > 0) {
-    const total = createdBookings.reduce((s, x) => s + Number(x.totalPrice || 0), 0);
-    $("receiptContent").innerHTML = `
-      <div><strong>Khách hàng:</strong> ${escapeHtml(userName)} · <strong>SĐT:</strong> ${escapeHtml(phone)}</div>
-      <div style="margin:6px 0"><strong>Danh sách khung giờ đã đặt (${createdBookings.length}):</strong></div>
-      ${createdBookings.map(b => `
-        <div style="padding:6px 8px;background:#fff;border-radius:8px;border:1px solid #BBF7D0;margin-bottom:6px">
-          <div>Mã đơn: <strong style="color:#006432">${escapeHtml(b.bookingCode || "#" + b.id)}</strong> · ${escapeHtml(b.venueName)} — ${escapeHtml(b.courtName)} (${b.startHour}h00–${b.startHour + 1}h00, ${escapeHtml(b.bookingDate)}) · <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span></div>
-          <div style="font-size:12px;color:#4B5563">Tiền sân: <strong>${fmtMoney(b.totalPrice)} đ</strong> · <a href="${escapeHtml(b.googleMapsUrl)}" target="_blank" rel="noopener" style="color:#0284C7;font-weight:700">Chỉ đường Google Maps ↗</a></div>
-        </div>
-      `).join("")}
-      <div><strong>Tổng cộng:</strong> <span style="color:#006432;font-weight:800">${fmtMoney(total)} đ</span></div>
-      ${conflictCount > 0 ? `<div style="color:#DC2626;margin-top:6px">Lưu ý: ${conflictCount} khung giờ vừa có người đặt trước bạn.</div>` : ""}
-      ${errorMessages.length > 0 ? `<div style="color:#B45309;margin-top:6px">${escapeHtml(errorMessages[0])}</div>` : ""}
-    `;
-    $("receiptModal").classList.remove("hidden");
     notifyLocalMutation("BOOKING_CREATED", "Có đơn đặt sân mới");
+    if (isAdmin()) {
+      const total = createdBookings.reduce((s, x) => s + Number(x.totalPrice || 0), 0);
+      $("receiptContent").innerHTML = `
+        <div><strong>Khách hàng:</strong> ${escapeHtml(userName)} · <strong>SĐT:</strong> ${escapeHtml(phone)}</div>
+        <div style="margin:6px 0"><strong>Danh sách khung giờ đã đặt (${createdBookings.length}):</strong></div>
+        ${createdBookings.map(b => `
+          <div style="padding:6px 8px;background:#fff;border-radius:8px;border:1px solid #BBF7D0;margin-bottom:6px">
+            <div>Mã đơn: <strong style="color:#006432">${escapeHtml(b.bookingCode || "#" + b.id)}</strong> · ${escapeHtml(b.venueName)} — ${escapeHtml(b.courtName)} (${b.startHour}h00–${b.startHour + 1}h00, ${escapeHtml(b.bookingDate)}) · <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span></div>
+            <div style="font-size:12px;color:#4B5563">Tiền sân: <strong>${fmtMoney(b.totalPrice)} đ</strong> · <a href="${escapeHtml(b.googleMapsUrl)}" target="_blank" rel="noopener" style="color:#0284C7;font-weight:700">Chỉ đường Google Maps ↗</a></div>
+          </div>
+        `).join("")}
+        <div><strong>Tổng cộng:</strong> <span style="color:#006432;font-weight:800">${fmtMoney(total)} đ</span></div>
+        ${conflictCount > 0 ? `<div style="color:#DC2626;margin-top:6px">Lưu ý: ${conflictCount} khung giờ vừa có người đặt trước bạn.</div>` : ""}
+        ${errorMessages.length > 0 ? `<div style="color:#B45309;margin-top:6px">${escapeHtml(errorMessages[0])}</div>` : ""}
+      `;
+      $("receiptModal").classList.remove("hidden");
+    } else {
+      if (conflictCount > 0) {
+        toast(`Lưu ý: ${conflictCount} khung giờ vừa có người đặt trước bạn`, false);
+      }
+      openPaymentModal(createdBookings, state.paymentMethod || "VIETQR");
+    }
   } else if (errorMessages.length > 0) {
     toast(errorMessages[0], false);
   } else if (conflictCount > 0) {
@@ -3275,6 +3500,229 @@ async function submitBookings() {
   }
 
   await refreshCurrentData();
+}
+
+function openPaymentModal(bookingsList, preferredMethod = "VIETQR") {
+  state.pendingPaymentBookings = bookingsList || [];
+  if (!state.pendingPaymentBookings.length) return;
+  const total = state.pendingPaymentBookings.reduce((s, x) => s + Number(x.totalPrice || 0), 0);
+  const transferCode = state.pendingPaymentBookings.length === 1
+    ? (state.pendingPaymentBookings[0].bookingCode || `DS-${state.pendingPaymentBookings[0].id}`)
+    : `DATSAN ${state.pendingPaymentBookings.map(x => x.bookingCode || x.id).join(" ")}`.slice(0, 48);
+
+  $("paymentBookingsSummary").innerHTML = `
+    <div style="margin-bottom:4px"><strong>Đơn giữ chỗ chờ thanh toán (${state.pendingPaymentBookings.length}):</strong></div>
+    ${state.pendingPaymentBookings.map(b => `
+      <div style="font-size:12.5px;padding:4px 0;border-bottom:1px dashed #BBF7D0">
+        <strong>${escapeHtml(b.bookingCode || "#" + b.id)}</strong> · ${escapeHtml(b.venueName || "")} — ${escapeHtml(b.courtName)} (${b.startHour}h00–${b.startHour + 1}h00, ${escapeHtml(b.bookingDate)}) · <strong>${fmtMoney(b.totalPrice)} đ</strong>
+      </div>
+    `).join("")}
+    <div style="margin-top:6px"><strong>Tổng cần thanh toán:</strong> <span style="color:#DC2626;font-weight:800;font-size:15px">${fmtMoney(total)} đ</span></div>
+  `;
+
+  $("payAmountLabel").textContent = `${fmtMoney(total)} đ`;
+  $("payTransferCodeLabel").textContent = transferCode;
+  $("payProofRef").value = "";
+  $("payCashNote").value = "";
+
+  const qrImg = $("paymentQrImg");
+  const qrFallback = $("paymentQrFallback");
+  qrImg.classList.remove("hidden");
+  qrFallback.classList.add("hidden");
+  const qrUrl = `https://img.vietqr.io/image/MB-0392608146-compact2.png?amount=${encodeURIComponent(total)}&addInfo=${encodeURIComponent(transferCode)}&accountName=${encodeURIComponent("HE THONG DAT SAN CAU LONG")}`;
+  qrImg.src = qrUrl;
+
+  switchPaymentMethod(preferredMethod || "VIETQR");
+  $("paymentModal").classList.remove("hidden");
+}
+
+function renderFallbackQrSvg(imgEl) {
+  imgEl.classList.add("hidden");
+  const box = $("paymentQrFallback");
+  box.classList.remove("hidden");
+  box.innerHTML = `
+    <svg width="150" height="150" viewBox="0 0 120 120" style="background:#fff;border:1px solid #E2E8F0;border-radius:8px">
+      <rect x="8" y="8" width="28" height="28" fill="none" stroke="#006432" stroke-width="5"/>
+      <rect x="16" y="16" width="12" height="12" fill="#006432"/>
+      <rect x="84" y="8" width="28" height="28" fill="none" stroke="#006432" stroke-width="5"/>
+      <rect x="92" y="16" width="12" height="12" fill="#006432"/>
+      <rect x="8" y="84" width="28" height="28" fill="none" stroke="#006432" stroke-width="5"/>
+      <rect x="16" y="92" width="12" height="12" fill="#006432"/>
+      <rect x="48" y="16" width="8" height="8" fill="#111827"/><rect x="64" y="16" width="8" height="8" fill="#111827"/>
+      <rect x="44" y="44" width="32" height="32" rx="4" fill="#DCFCE7" stroke="#006432" stroke-width="2"/>
+      <text x="60" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#006432">QR</text>
+      <rect x="52" y="88" width="12" height="12" fill="#111827"/><rect x="74" y="84" width="10" height="10" fill="#111827"/>
+      <rect x="92" y="92" width="16" height="16" fill="#006432"/>
+    </svg>`;
+}
+
+function switchPaymentMethod(method) {
+  state.paymentMethod = method;
+  document.querySelectorAll("[data-pay-tab]").forEach(el => {
+    el.classList.toggle("active", el.getAttribute("data-pay-tab") === method);
+  });
+  const isCash = method === "CASH";
+  $("paymentQrSection").classList.toggle("hidden", isCash);
+  $("paymentCashSection").classList.toggle("hidden", !isCash);
+  if (method === "MOMO") {
+    $("payBankLabel").textContent = "Ví MoMo / Chuyển khoản QR";
+  } else if (method === "VIETQR") {
+    $("payBankLabel").textContent = "MB Bank (VietQR 24/7)";
+  }
+  $("submitPaymentBtn").textContent = isCash
+    ? "✅ Gửi yêu cầu để Admin duyệt sân"
+    : "✅ Tôi đã chuyển khoản — Gửi Admin duyệt";
+}
+
+function copyTextValue(elId) {
+  const txt = ($(elId)?.textContent || "").trim();
+  if (!txt) return;
+  navigator.clipboard?.writeText(txt).then(() => toast(`Đã copy: ${txt}`)).catch(() => toast(txt));
+}
+
+function copyPayAmount() {
+  const total = (state.pendingPaymentBookings || []).reduce((s, x) => s + Number(x.totalPrice || 0), 0);
+  navigator.clipboard?.writeText(String(total)).then(() => toast(`Đã copy số tiền: ${fmtMoney(total)} đ`)).catch(() => {});
+}
+
+async function openPaymentForBooking(bookingId) {
+  let b = (state.accountBookings || []).find(x => x.id === bookingId);
+  if (!b) {
+    const res = await fetch(`${API}/bookings/${bookingId}`, { cache: "no-store" });
+    if (res.ok) b = await res.json();
+  }
+  if (!b) return toast("Không tìm thấy thông tin đơn đặt sân", false);
+  openPaymentModal([b], b.paymentMethod || "VIETQR");
+}
+
+async function submitPaymentCheckout() {
+  const bookings = state.pendingPaymentBookings || [];
+  if (!bookings.length) return;
+  const bookingIds = bookings.map(b => b.id);
+  const transferCode = ($("payTransferCodeLabel")?.textContent || "").trim();
+  const isCash = state.paymentMethod === "CASH";
+  const proofReference = isCash ? "" : ($("payProofRef")?.value || "").trim();
+  const payerNote = isCash ? ($("payCashNote")?.value || "").trim() : "";
+
+  const btn = $("submitPaymentBtn");
+  btn.disabled = true;
+  btn.textContent = "Đang gửi thông tin thanh toán...";
+  try {
+    const res = await fetch(`${API}/payments/submit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        bookingIds,
+        paymentMethod: state.paymentMethod || "VIETQR",
+        transferCode,
+        proofReference,
+        payerNote
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      toast(err.message || "Không thể gửi thanh toán", false);
+      return;
+    }
+    const data = await res.json();
+    closeModal("paymentModal");
+    toast("Đã gửi thanh toán! Đang đợi Admin chấp nhận sân.");
+    notifyLocalMutation("PAYMENT_SUBMITTED", "Khách vừa thanh toán & chờ Admin duyệt sân");
+    openWaitingAdminModal(data.bookings || bookings);
+    await refreshCurrentData();
+  } catch {
+    toast("Lỗi kết nối khi gửi thanh toán", false);
+  } finally {
+    btn.disabled = false;
+    switchPaymentMethod(state.paymentMethod || "VIETQR");
+  }
+}
+
+function openWaitingAdminModal(bookingsOrIds) {
+  const list = Array.isArray(bookingsOrIds) ? bookingsOrIds : [];
+  state.waitingBookingIds = list.map(x => typeof x === "number" ? x : x.id).filter(Boolean);
+  if (list.length && typeof list[0] === "object") {
+    renderWaitingAdminContent(list);
+  }
+  $("waitingAdminModal").classList.remove("hidden");
+  refreshWaitingAdminModal(false);
+}
+
+async function refreshWaitingAdminModal(showToastIfUpdated = false) {
+  const ids = state.waitingBookingIds || [];
+  if (!ids.length) return;
+  try {
+    const res = await fetch(`${API}/payments/batch-status?bookingIds=${encodeURIComponent(ids.join(","))}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const list = await res.json();
+    renderWaitingAdminContent(list);
+    if (showToastIfUpdated) {
+      const allDone = list.length && list.every(b => b.status === "CONFIRMED");
+      toast(allDone ? "🎉 Admin đã chấp nhận sân của bạn!" : "Đã cập nhật trạng thái mới nhất từ hệ thống");
+    }
+  } catch {
+    // ignore transient poll error
+  }
+}
+
+function renderWaitingAdminContent(list) {
+  if (!list || !list.length) return;
+  const allConfirmed = list.every(b => b.status === "CONFIRMED");
+  const allCancelled = list.every(b => b.status === "CANCELLED");
+  const hasWaiting = list.some(b => b.status === "PENDING");
+
+  const banner = $("waitAdminBanner");
+  const step3 = $("waitStep3");
+  const step4 = $("waitStep4");
+  if (allConfirmed) {
+    $("waitAdminModalTitle").textContent = "🎉 Admin đã chấp nhận sân của bạn!";
+    banner.className = "wait-admin-banner approved";
+    banner.innerHTML = `
+      <div style="font-size:36px;margin-bottom:4px">✅</div>
+      <div style="font-size:16px;font-weight:800">Admin đã xác nhận thanh toán &amp; chấp nhận sân!</div>
+      <div style="font-size:12.5px;margin-top:4px">Chúc bạn có buổi chơi cầu lông thật vui vẻ. Bạn có thể xem lại mã đơn trong Lịch đã đặt.</div>
+    `;
+    step3.className = "pay-step done";
+    step3.textContent = "3. Admin đã duyệt ✓";
+    step4.className = "pay-step done";
+    step4.textContent = "4. Hoàn tất ✓";
+  } else if (allCancelled) {
+    $("waitAdminModalTitle").textContent = "❌ Đơn đặt sân đã bị huỷ";
+    banner.className = "wait-admin-banner rejected";
+    banner.innerHTML = `
+      <div style="font-size:34px;margin-bottom:4px">❌</div>
+      <div style="font-size:15.5px;font-weight:800">Đơn đặt sân đã bị huỷ / hoàn tiền</div>
+      <div style="font-size:12.5px;margin-top:4px">Vui lòng kiểm tra mục Lịch đã đặt hoặc chọn khung giờ khác.</div>
+    `;
+    step3.className = "pay-step";
+    step4.className = "pay-step";
+  } else {
+    $("waitAdminModalTitle").textContent = "⏳ Đang đợi Admin chấp nhận sân";
+    banner.className = "wait-admin-banner";
+    banner.innerHTML = `
+      <div class="wait-admin-pulse">⏳</div>
+      <div style="font-size:15.5px;font-weight:800">${hasWaiting ? "Đã gửi thanh toán · Đang đợi Admin chấp nhận sân" : "Đang cập nhật trạng thái..."}</div>
+      <div style="font-size:12.5px;margin-top:4px;opacity:.92">Trạng thái tự động chuyển xanh ngay khi Admin bấm Chấp nhận trên bảng Quản trị.</div>
+    `;
+    step3.className = "pay-step active";
+    step3.textContent = "3. Chờ Admin duyệt";
+    step4.className = "pay-step";
+    step4.textContent = "4. Hoàn tất";
+  }
+
+  const total = list.reduce((s, x) => s + Number(x.totalPrice || 0), 0);
+  $("waitAdminBookingList").innerHTML = list.map(b => `
+    <div style="padding:7px 9px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;margin-bottom:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+        <strong style="color:#005A32">${escapeHtml(b.bookingCode || "#" + b.id)} · ${escapeHtml(b.venueName || "")} (${escapeHtml(b.courtName)})</strong>
+        <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span>
+      </div>
+      <div style="font-size:12px;color:#334155;margin-top:3px">
+        📅 ${escapeHtml(b.bookingDate)} · ${b.startHour}h00–${b.startHour + 1}h00 · <strong>${fmtMoney(b.totalPrice)} đ</strong>
+        · <span class="badge-status ${paymentStatusBadgeClass(b.paymentStatus)}">${escapeHtml(paymentStatusLabel(b.paymentStatus))}</span>
+      </div>
+    </div>
+  `).join("") + `<div style="margin-top:6px;text-align:right"><strong>Tổng tiền:</strong> <strong style="color:#006432">${fmtMoney(total)} đ</strong></div>`;
 }
 
 async function openSlotDetail(bookingId) {
@@ -3298,8 +3746,12 @@ async function openSlotDetail(bookingId) {
       <div><strong>Người đặt:</strong> ${escapeHtml(b.userName)} ${b.userEmail ? `(${escapeHtml(b.userEmail)})` : ""}</div>
       ${b.phone ? `<div><strong>Số điện thoại:</strong> ${escapeHtml(b.phone)}</div>` : ""}
       ${b.note ? `<div><strong>Ghi chú:</strong> ${escapeHtml(b.note)}</div>` : ""}
-      <div><strong>Tiền sân:</strong> ${fmtMoney(b.totalPrice)} đ</div>
-      <div><strong>Trạng thái:</strong> <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span></div>
+      <div><strong>Tiền sân:</strong> ${fmtMoney(b.totalPrice)} đ (${escapeHtml(paymentMethodLabel(b.paymentMethod))})</div>
+      <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <strong>Trạng thái:</strong>
+        <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span>
+        <span class="badge-status ${paymentStatusBadgeClass(b.paymentStatus)}">${escapeHtml(paymentStatusLabel(b.paymentStatus))}</span>
+      </div>
     `;
 
     const confirmBtn = $("slotDetailConfirmBtn");
@@ -3720,6 +4172,7 @@ async function loadAdminBookings() {
   const data = await res.json();
 
   $("kpiPending").textContent = data.pendingCount ?? 0;
+  if ($("kpiPaidWaiting")) $("kpiPaidWaiting").textContent = data.paidWaitingCount ?? 0;
   $("kpiConfirmed").textContent = data.confirmedCount ?? 0;
   $("kpiCancelled").textContent = data.cancelledCount ?? 0;
   $("kpiRevenue").textContent = fmtMoney(data.totalRevenue || 0) + " đ";
@@ -3731,11 +4184,13 @@ async function loadAdminBookings() {
   }
 
   $("adminBookingsBody").innerHTML = list.map(b => {
+    const isPaidWaiting = b.paymentStatus === "PAID_WAITING_ADMIN" || b.paymentStatus === "PAY_AT_VENUE_PENDING";
     let actionHtml = "-";
     if (b.status === "PENDING") {
+      const confirmLabel = isPaidWaiting ? "✓ Duyệt TT &amp; Nhận sân" : "✓ Xác nhận sân";
       actionHtml = `
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn-confirm" onclick="confirmBookingAdmin(${b.id})">✓ Xác nhận</button>
+          <button class="btn-confirm" onclick="confirmBookingAdmin(${b.id})">${confirmLabel}</button>
           <button class="btn-cancel" onclick="cancelBookingAdmin(${b.id})">Huỷ sân</button>
         </div>`;
     } else if (b.status === "CONFIRMED") {
@@ -3748,7 +4203,11 @@ async function loadAdminBookings() {
       <td>${escapeHtml(b.bookingDate)}<br><small>${b.startHour}h00 – ${b.startHour + 1}h00</small></td>
       <td>${escapeHtml(b.userName)}${b.userEmail ? `<br><small style="color:#64748B">${escapeHtml(b.userEmail)}</small>` : ""}</td>
       <td>${escapeHtml(b.phone || "-")}${b.note ? `<br><small style="color:#64748B">${escapeHtml(b.note)}</small>` : ""}</td>
-      <td><strong>${fmtMoney(b.totalPrice)} đ</strong></td>
+      <td>
+        <strong>${fmtMoney(b.totalPrice)} đ</strong> · <small style="color:#475569">${escapeHtml(paymentMethodLabel(b.paymentMethod))}</small><br>
+        <span class="badge-status ${paymentStatusBadgeClass(b.paymentStatus)}" style="margin-top:3px">${escapeHtml(paymentStatusLabel(b.paymentStatus))}</span>
+        ${b.proofReference ? `<div style="font-size:11px;color:#1D4ED8;margin-top:2px">🧾 ${escapeHtml(b.proofReference)}</div>` : ""}
+      </td>
       <td><span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span></td>
       <td>${actionHtml}</td>
     </tr>`;
@@ -5589,23 +6048,30 @@ function renderAccountMain() {
     body.innerHTML = filterBar + `<div style="display:flex;flex-direction:column;gap:10px">` + list.map(b => {
       const canPass = b.status !== "CANCELLED" && !isPastHour(b.bookingDate, b.startHour);
       const canCancel = canUserCancelBooking(b);
+      const isPending = b.status === "PENDING";
+      const isUnpaid = isPending && (!b.paymentStatus || b.paymentStatus === "UNPAID");
+      const isWaitingAdmin = isPending && (b.paymentStatus === "PAID_WAITING_ADMIN" || b.paymentStatus === "PAY_AT_VENUE_PENDING");
       return `
         <div class="acc-item-card">
           <div style="min-width:220px;flex:1">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <strong style="color:#005A32;font-size:14.5px">${escapeHtml(b.venueName || "")} · ${escapeHtml(b.courtName)}</strong>
               <span class="badge-status ${statusBadgeClass(b.status)}">${escapeHtml(statusLabel(b.status))}</span>
+              <span class="badge-status ${paymentStatusBadgeClass(b.paymentStatus)}">${escapeHtml(paymentStatusLabel(b.paymentStatus))}</span>
               <span class="city-chip">${escapeHtml(b.bookingCode || "#" + b.id)}</span>
             </div>
             <div style="font-size:12.5px;color:#334155;margin-top:4px">
-              📅 ${escapeHtml(b.bookingDate)} · <strong>${b.startHour}h00 – ${b.startHour + 1}h00</strong> · 💰 <strong style="color:#006432">${fmtMoney(b.totalPrice)} đ</strong>
+              📅 ${escapeHtml(b.bookingDate)} · <strong>${b.startHour}h00 – ${b.startHour + 1}h00</strong> · 💰 <strong style="color:#006432">${fmtMoney(b.totalPrice)} đ</strong> · <span>${escapeHtml(paymentMethodLabel(b.paymentMethod))}</span>
             </div>
             <div style="font-size:12px;color:#64748B;margin-top:3px">
               📞 ${escapeHtml(b.phone || "-")}${b.note ? ` · 📝 ${escapeHtml(b.note)}` : ""}
+              ${b.proofReference ? ` · 🧾 ${escapeHtml(b.proofReference)}` : ""}
               ${b.googleMapsUrl ? ` · <a href="${escapeHtml(b.googleMapsUrl)}" target="_blank" rel="noopener" style="color:#0284C7;font-weight:700">📍 Chỉ đường Maps</a>` : ""}
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            ${isUnpaid ? `<button class="btn-book-gold" style="padding:6px 10px" onclick="openPaymentForBooking(${b.id})">💳 Thanh toán ngay</button>` : ""}
+            ${isWaitingAdmin ? `<button class="demo-quick-btn" style="margin:0;background:#EFF6FF;color:#1D4ED8;border-color:#93C5FD" onclick="openWaitingAdminModal([${b.id}])">⏳ Theo dõi duyệt</button>` : ""}
             ${canPass ? `<button class="btn-confirm" onclick="openCreatePassModal(${b.id})">🏷️ Pass sân</button>` : ""}
             ${b.status !== "CANCELLED"
               ? (canCancel

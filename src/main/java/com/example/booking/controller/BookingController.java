@@ -3,9 +3,11 @@ package com.example.booking.controller;
 import com.example.booking.dto.BookingDetailDto;
 import com.example.booking.dto.BookingRequest;
 import com.example.booking.entity.Booking;
+import com.example.booking.entity.BookingPayment;
 import com.example.booking.entity.Court;
 import com.example.booking.entity.CourtPass;
 import com.example.booking.entity.Venue;
+import com.example.booking.repository.BookingPaymentRepository;
 import com.example.booking.repository.BookingRepository;
 import com.example.booking.repository.CourtPassRepository;
 import com.example.booking.repository.CourtRepository;
@@ -47,6 +49,7 @@ public class BookingController {
 
     private final BookingService bookingService;
     private final BookingRepository bookingRepo;
+    private final BookingPaymentRepository paymentRepo;
     private final CourtRepository courtRepo;
     private final VenueRepository venueRepo;
     private final CourtPassRepository passRepo;
@@ -68,12 +71,17 @@ public class BookingController {
                 .collect(Collectors.toMap(Court::getId, Function.identity()));
         Map<Long, Venue> venueMap = venueRepo.findAll().stream()
                 .collect(Collectors.toMap(Venue::getId, Function.identity()));
-        return bookingRepo.findByUserIdOrderByBookingDateDescStartHourDesc(principal.getUserId())
-                .stream()
+        List<Booking> bookings = bookingRepo.findByUserIdOrderByBookingDateDescStartHourDesc(principal.getUserId());
+        List<Long> ids = bookings.stream().map(Booking::getId).toList();
+        Map<Long, BookingPayment> paymentMap = ids.isEmpty()
+                ? Map.of()
+                : paymentRepo.findByBookingIdIn(ids).stream()
+                        .collect(Collectors.toMap(BookingPayment::getBookingId, Function.identity(), (a, b) -> b));
+        return bookings.stream()
                 .map(b -> {
                     Court c = courtMap.get(b.getCourtId());
                     Venue v = (c != null && c.getVenueId() != null) ? venueMap.get(c.getVenueId()) : null;
-                    return BookingDetailDto.from(b, c, v);
+                    return BookingDetailDto.from(b, c, v, paymentMap.get(b.getId()));
                 })
                 .toList();
     }
@@ -91,7 +99,8 @@ public class BookingController {
         }
         Court c = courtRepo.findById(b.getCourtId()).orElse(null);
         Venue v = (c != null && c.getVenueId() != null) ? venueRepo.findById(c.getVenueId()).orElse(null) : null;
-        return BookingDetailDto.from(b, c, v);
+        BookingPayment payment = paymentRepo.findByBookingId(b.getId()).orElse(null);
+        return BookingDetailDto.from(b, c, v, payment);
     }
 
     @GetMapping
@@ -119,6 +128,14 @@ public class BookingController {
 
         b.setStatus("CANCELLED");
         bookingRepo.save(b);
+        paymentRepo.findByBookingId(b.getId()).ifPresent(p -> {
+            if ("PAID_WAITING_ADMIN".equals(p.getPaymentStatus()) || "VERIFIED".equals(p.getPaymentStatus())) {
+                p.setPaymentStatus("REFUNDED");
+            } else {
+                p.setPaymentStatus("REJECTED");
+            }
+            paymentRepo.save(p);
+        });
         List<CourtPass> openPasses = passRepo.findByBookingIdAndStatus(b.getId(), "OPEN");
         if (!openPasses.isEmpty()) {
             openPasses.forEach(p -> p.setStatus("CANCELLED"));

@@ -1,6 +1,7 @@
 package com.example.booking.dto;
 
 import com.example.booking.entity.Booking;
+import com.example.booking.entity.BookingPayment;
 import com.example.booking.entity.Court;
 import com.example.booking.entity.Venue;
 
@@ -25,11 +26,32 @@ public record BookingDetailDto(
         Integer startHour,
         Integer totalPrice,
         String status,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        String paymentMethod,
+        String paymentStatus,
+        String transferCode,
+        String proofReference,
+        LocalDateTime paidAt,
+        String verifiedBy
 ) {
     public static BookingDetailDto from(Booking b, Court c, Venue v) {
+        return from(b, c, v, null);
+    }
+
+    public static BookingDetailDto from(Booking b, Court c, Venue v, BookingPayment p) {
         String loc = v != null && v.getAddress() != null ? v.getAddress() : (c != null ? c.getLocation() : null);
         String maps = v != null && v.getGoogleMapsUrl() != null ? v.getGoogleMapsUrl() : (c != null ? c.getGoogleMapsUrl() : null);
+        String payMethod = p != null ? p.getPaymentMethod() : "VIETQR";
+        String payStatus = p != null
+                ? p.getPaymentStatus()
+                : ("CONFIRMED".equals(b.getStatus()) ? "VERIFIED" : "UNPAID");
+        String tCode = (p != null && p.getTransferCode() != null && !p.getTransferCode().isBlank())
+                ? p.getTransferCode()
+                : b.getBookingCode();
+        String proof = p != null ? p.getProofReference() : null;
+        LocalDateTime paidAt = p != null ? p.getPaidAt() : null;
+        String verifiedBy = p != null ? p.getVerifiedBy() : null;
+
         return new BookingDetailDto(
                 b.getId(),
                 b.getBookingCode(),
@@ -48,7 +70,13 @@ public record BookingDetailDto(
                 b.getStartHour(),
                 b.getTotalPrice() != null ? b.getTotalPrice() : (c != null ? c.getPricePerHour() : null),
                 b.getStatus(),
-                b.getCreatedAt()
+                b.getCreatedAt(),
+                payMethod,
+                payStatus,
+                tCode,
+                proof,
+                paidAt,
+                verifiedBy
         );
     }
 }

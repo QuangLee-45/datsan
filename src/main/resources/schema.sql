@@ -163,3 +163,19 @@ CREATE TABLE IF NOT EXISTS user_feedbacks (
     status     VARCHAR(20)   NOT NULL DEFAULT 'OPEN',
     created_at TIMESTAMP     NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS booking_payments (
+    id              BIGSERIAL PRIMARY KEY,
+    booking_id      BIGINT       NOT NULL UNIQUE REFERENCES bookings(id) ON DELETE CASCADE,
+    user_id         BIGINT       REFERENCES users(id) ON DELETE SET NULL,
+    payment_method  VARCHAR(30)  NOT NULL DEFAULT 'VIETQR',
+    payment_status  VARCHAR(30)  NOT NULL DEFAULT 'UNPAID',
+    amount          INT          NOT NULL,
+    transfer_code   VARCHAR(60),
+    payer_note      VARCHAR(300),
+    proof_reference VARCHAR(200),
+    paid_at         TIMESTAMP,
+    verified_at     TIMESTAMP,
+    verified_by     VARCHAR(120),
+    created_at      TIMESTAMP    NOT NULL DEFAULT now()
+);
