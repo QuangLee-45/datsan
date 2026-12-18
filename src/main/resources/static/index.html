@@ -960,7 +960,7 @@
   </div>
 
   <div class="notice-strip">
-    <strong>Lưu ý:</strong> Bảng lịch dưới đây chỉ thuộc <strong id="noticeVenueName">cụm sân đang chọn</strong> · Người chơi chỉ được <strong>đặt sân &amp; huỷ sân trước giờ hoạt động ít nhất 1 tiếng</strong> · Đơn đặt mới sẽ ở trạng thái <strong>Chờ Admin xác nhận</strong>
+    <strong>Lưu ý:</strong> Bảng lịch dưới đây chỉ thuộc <strong id="noticeVenueName">cụm sân đang chọn</strong> · Người chơi chỉ được <strong>đặt sân trước 1 tiếng</strong> và <strong>tự huỷ khi đơn chưa được Admin duyệt</strong> (trước giờ chơi 1 tiếng) · Khi Admin đã duyệt xác nhận, vui lòng dùng <strong>Pass sân</strong> nếu bận
   </div>
 
   <div id="matrixWrap" class="matrix-wrap">
@@ -1009,7 +1009,7 @@
         <button class="btn-book-gold" onclick="loadMyBookings()">Làm mới</button>
       </div>
       <div style="font-size:12.5px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;padding:8px 12px;border-radius:8px;margin-bottom:10px">
-        ⏰ <strong>Quy định:</strong> Người chơi chỉ được đặt sân và huỷ sân trước giờ hoạt động ít nhất <strong>1 tiếng</strong>. Đơn mới tạo sẽ chờ Admin xác nhận.
+        ⏰ <strong>Quy định:</strong> Người chơi chỉ được đặt sân trước giờ hoạt động ít nhất <strong>1 tiếng</strong> và chỉ được tự huỷ khi đơn đang <strong>Chờ xác nhận</strong> (trước giờ chơi 1 tiếng). Khi Admin đã <strong>Duyệt xác nhận</strong>, bạn không thể tự huỷ — hãy dùng chức năng <strong>Pass sân</strong> nếu bận.
       </div>
       <div style="overflow-x:auto">
         <table class="bookings-table">
@@ -2375,7 +2375,7 @@ function isSlotBlockedForBooking(dateStr, hour) {
 function canUserCancelBooking(b) {
   if (!state.user || !b || b.status === "CANCELLED") return false;
   if (isAdmin()) return true;
-  return isOwnBooking(b) && !isWithinOneHourOrPast(b.bookingDate, b.startHour);
+  return isOwnBooking(b) && b.status === "PENDING" && !isWithinOneHourOrPast(b.bookingDate, b.startHour);
 }
 
 function canInspectOrCancel(b) {
@@ -3777,7 +3777,10 @@ async function openSlotDetail(bookingId) {
       ruleHint.classList.add("hidden");
     } else {
       cancelBtn.classList.add("hidden");
-      if (b.status !== "CANCELLED" && !isAdmin() && isOwnBooking(b) && isWithinOneHourOrPast(b.bookingDate, b.startHour)) {
+      if (b.status === "CONFIRMED" && !isAdmin() && isOwnBooking(b)) {
+        ruleHint.textContent = "🔒 Đơn đã được Admin duyệt xác nhận nên không thể tự huỷ. Nếu bận đột xuất, bạn có thể dùng chức năng Pass sân hoặc liên hệ Admin.";
+        ruleHint.classList.remove("hidden");
+      } else if (b.status !== "CANCELLED" && !isAdmin() && isOwnBooking(b) && isWithinOneHourOrPast(b.bookingDate, b.startHour)) {
         ruleHint.textContent = "⏰ Đã quá hạn huỷ sân (người chơi chỉ được huỷ trước giờ hoạt động ít nhất 1 tiếng).";
         ruleHint.classList.remove("hidden");
       } else {
@@ -3847,7 +3850,11 @@ async function loadMyBookings() {
         : "";
       const cancelBtn = canUserCancelBooking(b)
         ? `<button class="btn-cancel" onclick="cancelBooking(${b.id})">Huỷ sân</button>`
-        : `<span style="font-size:12px;color:#94A3B8" title="Chỉ được huỷ trước giờ chơi ít nhất 1 tiếng">Quá hạn huỷ (&lt;1h)</span>`;
+        : (!isAdmin() && b.status === "CONFIRMED"
+            ? (!isPastHour(b.bookingDate, b.startHour)
+                ? `<span style="font-size:12px;color:#059669;font-weight:600" title="Đơn đã được Admin duyệt, không thể tự huỷ. Bạn có thể Pass sân nếu bận">🔒 Đã duyệt (chỉ Pass sân)</span>`
+                : `<span style="font-size:12px;color:#94A3B8">Đã qua giờ</span>`)
+            : `<span style="font-size:12px;color:#94A3B8" title="Chỉ được huỷ trước giờ chơi ít nhất 1 tiếng">Quá hạn huỷ (&lt;1h)</span>`);
       actionHtml = `<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${passBtn}${cancelBtn}</div>`;
     }
     return `
@@ -6076,7 +6083,11 @@ function renderAccountMain() {
             ${b.status !== "CANCELLED"
               ? (canCancel
                   ? `<button class="btn-cancel" onclick="cancelBooking(${b.id})">Huỷ sân</button>`
-                  : `<span style="font-size:11.5px;color:#94A3B8" title="Chỉ được huỷ trước giờ chơi ít nhất 1 tiếng">Quá hạn huỷ (&lt;1h)</span>`)
+                  : (!isAdmin() && b.status === "CONFIRMED"
+                      ? (!isPastHour(b.bookingDate, b.startHour)
+                          ? `<span style="font-size:11.5px;color:#059669;font-weight:600" title="Đơn đã được Admin duyệt, không thể tự huỷ. Bạn có thể Pass sân nếu bận">🔒 Đã duyệt (chỉ Pass sân)</span>`
+                          : `<span style="font-size:11.5px;color:#94A3B8">Đã qua giờ</span>`)
+                      : `<span style="font-size:11.5px;color:#94A3B8" title="Chỉ được huỷ trước giờ chơi ít nhất 1 tiếng">Quá hạn huỷ (&lt;1h)</span>`))
               : ""}
           </div>
         </div>`;
@@ -6349,7 +6360,8 @@ function renderAccountMain() {
     body.innerHTML = `
       <div class="modal-summary-list" style="line-height:1.7">
         <strong>1. Quy định đặt sân &amp; huỷ sân:</strong><br>
-        • Người chơi chỉ được đặt khung giờ còn ít nhất 1 tiếng trước giờ bắt đầu và chỉ được tự huỷ trước giờ chơi ít nhất 1 tiếng.<br>
+        • Người chơi chỉ được đặt khung giờ còn ít nhất 1 tiếng trước giờ bắt đầu và chỉ được tự huỷ khi đơn đang <strong>Chờ xác nhận</strong> (trước giờ chơi ít nhất 1 tiếng).<br>
+        • Khi đơn đã được <strong>Admin duyệt xác nhận</strong>, người chơi không thể tự huỷ sân — nếu bận đột xuất có thể đăng <strong>Pass sân</strong> hoặc liên hệ Admin.<br>
         • Quản trị viên có quyền xác nhận, huỷ đơn và cập nhật bảng giá theo từng sân.<br><br>
         <strong>2. Quy định Pass sân:</strong><br>
         • Chỉ chủ sở hữu đơn đặt sân đang hiệu lực (chưa qua giờ chơi) mới có thể đăng Pass sân.<br>

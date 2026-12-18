@@ -64,6 +64,11 @@ public class BookingTimePolicy {
         if (isAdmin) {
             return;
         }
+        if ("CONFIRMED".equals(booking.getStatus())) {
+            throw new IllegalStateException(
+                    "Đơn đã được Admin duyệt xác nhận nên không thể tự huỷ. Bạn có thể dùng chức năng Pass sân hoặc liên hệ Admin."
+            );
+        }
         LocalDateTime deadline = slotStart(booking.getBookingDate(), booking.getStartHour()).minusHours(1);
         if (nowVn().isAfter(deadline)) {
             throw new IllegalArgumentException(
